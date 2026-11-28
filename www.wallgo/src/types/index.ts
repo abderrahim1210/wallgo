@@ -146,3 +146,22 @@ export type UserConversationTypingParams = {
     messageInput: string;
     isSending?: boolean;
 }
+
+export type CallType = 'audio' | 'video';
+
+export type CallState = | 'idle' | 'calling' | 'ringing' | 'connected' | 'ended';
+
+export interface CallPeer {
+    id: number | string;
+    name: string;
+    avatar?: string;
+}
+
+export type SignalMessage =
+    | { type: 'call-invite'; callId: string; callType: CallType; from: CallPeer }
+    | { type: 'call-accept'; callId: string }
+    | { type: 'call-reject'; callId: string }
+    | { type: 'call-end'; callId: string }
+    | { type: 'webrtc-offer'; callId: string; sdp: RTCSessionDescriptionInit }
+    | { type: 'webrtc-answer'; callId: string; sdp: RTCSessionDescriptionInit }
+    | { type: 'ice-candidate'; callId: string; candidate: RTCIceCandidateInit };
