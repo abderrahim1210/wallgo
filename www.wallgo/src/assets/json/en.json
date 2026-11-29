@@ -630,6 +630,21 @@
     "play":"Play",
     "voice":"Voice"
   },
+  "calls":{
+    "videoCall":"Video Call",
+    "voiceCall":"Voice Call",
+    "accept":"Accept",
+    "reject":"Reject",
+    "connecting":"Connecting ...",
+    "preparing":"Preparing ...",
+    "mute":"Mute",
+    "unmute":"Unmute",
+    "turnOnCamera":"Turn On Camera",
+    "cancelCamer":"Cancel Camera",
+    "endCall":"End Call",
+    "errorStart":"Unable to start the call; please check your camera and audio permissions.",
+    "errorAccess":"Unable to access the microphone or camera."
+  },
   "pageTitles": {
     "myPosts": "WallGo: My Posts",
     "myPostsHeading": "My Posts",

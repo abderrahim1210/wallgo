@@ -23,3 +23,7 @@ Broadcast::channel('online', function ($user) {
         'last_seen_at' => $user->last_seen_at?->toISOString(),
     ];
 });
+
+Broadcast::channel('user.{id}', function ($user, int $id) {
+    return (int) $user->id === $id;
+});

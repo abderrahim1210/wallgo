@@ -194,6 +194,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
 
     const audio = message?.attachments?.find(a => a.type === 'audio' && a.message_id === message?.id) ?? null;
     const isMine = message?.sender === 'me' ? true : false;
+
     return (
         <div className='relative' data-message-id={message?.id}>
             {
@@ -276,7 +277,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                                 <span>{t('messenger.edited')}</span>
                             )
                         }
-                        <span>{message.time}</span>
+                        <span>{m(message?.created_at).format('H:m')}</span>
                         {message.sender === 'me' && <CheckCheck className="h-3 w-3" />}
                     </div>
                 </div>

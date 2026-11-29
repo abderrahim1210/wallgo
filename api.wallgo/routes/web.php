@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BookmarkController;
+use App\Http\Controllers\CallSignalController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\EditProfile;
@@ -285,6 +286,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/ping', [PresenceController::class, 'ping']);
         Route::post('/offline', [PresenceController::class, 'offline']);
     });
+
+    Route::post('/calls/signal', [CallSignalController::class, 'send']);
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
 

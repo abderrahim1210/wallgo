@@ -26,6 +26,10 @@ import { usePresence } from '../../hooks/usePresence';
 import { useConversationTyping } from '../../hooks/useConversationTyping';
 import { useAuth } from '../../hooks/AuthProvider';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
+import { useWebRTC } from '../../hooks/useWebRTC';
+import type { CallPeer, CallType, SignalMessage } from '../../types';
+import { IncomingCallModal } from './IncomingCallModal';
+import { ActiveCallModal } from './ActiveCallModal';
 
 export type StateParams = {
     conversation: Conversation,
@@ -576,8 +580,104 @@ export const Messenger = () => {
             console.error(err);
         }
     }
+
+    const currentCallPeer: CallPeer | null = user
+        ? {
+            id: user.id,
+            name: user.name,
+            avatar: user.avatar_url,
+        }
+        : null;
+
+    const handleSendCallSignal = useCallback(
+        async (targetUserId: number | string, payload: SignalMessage) => {
+            try {
+                await api.post(
+                    '/calls/signal',
+                    {
+                        to_user_id: targetUserId,
+                        signal: payload,
+                    },
+                    { withCredentials: true, withXSRFToken: true }
+                );
+            } catch (err) {
+                console.error('Call signaling error:', err);
+            }
+        },
+        []
+    );
+
+    const {
+        callState,
+        callType,
+        activePeer,
+        isMuted,
+        isCameraOff,
+        callDuration,
+        error: callError,
+        localVideoRef,
+        remoteVideoRef,
+        startCall,
+        acceptCall,
+        rejectCall,
+        endCall,
+        toggleMute,
+        toggleCamera,
+        handleIncomingSignal,
+    } = useWebRTC({
+        currentUser: currentCallPeer ?? { id: 0, name: 'User' },
+        onSendSignal: handleSendCallSignal,
+    });
+
+    const incomingSignalRef = useRef(handleIncomingSignal);
+    useEffect(() => {
+        incomingSignalRef.current = handleIncomingSignal;
+    }, [handleIncomingSignal]);
+
+    useEffect(() => {
+        const echo = window.Echo;
+        if (!user?.id || !echo) return;
+
+        const channelName = `user.${user.id}`;
+        console.log('[Echo] Subscribing to private channel:', channelName);
+        const channel = echo.private(channelName);
+
+        const onSignal = (event: { senderId: number | string; signal: SignalMessage }) => {
+            console.log('[Echo] Incoming call signal:', event);
+            if (!event?.signal) return;
+            void incomingSignalRef.current(event.senderId, event.signal);
+        };
+
+        channel.listen('.call.signal', onSignal);
+
+        return () => {
+            channel.stopListening('.call.signal', onSignal);
+            echo.leave(channelName);
+        };
+    }, [user?.id]);
+
+    const handleTriggerCall = (type: CallType) => {
+        if (!activeChat?.user || !currentCallPeer || callState !== 'idle') return;
+
+        void startCall(
+            {
+                id: activeChat.user.id,
+                name: activeChat.user.name,
+                avatar: activeChat.user.avatar_url,
+            },
+            type
+        );
+    };
     return (
         <>
+            {callState === 'ringing' && activePeer && (
+                <IncomingCallModal
+                    peer={activePeer}
+                    callType={callType}
+                    onAccept={() => void acceptCall()}
+                    onReject={rejectCall}
+                />
+            )}
             <Navbar />
             <main className="flex justify-center md:mt-2">
                 <Helmet>
@@ -678,13 +778,31 @@ export const Messenger = () => {
                                     <div className="relative flex shrink-0 items-center gap-1 text-gray-500 dark:text-gray-400 sm:gap-2">
                                         <button
                                             type="button"
-                                            onClick={() => showNotify(t('messenger.startingAudioCall', { name: activeChat?.user?.name }))}
+                                            disabled={callState !== 'idle'}
+                                            onClick={() => handleTriggerCall('audio')}
                                             className="rounded-xl p-2.5 transition cursor-pointer hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)]"
                                             title={t('messenger.voiceCall')}
                                             aria-label={t('messenger.voiceCall')}
                                         >
                                             <Phone className="h-4.5 w-4.5" />
                                         </button>
+
+                                        {(callState === 'calling' || callState === 'connected') && activePeer && (
+                                            <ActiveCallModal
+                                                peer={activePeer}
+                                                callType={callType}
+                                                callState={callState}
+                                                duration={0}
+                                                isMuted={isMuted}
+                                                isCameraOff={isCameraOff}
+                                                error={callError}
+                                                localVideoRef={localVideoRef}
+                                                remoteVideoRef={remoteVideoRef}
+                                                onToggleMute={toggleMute}
+                                                onToggleCamera={toggleCamera}
+                                                onEndCall={endCall}
+                                            />
+                                        )}
                                         <button
                                             type="button"
                                             onClick={() => setShowChatInfo(!showChatInfo)}

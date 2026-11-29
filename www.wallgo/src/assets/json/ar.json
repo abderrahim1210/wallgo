@@ -521,8 +521,8 @@
       "group": "المجموعة",
       "comment": "التعليق",
       "reel": "الريل",
-      "conversation":"المحادثة",
-      "message":"الرسالة"
+      "conversation": "المحادثة",
+      "message": "الرسالة"
     }
   },
   "postDetails": {
@@ -629,11 +629,26 @@
     "themeUpdateFailed": "تعذر تحديث السمة.",
     "previewImage": "معاينة الصورة",
     "removeImage": "إزالة الصورة",
-    "typing":"يكتب",
-    "sendAudio":"ارسال ملف صوتي",
-    "pause":"ايقاف",
-    "play":"تشغيل",
-    "voice":"ملف صوتي"
+    "typing": "يكتب",
+    "sendAudio": "ارسال ملف صوتي",
+    "pause": "ايقاف",
+    "play": "تشغيل",
+    "voice": "ملف صوتي"
+  },
+  "calls": {
+    "videoCall": "مكالمة فيديو",
+    "voiceCall": "مكالمة صوتية",
+    "accept": "قبول",
+    "reject": "رفض",
+    "connecting": "جار الاتصال ...",
+    "preparing": "جاري التحضير ...",
+    "mute": "تفعيل الكتم",
+    "unmute": "الغاء الكتم",
+    "turnOnCamera": "تشغيل الكاميرا",
+    "cancelCamer": "ايقاف الكاميرا",
+    "endCall": "انهاء المكالمة",
+    "errorStart": "تعذّر بدء المكالمة؛ يرجى التحقق من أذونات الكاميرا والصوت.",
+    "errorAccess": "تعذّر الوصول إلى الميكروفون أو الكاميرا."
   },
   "pageTitles": {
     "myPosts": "WallGo: منشوراتي",
