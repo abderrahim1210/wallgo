@@ -639,7 +639,6 @@ export const Messenger = () => {
         if (!user?.id || !echo) return;
 
         const channelName = `user.${user.id}`;
-        console.log('[Echo] Subscribing to private channel:', channelName);
         const channel = echo.private(channelName);
 
         const onSignal = (event: { senderId: number | string; signal: SignalMessage }) => {
@@ -668,6 +667,7 @@ export const Messenger = () => {
             type
         );
     };
+
     return (
         <>
             {callState === 'ringing' && activePeer && (

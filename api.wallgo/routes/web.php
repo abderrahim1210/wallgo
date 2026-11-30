@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BookmarkController;
+use App\Http\Controllers\CallController;
 use App\Http\Controllers\CallSignalController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ConversationController;
@@ -288,6 +289,11 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::post('/calls/signal', [CallSignalController::class, 'send']);
+
+    Route::prefix('/calls')->group(function () {
+        Route::post('/accept',[CallController::class, 'accept']);
+        Route::post('/reject',[CallController::class, 'reject']);
+    });
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
 

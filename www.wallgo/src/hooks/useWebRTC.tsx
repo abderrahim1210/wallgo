@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CallPeer, CallState, CallType, SignalMessage } from '../types';
+import { t } from 'i18next';
+import { api } from '../services/api';
 
 const RTC_CONFIG: RTCConfiguration = {
   iceServers: [
@@ -18,6 +20,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   const [callType, setCallType] = useState<CallType>('audio');
   const [activePeer, setActivePeer] = useState<CallPeer | null>(null);
   const [callId, setCallId] = useState<string | null>(null);
+  const [conversationId, setConversationId] = useState<number | null>(null);
 
   const [isMuted, setIsMuted] = useState(false);
   const [isCameraOff, setIsCameraOff] = useState(false);
@@ -147,11 +150,18 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   );
 
   const startCall = useCallback(
-    async (peer: CallPeer, type: CallType) => {
+    async (peer: CallPeer, type: CallType, convId?: number) => {
       try {
         setError(null);
-        const newCallId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const res = await api.post('/messages/send', {
+          content: '',
+          conversation_id: convId,
+          status: 'ringing',
+          started_at: new Date(),
+        }, { withCredentials: true, withXSRFToken: true });
+        const newCallId = res?.data?.call?.id;
         setCallId(newCallId);
+        setConversationId(res.data?.call?.conversation_id);
         setActivePeer(peer);
         setCallType(type);
         setCallState('calling');
@@ -165,9 +175,10 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
           callType: type,
           from: currentUser,
         });
+
       } catch (err) {
         console.error(err);
-        setError('تعذر الوصول إلى الميكروفون أو الكاميرا.');
+        setError(t('calls.errorStart'));
         cleanupCall();
       }
     },
@@ -180,6 +191,9 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       setError(null);
       await getMediaStream(callType);
       const pc = createPeerConnection(activePeer.id, callId);
+      await api.post('/calls/accept', {
+        call_id: callId
+      }, { withCredentials: true, withXSRFToken: true });
 
       onSendSignal(activePeer.id, {
         type: 'call-accept',
@@ -199,7 +213,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       startTimer();
     } catch (err) {
       console.error(err);
-      setError('تعذر بدء المكالمة، تأكد من صلاحيات الكاميرا والصوت.');
+      setError(t('calls.errorAccess'));
       cleanupCall();
     }
   }, [
@@ -213,7 +227,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     startTimer,
   ]);
 
-  const rejectCall = useCallback(() => {
+  const rejectCall = useCallback(async () => {
     if (activePeer && callId) {
       onSendSignal(activePeer.id, {
         type: 'call-reject',
@@ -221,15 +235,21 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       });
     }
     cleanupCall();
+    await api.post('/calls/reject', {
+      call_id: callId
+    }, { withCredentials: true, withXSRFToken: true });
   }, [activePeer, callId, cleanupCall, onSendSignal]);
 
-  const endCall = useCallback(() => {
+  const endCall = useCallback(async () => {
     if (activePeer && callId) {
       onSendSignal(activePeer.id, {
         type: 'call-end',
         callId,
       });
     }
+    await api.patch('/calls/end', {
+      call_id: callId
+    }, { withCredentials: true, withXSRFToken: true });
     cleanupCall();
   }, [activePeer, callId, cleanupCall, onSendSignal]);
 

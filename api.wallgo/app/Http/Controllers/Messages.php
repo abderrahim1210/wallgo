@@ -26,13 +26,19 @@ class Messages extends Controller
         $user = User::find($user_id);
 
         $data = $request->validate([
-            'content' => ['nullable', 'string', 'max:10000', 'required_without:attachments'],
-            'conversation_id' => ['required', 'integer', 'exists:conversations,id'],
+            'content' => ['nullable', 'string', 'max:10000', 'required_without:attachments,receiver_id'],
+            'conversation_id' => ['required_without:receiver_id', 'integer', 'exists:conversations,id'],
             'attachments' => ['nullable', 'array'],
             'attachments.*.media_url' => ['nullable', 'url', 'max:2048', 'required_without:content', 'required_with:attachments'],
             'attachments.*.public_id' => ['nullable', 'string', 'required_with:attachements'],
             'attachments.*.position' => ['nullable', 'numeric'],
-            'reply_to' => ['nullable', 'integer', 'exists:messages,id']
+            'reply_to' => ['nullable', 'integer', 'exists:messages,id'],
+            'type' => ['nullable', 'string', 'in:audio,video'],
+            'receiver_id' => ['nullable', 'integer', 'exists:users,id'],
+            'status' => ['nullable', 'string', 'in:ringing,completed,missed,rejected,cancelled'],
+            'started_at' => ['nullable', 'string'],
+            'ended_at' => ['nullable', 'string'],
+            'duration' => ['nullable', 'numeric']
         ]);
 
         $conversation = $user->conversations()->whereKey($data['conversation_id'])->first();
@@ -69,6 +75,15 @@ class Messages extends Controller
                 'position' => $att['position'] ?? $index
             ]);
         }
+
+        if (!empty((string) $request->status)) {
+            $message->call()->create([
+                'caller_id' => $user->id,
+                'receiver_id' => (int) $request->receiver_id,
+                'status' => $request->status,
+                'started_at' => date($request->started_at) ?? null,
+            ]);
+        }
         $conversation->touch();
 
         broadcast(new MessageSent($this->messagePayload($message, (int) $user->id), (int) $conversation->id))->toOthers();
@@ -76,6 +91,7 @@ class Messages extends Controller
         return response()->json([
             'success' => true,
             'message' => $this->messagePayload($message, (int) $user->id),
+            'call' => $message->call(),
         ], 201);
     }
 
@@ -182,7 +198,7 @@ class Messages extends Controller
             'sender_id' => (int) $message->sender_id,
             'sender' => (int) $message->sender_id === $currentUserId ? 'me' : 'them',
             'content' => $message->content,
-            'image' => $message->media_url,
+            // 'image' => $message->media_url,
             'attachments' => $message->medias()->get(),
             'conversation_id' => $message->conversation_id,
             'is_read' => (bool) $message->is_read,
