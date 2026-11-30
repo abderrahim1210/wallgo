@@ -45,4 +45,9 @@ class Message extends Model
     {
         return $this->belongsTo(Message::class, 'reply_to');
     }
+
+    public function call()
+    {
+        return $this->hasOne(Call::class);
+    }
 }
