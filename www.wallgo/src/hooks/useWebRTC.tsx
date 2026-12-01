@@ -35,6 +35,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   const remoteStreamRef = useRef<MediaStream | null>(null);
   const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const timerRef = useRef<number | null>(null);
+  const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const stopTimer = useCallback(() => {
     if (timerRef.current) {
@@ -53,6 +54,9 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
 
   const cleanupCall = useCallback(() => {
     stopTimer();
+    if (localVideoRef.current) localVideoRef.current.srcObject = null;
+    if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
+    if (remoteAudioRef.current) remoteAudioRef.current.srcObject = null;
 
     if (pcRef.current) {
       pcRef.current.ontrack = null;
@@ -112,11 +116,18 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       }
 
       pc.ontrack = (event) => {
-        event.streams[0]?.getTracks().forEach((track) => {
-          remoteStream.addTrack(track);
-        });
+        if (!remoteStream.getTracks().some((track) => track.id === event.track.id)) {
+          remoteStream.addTrack(event.track);
+        }
         if (remoteVideoRef.current && remoteVideoRef.current.srcObject !== remoteStream) {
           remoteVideoRef.current.srcObject = remoteStream;
+        }
+
+        if (remoteAudioRef.current) {
+          remoteAudioRef.current.srcObject = remoteStream;
+          remoteAudioRef.current.play().catch((playbackError: unknown) => {
+            console.error('Remote audio playback failed:', playbackError);
+          });
         }
       };
 
@@ -150,16 +161,16 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   );
 
   const startCall = useCallback(
-    async (peer: CallPeer, type: CallType, convId?: number) => {
+    async (peer: CallPeer, type: CallType) => {
       try {
         setError(null);
         const res = await api.post('/messages/send', {
-          content: '',
-          conversation_id: convId,
+          receiver_id: peer.id,
+          type,
           status: 'ringing',
-          started_at: new Date(),
+          started_at: new Date().toISOString(),
         }, { withCredentials: true, withXSRFToken: true });
-        const newCallId = res?.data?.call?.id;
+        const newCallId = String(res?.data?.call?.id);
         setCallId(newCallId);
         setConversationId(res.data?.call?.conversation_id);
         setActivePeer(peer);
@@ -191,7 +202,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       setError(null);
       await getMediaStream(callType);
       const pc = createPeerConnection(activePeer.id, callId);
-      await api.post('/calls/accept', {
+      await api.patch('/calls/accept', {
         call_id: callId
       }, { withCredentials: true, withXSRFToken: true });
 
@@ -202,11 +213,16 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
 
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
+      const localDescription = pc.localDescription;
+      if (!localDescription) throw new Error('Local offer was not set');
 
       onSendSignal(activePeer.id, {
         type: 'webrtc-offer',
         callId,
-        sdp: offer,
+        sdp: {
+          type: localDescription.type,
+          sdp: localDescription.sdp,
+        },
       });
 
       setCallState('connected');
@@ -235,7 +251,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       });
     }
     cleanupCall();
-    await api.post('/calls/reject', {
+    await api.patch('/calls/reject', {
       call_id: callId
     }, { withCredentials: true, withXSRFToken: true });
   }, [activePeer, callId, cleanupCall, onSendSignal]);
@@ -310,11 +326,16 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
 
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
+          const localDescription = pc.localDescription;
+          if (!localDescription) throw new Error('Local answer was not set');
 
           onSendSignal(senderId, {
             type: 'webrtc-answer',
             callId: signal.callId,
-            sdp: answer,
+            sdp: {
+              type: localDescription.type,
+              sdp: localDescription.sdp,
+            },
           });
           break;
         }
@@ -368,6 +389,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     error,
     localVideoRef,
     remoteVideoRef,
+    remoteAudioRef,
     startCall,
     acceptCall,
     rejectCall,

@@ -592,13 +592,18 @@ export const Messenger = () => {
     const handleSendCallSignal = useCallback(
         async (targetUserId: number | string, payload: SignalMessage) => {
             try {
+                const socketId = window.Echo?.socketId();
                 await api.post(
                     '/calls/signal',
                     {
                         to_user_id: targetUserId,
                         signal: payload,
                     },
-                    { withCredentials: true, withXSRFToken: true }
+                    {
+                        withCredentials: true,
+                        withXSRFToken: true,
+                        ...(socketId ? { headers: { 'X-Socket-ID': socketId } } : {}),
+                    }
                 );
             } catch (err) {
                 console.error('Call signaling error:', err);
@@ -617,6 +622,7 @@ export const Messenger = () => {
         error: callError,
         localVideoRef,
         remoteVideoRef,
+        remoteAudioRef,
         startCall,
         acceptCall,
         rejectCall,
@@ -642,9 +648,11 @@ export const Messenger = () => {
         const channel = echo.private(channelName);
 
         const onSignal = (event: { senderId: number | string; signal: SignalMessage }) => {
-            console.log('[Echo] Incoming call signal:', event);
             if (!event?.signal) return;
-            void incomingSignalRef.current(event.senderId, event.signal);
+            if (String(event.senderId) === String(user.id)) return;
+            void incomingSignalRef.current(event.senderId, event.signal).catch((err: unknown) => {
+                console.error('Failed to process call signal:', err);
+            });
         };
 
         channel.listen('.call.signal', onSignal);
@@ -664,7 +672,7 @@ export const Messenger = () => {
                 name: activeChat.user.name,
                 avatar: activeChat.user.avatar_url,
             },
-            type
+            type,
         );
     };
 
@@ -678,6 +686,24 @@ export const Messenger = () => {
                     onReject={rejectCall}
                 />
             )}
+
+            {(callState === 'calling' || callState === 'connected') && activePeer && (
+                <ActiveCallModal
+                    peer={activePeer}
+                    callType={callType}
+                    callState={callState}
+                    duration={callDuration}
+                    isMuted={isMuted}
+                    isCameraOff={isCameraOff}
+                    error={callError}
+                    localVideoRef={localVideoRef}
+                    remoteVideoRef={remoteVideoRef}
+                    onToggleMute={toggleMute}
+                    onToggleCamera={toggleCamera}
+                    onEndCall={endCall}
+                />
+            )}
+            <audio ref={remoteAudioRef} autoPlay playsInline />
             <Navbar />
             <main className="flex justify-center md:mt-2">
                 <Helmet>
@@ -787,22 +813,6 @@ export const Messenger = () => {
                                             <Phone className="h-4.5 w-4.5" />
                                         </button>
 
-                                        {(callState === 'calling' || callState === 'connected') && activePeer && (
-                                            <ActiveCallModal
-                                                peer={activePeer}
-                                                callType={callType}
-                                                callState={callState}
-                                                duration={0}
-                                                isMuted={isMuted}
-                                                isCameraOff={isCameraOff}
-                                                error={callError}
-                                                localVideoRef={localVideoRef}
-                                                remoteVideoRef={remoteVideoRef}
-                                                onToggleMute={toggleMute}
-                                                onToggleCamera={toggleCamera}
-                                                onEndCall={endCall}
-                                            />
-                                        )}
                                         <button
                                             type="button"
                                             onClick={() => setShowChatInfo(!showChatInfo)}

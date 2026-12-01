@@ -638,6 +638,8 @@
   "calls": {
     "videoCall": "مكالمة فيديو",
     "voiceCall": "مكالمة صوتية",
+    "incomingVoiceCall":"مكالمة صوتية واردة ...",
+    "incomingVideoCall":"مكالمة فيديو واردة ...",
     "accept": "قبول",
     "reject": "رفض",
     "connecting": "جار الاتصال ...",

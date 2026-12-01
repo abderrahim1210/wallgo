@@ -31,7 +31,7 @@ export const IncomingCallModal: React.FC<IncomingCallModalProps> = ({
 
         <h3 className="text-lg font-semibold">{peer.name}</h3>
         <p className="mt-1 text-sm text-slate-400">
-          {callType === 'video' ? 'مكالمة فيديو واردة...' : 'مكالمة صوتية واردة...'}
+          {callType === 'video' ? t('calls.incomingVideoCall') : t('calls.incomingVoiceCall')}
         </p>
 
         <div className="mt-6 flex items-center justify-center gap-6">

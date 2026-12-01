@@ -17,44 +17,49 @@ class Messages extends Controller
         $user_id = Auth::id();
 
         if (!$user_id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User unauthorized',
-            ], 401);
+            return response()->json(['success' => false, 'message' => 'User unauthorized'], 401);
         }
 
         $user = User::find($user_id);
 
         $data = $request->validate([
-            'content' => ['nullable', 'string', 'max:10000', 'required_without:attachments,receiver_id'],
-            'conversation_id' => ['required_without:receiver_id', 'integer', 'exists:conversations,id'],
+            'content' => ['nullable', 'string', 'max:10000', 'required_without_all:attachments,receiver_id'],
+            'conversation_id' => ['required_without:receiver_id', 'nullable', 'integer', 'exists:conversations,id'],
             'attachments' => ['nullable', 'array'],
-            'attachments.*.media_url' => ['nullable', 'url', 'max:2048', 'required_without:content', 'required_with:attachments'],
-            'attachments.*.public_id' => ['nullable', 'string', 'required_with:attachements'],
+            'attachments.*.media_url' => ['required_with:attachments', 'url', 'max:2048'],
+            'attachments.*.public_id' => ['required_with:attachments', 'string'],
             'attachments.*.position' => ['nullable', 'numeric'],
             'reply_to' => ['nullable', 'integer', 'exists:messages,id'],
             'type' => ['nullable', 'string', 'in:audio,video'],
-            'receiver_id' => ['nullable', 'integer', 'exists:users,id'],
+            'receiver_id' => ['nullable', 'integer', 'exists:users,id', 'different:' . $user->id],
             'status' => ['nullable', 'string', 'in:ringing,completed,missed,rejected,cancelled'],
-            'started_at' => ['nullable', 'string'],
-            'ended_at' => ['nullable', 'string'],
-            'duration' => ['nullable', 'numeric']
+            'started_at' => ['nullable', 'date'],
+            'ended_at' => ['nullable', 'date'],
+            'duration' => ['nullable', 'numeric'],
         ]);
 
-        $conversation = $user->conversations()->whereKey($data['conversation_id'])->first();
+        $isCall = !empty($data['status']) && !empty($data['receiver_id']);
+
+        if (!empty($data['conversation_id'])) {
+            $conversation = $user->conversations()->whereKey($data['conversation_id'])->first();
+        } else {
+            $conversation = $user->conversations()
+                ->whereHas('users', fn($q) => $q->where('users.id', $data['receiver_id']))
+                ->first();
+        }
 
         if (!$conversation) {
             return response()->json([
                 'success' => false,
-                'message' => 'You are not a participant in this conversation',
+                'message' => 'Conversation not found or you are not a participant',
             ], 403);
         }
 
         $content = trim($data['content'] ?? '');
         $attachments = $data['attachments'] ?? [];
-        $reply_to = isset($data['reply_to']) ? (int) $data['reply_to'] : null;
+        $reply_to = $data['reply_to'] ?? null;
 
-        if ($content === '' && count($attachments) === 0) {
+        if (!$isCall && $content === '' && count($attachments) === 0) {
             return response()->json([
                 'success' => false,
                 'message' => 'A message or attachment is required',
@@ -63,27 +68,32 @@ class Messages extends Controller
 
         $message = $conversation->messages()->create([
             'sender_id' => $user->id,
-            'content' => $content,
-            'is_read' => false,
-            'reply_to' => $reply_to
+            'content'   => $content,
+            'is_read'   => false,
+            'reply_to'  => $reply_to,
         ]);
 
         foreach ($attachments as $index => $att) {
             $message->medias()->create([
                 'media_url' => $att['media_url'],
                 'public_id' => $att['public_id'],
-                'position' => $att['position'] ?? $index
+                'position'  => $att['position'] ?? $index,
             ]);
         }
 
-        if (!empty((string) $request->status)) {
-            $message->call()->create([
-                'caller_id' => $user->id,
-                'receiver_id' => (int) $request->receiver_id,
-                'status' => $request->status,
-                'started_at' => date($request->started_at) ?? null,
+        $call = null;
+        if ($isCall) {
+            $call = $message->call()->create([
+                'caller_id'   => $user->id,
+                'receiver_id' => (int) $data['receiver_id'],
+                'type'        => $data['type'] ?? 'audio',
+                'status'      => $data['status'],
+                'started_at'  => isset($data['started_at'])
+                    ? \Carbon\Carbon::parse($data['started_at'])
+                    : now(),
             ]);
         }
+
         $conversation->touch();
 
         broadcast(new MessageSent($this->messagePayload($message, (int) $user->id), (int) $conversation->id))->toOthers();
@@ -91,7 +101,12 @@ class Messages extends Controller
         return response()->json([
             'success' => true,
             'message' => $this->messagePayload($message, (int) $user->id),
-            'call' => $message->call(),
+            'call'    => $call ? [
+                'id'              => $call->id,
+                'conversation_id' => $conversation->id,
+                'status'          => $call->status,
+                'type'            => $call->type,
+            ] : null,
         ], 201);
     }
 

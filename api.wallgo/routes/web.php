@@ -291,8 +291,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/calls/signal', [CallSignalController::class, 'send']);
 
     Route::prefix('/calls')->group(function () {
-        Route::post('/accept',[CallController::class, 'accept']);
-        Route::post('/reject',[CallController::class, 'reject']);
+        Route::patch('/accept',[CallController::class, 'accept']);
+        Route::patch('/reject',[CallController::class, 'reject']);
+        Route::patch('/end',[CallController::class, 'end']);
     });
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);

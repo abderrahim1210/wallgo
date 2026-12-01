@@ -59,8 +59,8 @@ export const ActiveCallModal: React.FC<ActiveCallModalProps> = ({
                 {callState === 'calling'
                   ? t('calls.connecting')
                   : callState === 'connected'
-                  ? formatDuration(duration)
-                  : t('calls.preparing')}
+                    ? formatDuration(duration)
+                    : t('calls.preparing')}
               </p>
             </div>
           </div>
@@ -86,16 +86,20 @@ export const ActiveCallModal: React.FC<ActiveCallModalProps> = ({
                 autoPlay
                 playsInline
                 muted
-                className={`absolute bottom-4 right-4 h-36 w-28 rounded-xl border border-slate-700 object-cover shadow-lg ${
-                  isCameraOff ? 'hidden' : 'block'
-                }`}
+                className={`absolute bottom-4 right-4 h-36 w-28 rounded-xl border border-slate-700 object-cover shadow-lg ${isCameraOff ? 'hidden' : 'block'
+                  }`}
               />
             </>
           ) : (
             <div className="flex flex-col items-center gap-3">
-              <audio ref={remoteVideoRef as React.RefObject<HTMLAudioElement>} autoPlay />
               <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-sky-500/50 bg-slate-800 text-3xl font-bold text-sky-400">
-                {peer.name.charAt(0).toUpperCase()}
+                {peer.avatar ? (
+                  <img src={peer.avatar} alt={peer.name} className="h-full w-full rounded-full object-cover" />
+                ) : (
+                  <span className="font-semibold text-sky-400">
+                    {peer.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
               </div>
               <p className="text-sm text-slate-300">{peer.name}</p>
             </div>
@@ -106,11 +110,10 @@ export const ActiveCallModal: React.FC<ActiveCallModalProps> = ({
           <button
             type="button"
             onClick={onToggleMute}
-            className={`rounded-full px-4 py-2.5 text-sm font-medium transition ${
-              isMuted
+            className={`rounded-full px-4 py-2.5 text-sm font-medium transition ${isMuted
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                 : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-            }`}
+              }`}
           >
             {isMuted ? t('calls.unmute') : t('calls.mute')}
           </button>
@@ -119,11 +122,10 @@ export const ActiveCallModal: React.FC<ActiveCallModalProps> = ({
             <button
               type="button"
               onClick={onToggleCamera}
-              className={`rounded-full px-4 py-2.5 text-sm font-medium transition ${
-                isCameraOff
+              className={`rounded-full px-4 py-2.5 text-sm font-medium transition ${isCameraOff
                   ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                   : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-              }`}
+                }`}
             >
               {isCameraOff ? t('calls.turnOnCamera') : t('calls.cancelCamera')}
             </button>

@@ -633,6 +633,8 @@
   "calls":{
     "videoCall":"Video Call",
     "voiceCall":"Voice Call",
+    "incomingVoiceCall":"Incoming Voice Call ...",
+    "incomingVideoCall":"Incoming Video Call ...",
     "accept":"Accept",
     "reject":"Reject",
     "connecting":"Connecting ...",
