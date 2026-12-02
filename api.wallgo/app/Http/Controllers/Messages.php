@@ -55,6 +55,13 @@ class Messages extends Controller
             ], 403);
         }
 
+        if ($isCall && !$conversation->users()->whereKey($data['receiver_id'])->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The call receiver is not a participant in this conversation',
+            ], 403);
+        }
+
         $content = trim($data['content'] ?? '');
         $attachments = $data['attachments'] ?? [];
         $reply_to = $data['reply_to'] ?? null;

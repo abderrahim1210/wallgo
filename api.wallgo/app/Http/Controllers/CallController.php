@@ -20,6 +20,7 @@ class CallController extends Controller
         try {
             $resolved->update([
                 'started_at' => $resolved->started_at ?? now(),
+                'started_at' => $resolved->started_at ?? now(),
             ]);
 
             return response()->json([
@@ -158,13 +159,22 @@ class CallController extends Controller
             ], 401);
         }
         $request->validate([
-            'call_id' => ['required', 'integer', 'exists:calls,id']
+            'call_id' => ['required', 'integer', 'exists:calls,id'],
+            'conversation_id' => ['nullable', 'integer', 'exists:conversations,id'],
         ]);
 
         $user_id = Auth::id();
 
-        return Call::where('id', (int) $request->call_id)->where(function ($q) use ($user_id) {
+        $query = Call::where('id', (int) $request->call_id)->where(function ($q) use ($user_id) {
             $q->where('caller_id', $user_id)->orWhere('receiver_id', $user_id);
-        })->firstOrFail();
+        });
+
+        if ($request->filled('conversation_id')) {
+            $query->whereHas('message', function ($messageQuery) use ($request) {
+                $messageQuery->where('conversation_id', (int) $request->conversation_id);
+            });
+        }
+
+        return $query->firstOrFail();
     }
 }
