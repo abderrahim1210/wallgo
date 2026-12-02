@@ -236,6 +236,7 @@ class Messages extends Controller
                 'content' => $reply->content,
                 'time' => $reply->created_at?->format('H:i') ?? '',
                 'attachments' => $reply->medias ?? [],
+                'call' => $reply->call ?? null
             ] : null,
         ];
     }

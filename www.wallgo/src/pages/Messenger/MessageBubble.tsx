@@ -14,7 +14,7 @@ import { Tooltip } from '../../templates/Tooltip';
 import useMoment from '../../hooks/useMoment';
 import { MessageImageGallery, type MessageAttachment } from './MessageImageGallery';
 import { VoiceMessage } from './VoiceMessage';
-import type { Call } from '../../types';
+import type { Call, CallType } from '../../types';
 
 type RepliedMessagePreview = {
     id: number;
@@ -23,6 +23,7 @@ type RepliedMessagePreview = {
     content?: string | null;
     time?: string;
     attachments?: MessageAttachment[];
+    call: Call;
 }
 
 export type ChatMessage = {
@@ -56,10 +57,11 @@ type MessageBubbleProps = {
     message: ChatMessage;
     attachmentAlt: string;
     onReply?: (message: ChatMessage) => void;
+    onStart: (type: CallType) => void;
     onJumpToMessage: (messageId: number) => void;
 };
 
-export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage }: MessageBubbleProps) => {
+export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage, onStart }: MessageBubbleProps) => {
     const [dropdownMenu, setDropDownMenu] = useState<{ message: ChatMessage, x: number, y: number } | null>(null);
     const { show, openModal, closeModal } = useModal()!;
     const [newContent, setNewContent] = useState('');
@@ -253,7 +255,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                                 </span>
                             </div>
                             <p className="mt-0.5 line-clamp-2 break-words opacity-90 [overflow-wrap:anywhere]">
-                                {message.message_to_reply.content ||
+                                {message.message_to_reply.content || message.message_to_reply.call ? t('messenger.replyToCall') :
                                     (message.message_to_reply.attachments?.length
                                         ? t('messenger.photoAttachment', { count: message.message_to_reply.attachments.length })
                                         : '')}
@@ -276,12 +278,12 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                                 </Tooltip>
                             </div>
                         </> : call ? (
-                            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-slate-100 shadow-sm backdrop-blur-sm min-w-[220px] max-w-[300px]">
-                                <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex max-w-[300px] min-w-[220px] items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-slate-50/95 px-3.5 py-2.5 text-slate-900 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-100">
+                                <div className="flex min-w-0 items-center gap-3">
                                     <div
                                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${['rejected', 'missed', 'cancelled'].includes(call.status)
-                                                ? 'bg-rose-500/15 text-rose-400'
-                                                : 'bg-indigo-500/15 text-indigo-400'
+                                                ? 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400'
+                                                : 'bg-indigo-500/10 text-[var(--special-purple)] dark:bg-indigo-500/15 dark:text-[var(--special-purple)]'
                                             }`}
                                     >
                                         {call.type === 'video' ? (
@@ -294,18 +296,18 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                                     </div>
 
                                     <div className="min-w-0">
-                                        <p className="truncate text-sm font-medium text-slate-100">
+                                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                                             {call.type === 'video'
                                                 ? t('calls.videoCall', 'Video call')
                                                 : t('calls.audioCall', 'Voice call')}
                                         </p>
 
-                                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
+                                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                             <span
                                                 className={
                                                     ['rejected', 'missed', 'cancelled'].includes(call.status)
-                                                        ? 'text-rose-400'
-                                                        : 'text-slate-400'
+                                                        ? 'text-rose-600 dark:text-rose-400'
+                                                        : 'text-slate-500 dark:text-slate-400'
                                                 }
                                             >
                                                 {call.status === 'completed' &&
@@ -321,9 +323,9 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
 
                                 <button
                                     type="button"
-                                    // onClick={() => onRedial?.(call.type)}
+                                    onClick={() => onStart('audio')}
                                     title={t('calls.callBack', 'Call back')}
-                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5 text-slate-300 transition hover:bg-indigo-500/20 hover:text-indigo-300"
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200/80 text-slate-700 transition hover:bg-indigo-500/15 hover:text-indigo-600 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300"
                                 >
                                     {call.type === 'video' ? (
                                         <Video className="h-4 w-4" />

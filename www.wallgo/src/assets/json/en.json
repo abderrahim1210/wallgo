@@ -628,7 +628,8 @@
     "sendAudio": "Send Audio",
     "pause": "Pause",
     "play": "Play",
-    "voice": "Voice"
+    "voice": "Voice",
+    "replyToCall":"Reply To Call"
   },
   "calls": {
     "videoCall": "Video Call",
@@ -640,7 +641,7 @@
     "calling": "Calling",
     "completed": "Completed",
     "missed": "Missed",
-    "rejected": "Rejected",
+    "rejected": "Declined",
     "cancelled": "Cancelled",
     "ringing": "Ringing",
     "connecting": "Connecting ...",

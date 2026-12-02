@@ -680,9 +680,15 @@ export const Messenger = () => {
     });
 
     useRingtone({
-        active: callState === 'calling' || callState === 'ringing',
+        active: callState === 'calling',
         src: '/sounds/ringback.mp3',
         volume: 0.7,
+    });
+
+    useRingtone({
+        active: callState === 'ringing',
+        src: '/sounds/ringtone.mp3',
+        volume: 0.7
     });
 
     const incomingSignalRef = useRef(handleIncomingSignal);
@@ -958,6 +964,7 @@ export const Messenger = () => {
                                                                     attachmentAlt={t('messenger.uploadedAttachmentAlt')}
                                                                     onReply={onReply}
                                                                     onJumpToMessage={handleJumpToMessage}
+                                                                    onStart={handleTriggerCall}
                                                                 />
                                                             </React.Fragment>
                                                         );
