@@ -10,6 +10,23 @@ const RTC_CONFIG: RTCConfiguration = {
   ],
 };
 
+function normalizeSessionDescription(
+  description: RTCSessionDescriptionInit
+): RTCSessionDescriptionInit {
+  if (
+    !description.sdp ||
+    (description.type !== 'offer' && description.type !== 'answer')
+  ) {
+    throw new Error('Invalid WebRTC session description');
+  }
+
+  const sdp = description.sdp
+    .replace(/\r\n|\r|\n/g, '\r\n')
+    .replace(/(?:\r\n)+$/, '');
+
+  return { type: description.type, sdp: `${sdp}\r\n` };
+}
+
 interface UseWebRTCOptions {
   currentUser: CallPeer;
   onSendSignal: (targetUserId: number | string, payload: SignalMessage) => void;
@@ -36,6 +53,18 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const timerRef = useRef<number | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
+  const callStateRef = useRef<CallState>('idle');
+  const callIdRef = useRef<string | null>(null);
+
+  const updateCallState = useCallback((state: CallState) => {
+    callStateRef.current = state;
+    setCallState(state);
+  }, []);
+
+  const updateCallId = useCallback((id: string | null) => {
+    callIdRef.current = id;
+    setCallId(id);
+  }, []);
 
   const stopTimer = useCallback(() => {
     if (timerRef.current) {
@@ -62,6 +91,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       pcRef.current.ontrack = null;
       pcRef.current.onicecandidate = null;
       pcRef.current.onconnectionstatechange = null;
+      pcRef.current.oniceconnectionstatechange = null;
       pcRef.current.close();
       pcRef.current = null;
     }
@@ -71,24 +101,36 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       localStreamRef.current = null;
     }
 
-    remoteStreamRef.current = null;
+    if (remoteStreamRef.current) {
+      remoteStreamRef.current.getTracks().forEach((track) => {
+        track.onunmute = null;
+        track.stop();
+      });
+      remoteStreamRef.current = null;
+    }
     pendingCandidatesRef.current = [];
-
-    if (localVideoRef.current) localVideoRef.current.srcObject = null;
-    if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
 
     setIsMuted(false);
     setIsCameraOff(false);
     setCallDuration(0);
-    setCallId(null);
+    updateCallId(null);
     setActivePeer(null);
-    setCallState('idle');
-  }, [stopTimer]);
+    setConversationId(null);
+    updateCallState('idle');
+  }, [stopTimer, updateCallId, updateCallState]);
 
   const getMediaStream = useCallback(async (type: CallType) => {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: true,
       video: type === 'video' ? { facingMode: 'user' } : false,
+    });
+    const audioTracks = stream.getAudioTracks().filter((track) => track.readyState === 'live');
+    if (audioTracks.length === 0) {
+      stream.getTracks().forEach((track) => track.stop());
+      throw new Error('No live microphone track is available');
+    }
+    audioTracks.forEach((track) => {
+      track.enabled = true;
     });
     localStreamRef.current = stream;
     setIsCameraOff(type === 'audio');
@@ -97,6 +139,18 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       localVideoRef.current.srcObject = stream;
     }
     return stream;
+  }, []);
+
+  const playRemoteAudio = useCallback((stream: MediaStream) => {
+    const audio = remoteAudioRef.current;
+    const hasPlayableAudio = stream.getAudioTracks().some(
+      (track) => track.readyState === 'live' && track.enabled
+    );
+    if (!audio || !hasPlayableAudio) return;
+    if (audio.srcObject !== stream) audio.srcObject = stream;
+    void audio.play().catch((playbackError: unknown) => {
+      console.error('Remote audio playback failed:', playbackError);
+    });
   }, []);
 
   const createPeerConnection = useCallback(
@@ -109,13 +163,17 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         remoteVideoRef.current.srcObject = remoteStream;
       }
 
-      if (localStreamRef.current) {
-        localStreamRef.current.getTracks().forEach((track) => {
-          pc.addTrack(track, localStreamRef.current!);
+      const localStream = localStreamRef.current;
+      if (localStream) {
+        localStream.getTracks().forEach((track) => {
+          if (track.readyState === 'live') {
+            pc.addTrack(track, localStream);
+          }
         });
       }
 
       pc.ontrack = (event) => {
+        if (pcRef.current !== pc || event.track.readyState !== 'live') return;
         if (!remoteStream.getTracks().some((track) => track.id === event.track.id)) {
           remoteStream.addTrack(event.track);
         }
@@ -123,16 +181,14 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
           remoteVideoRef.current.srcObject = remoteStream;
         }
 
-        if (remoteAudioRef.current) {
-          remoteAudioRef.current.srcObject = remoteStream;
-          remoteAudioRef.current.play().catch((playbackError: unknown) => {
-            console.error('Remote audio playback failed:', playbackError);
-          });
+        if (event.track.kind === 'audio') {
+          event.track.onunmute = () => playRemoteAudio(remoteStream);
+          playRemoteAudio(remoteStream);
         }
       };
 
       pc.onicecandidate = (event) => {
-        if (event.candidate) {
+        if (event.candidate && pcRef.current === pc) {
           onSendSignal(targetUserId, {
             type: 'ice-candidate',
             callId: currentCallId,
@@ -142,14 +198,21 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       };
 
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'connected') {
-          setCallState('connected');
+        if (pcRef.current !== pc) return;
+        if (pc.connectionState === 'connected' && callStateRef.current !== 'connected') {
+          updateCallState('connected');
           startTimer();
         } else if (
           pc.connectionState === 'failed' ||
-          pc.connectionState === 'disconnected' ||
           pc.connectionState === 'closed'
         ) {
+          cleanupCall();
+        }
+      };
+
+      pc.oniceconnectionstatechange = () => {
+        if (pcRef.current !== pc) return;
+        if (pc.iceConnectionState === 'failed') {
           cleanupCall();
         }
       };
@@ -157,32 +220,45 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       pcRef.current = pc;
       return pc;
     },
-    [cleanupCall, onSendSignal, startTimer]
+    [cleanupCall, onSendSignal, playRemoteAudio, startTimer, updateCallState]
   );
 
   const startCall = useCallback(
-    async (peer: CallPeer, type: CallType) => {
+    async (peer: CallPeer, type: CallType, currentConversationId: number) => {
+      if (callStateRef.current !== 'idle') return;
+      updateCallState('calling');
+      setActivePeer(peer);
+      setCallType(type);
       try {
         setError(null);
+        await getMediaStream(type);
         const res = await api.post('/messages/send', {
+          conversation_id: currentConversationId,
           receiver_id: peer.id,
           type,
           status: 'ringing',
           started_at: new Date().toISOString(),
         }, { withCredentials: true, withXSRFToken: true });
-        const newCallId = String(res?.data?.call?.id);
-        setCallId(newCallId);
-        setConversationId(res.data?.call?.conversation_id);
-        setActivePeer(peer);
-        setCallType(type);
-        setCallState('calling');
+        const call = res?.data?.call;
+        const newConversationId = Number(call?.conversation_id);
+        if (
+          call?.id == null ||
+          !Number.isSafeInteger(newConversationId) ||
+          newConversationId <= 0 ||
+          newConversationId !== currentConversationId
+        ) {
+          throw new Error('The server did not return a valid call identity');
+        }
+        const newCallId = String(call.id);
+        updateCallId(newCallId);
+        setConversationId(newConversationId);
 
-        await getMediaStream(type);
         createPeerConnection(peer.id, newCallId);
 
         onSendSignal(peer.id, {
           type: 'call-invite',
           callId: newCallId,
+          conversationId: newConversationId,
           callType: type,
           from: currentUser,
         });
@@ -193,7 +269,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         cleanupCall();
       }
     },
-    [cleanupCall, createPeerConnection, currentUser, getMediaStream, onSendSignal]
+    [cleanupCall, createPeerConnection, currentUser, getMediaStream, onSendSignal, updateCallId, updateCallState]
   );
 
   const acceptCall = useCallback(async () => {
@@ -203,7 +279,8 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       await getMediaStream(callType);
       const pc = createPeerConnection(activePeer.id, callId);
       await api.patch('/calls/accept', {
-        call_id: callId
+        call_id: callId,
+        conversation_id: conversationId ?? undefined,
       }, { withCredentials: true, withXSRFToken: true });
 
       onSendSignal(activePeer.id, {
@@ -211,6 +288,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         callId,
       });
 
+      updateCallState('calling');
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       const localDescription = pc.localDescription;
@@ -219,14 +297,8 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       onSendSignal(activePeer.id, {
         type: 'webrtc-offer',
         callId,
-        sdp: {
-          type: localDescription.type,
-          sdp: localDescription.sdp,
-        },
+        sdp: normalizeSessionDescription(localDescription),
       });
-
-      setCallState('connected');
-      startTimer();
     } catch (err) {
       console.error(err);
       setError(t('calls.errorAccess'));
@@ -237,10 +309,11 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     callId,
     callType,
     cleanupCall,
+    conversationId,
     createPeerConnection,
     getMediaStream,
     onSendSignal,
-    startTimer,
+    updateCallState,
   ]);
 
   const rejectCall = useCallback(async () => {
@@ -250,11 +323,19 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         callId,
       });
     }
-    cleanupCall();
-    await api.patch('/calls/reject', {
-      call_id: callId
-    }, { withCredentials: true, withXSRFToken: true });
-  }, [activePeer, callId, cleanupCall, onSendSignal]);
+    try {
+      if (callId) {
+        await api.patch('/calls/reject', {
+          call_id: callId,
+          conversation_id: conversationId ?? undefined,
+        }, { withCredentials: true, withXSRFToken: true });
+      }
+    } catch (err) {
+      console.error('Failed to reject call:', err);
+    } finally {
+      cleanupCall();
+    }
+  }, [activePeer, callId, cleanupCall, conversationId, onSendSignal]);
 
   const endCall = useCallback(async () => {
     if (activePeer && callId) {
@@ -263,11 +344,19 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         callId,
       });
     }
-    await api.patch('/calls/end', {
-      call_id: callId
-    }, { withCredentials: true, withXSRFToken: true });
-    cleanupCall();
-  }, [activePeer, callId, cleanupCall, onSendSignal]);
+    try {
+      if (callId) {
+        await api.patch('/calls/end', {
+          call_id: callId,
+          conversation_id: conversationId ?? undefined,
+        }, { withCredentials: true, withXSRFToken: true });
+      }
+    } catch (err) {
+      console.error('Failed to end call:', err);
+    } finally {
+      cleanupCall();
+    }
+  }, [activePeer, callId, cleanupCall, conversationId, onSendSignal]);
 
   const toggleMute = useCallback(() => {
     if (!localStreamRef.current) return;
@@ -294,30 +383,29 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     async (senderId: number | string, signal: SignalMessage) => {
       switch (signal.type) {
         case 'call-invite':
-          if (callState !== 'idle') return;
-          setCallId(signal.callId);
+          if (callStateRef.current !== 'idle') return;
+          updateCallId(signal.callId);
+          setConversationId(signal.conversationId ?? null);
           setActivePeer(signal.from);
           setCallType(signal.callType);
-          setCallState('ringing');
+          updateCallState('ringing');
           break;
 
         case 'call-accept':
-          if (callId === signal.callId) {
-            setCallState('connected');
-            startTimer();
-          }
+          if (callIdRef.current !== signal.callId) return;
           break;
 
         case 'call-reject':
         case 'call-end':
-          if (callId === signal.callId) {
+          if (callIdRef.current === signal.callId) {
             cleanupCall();
           }
           break;
 
         case 'webrtc-offer': {
+          if (callIdRef.current !== signal.callId) return;
           const pc = pcRef.current ?? createPeerConnection(senderId, signal.callId);
-          await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+          await pc.setRemoteDescription(normalizeSessionDescription(signal.sdp));
 
           for (const candidate of pendingCandidatesRef.current) {
             await pc.addIceCandidate(new RTCIceCandidate(candidate));
@@ -332,18 +420,16 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
           onSendSignal(senderId, {
             type: 'webrtc-answer',
             callId: signal.callId,
-            sdp: {
-              type: localDescription.type,
-              sdp: localDescription.sdp,
-            },
+            sdp: normalizeSessionDescription(localDescription),
           });
           break;
         }
 
         case 'webrtc-answer': {
+          if (callIdRef.current !== signal.callId) return;
           const pc = pcRef.current;
           if (pc) {
-            await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+            await pc.setRemoteDescription(normalizeSessionDescription(signal.sdp));
             for (const candidate of pendingCandidatesRef.current) {
               await pc.addIceCandidate(new RTCIceCandidate(candidate));
             }
@@ -353,6 +439,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         }
 
         case 'ice-candidate': {
+          if (callIdRef.current !== signal.callId) return;
           const pc = pcRef.current;
           if (pc && pc.remoteDescription) {
             await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
@@ -363,7 +450,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         }
       }
     },
-    [callId, callState, cleanupCall, createPeerConnection, onSendSignal, startTimer]
+    [cleanupCall, createPeerConnection, onSendSignal, updateCallId, updateCallState]
   );
 
   useEffect(() => {
@@ -373,7 +460,10 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     if (remoteVideoRef.current && remoteStreamRef.current) {
       remoteVideoRef.current.srcObject = remoteStreamRef.current;
     }
-  }, [callState, callType]);
+    if (remoteStreamRef.current) {
+      playRemoteAudio(remoteStreamRef.current);
+    }
+  }, [callState, callType, playRemoteAudio]);
 
   useEffect(() => {
     return () => cleanupCall();

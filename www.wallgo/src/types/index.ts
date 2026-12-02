@@ -158,7 +158,7 @@ export interface CallPeer {
 }
 
 export type SignalMessage =
-    | { type: 'call-invite'; callId: string; callType: CallType; from: CallPeer }
+    | { type: 'call-invite'; callId: string; conversationId?: number; callType: CallType; from: CallPeer }
     | { type: 'call-accept'; callId: string }
     | { type: 'call-reject'; callId: string }
     | { type: 'call-end'; callId: string }

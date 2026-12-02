@@ -79,6 +79,7 @@ export const ActiveCallModal: React.FC<ActiveCallModalProps> = ({
                 ref={remoteVideoRef}
                 autoPlay
                 playsInline
+                muted
                 className="h-full w-full object-cover"
               />
               <video
