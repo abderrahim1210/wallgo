@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\CallStatusUpdated;
 use App\Models\Call;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +19,7 @@ class CallController extends Controller
         }
         try {
             $resolved->update([
-                'started_at' => $call->started_at ?? now()->toDateString(),
+                'started_at' => $resolved->started_at ?? now(),
             ]);
 
             return response()->json([
@@ -40,14 +42,11 @@ class CallController extends Controller
             return $resolved;
         }
         try {
-            $resolved->update([
-                'status' => 'rejecte',
-                'ended_at' => now()->toDateString(),
-            ]);
+            $call = $this->finalizeWhileRinging($resolved, 'rejected', 0);
 
             return response()->json([
                 'success' => true,
-                'call' => $resolved->fresh()
+                'call' => $call
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -63,15 +62,20 @@ class CallController extends Controller
         if ($resolved instanceof JsonResponse) {
             return $resolved;
         }
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:completed,cancelled'],
+            'duration' => ['nullable', 'integer', 'min:0'],
+        ]);
         try {
-            $resolved->update([
-                'status' => 'completed',
-                'ended_at' => $call->ended_at ?? now()->toDateString(),
-            ]);
+            $status = $validated['status'] ?? 'completed';
+            $duration = $status === 'completed'
+                ? ($validated['duration'] ?? $this->durationSinceStart($resolved))
+                : 0;
+            $call = $this->finalizeWhileRinging($resolved, $status, $duration);
 
             return response()->json([
                 'success' => true,
-                'call' => $resolved->fresh()
+                'call' => $call
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -79,6 +83,70 @@ class CallController extends Controller
                 'message' => 'Failed : ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    public function missed(Request $request)
+    {
+        $resolved = $this->resolveAuthorizedCall($request);
+        if ($resolved instanceof JsonResponse) {
+            return $resolved;
+        }
+        try {
+            $call = $this->finalizeWhileRinging($resolved, 'missed', 0);
+
+            return response()->json([
+                'success' => true,
+                'call' => $call,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed : ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    private function finalizeWhileRinging(Call $call, string $status, int $duration): Call
+    {
+        $updated = Call::whereKey($call->getKey())
+            ->where('status', 'ringing')
+            ->update([
+                'status' => $status,
+                'ended_at' => now(),
+                'duration' => $duration,
+            ]);
+
+        $call = $call->fresh();
+        if ($updated > 0) {
+            $this->broadcastCallStatus($call);
+        }
+
+        return $call;
+    }
+
+    private function broadcastCallStatus(Call $call): void
+    {
+        $conversationId = $call->message?->conversation_id;
+        if ($conversationId === null) {
+            throw new \LogicException('Call message is not associated with a conversation');
+        }
+
+        broadcast(new CallStatusUpdated((int) $conversationId, [
+            'id' => (int) $call->id,
+            'message_id' => (int) $call->message_id,
+            'status' => $call->status,
+            'duration' => $call->duration,
+            'ended_at' => $call->ended_at ? Carbon::parse($call->ended_at)->toISOString() : null,
+        ]));
+    }
+
+    private function durationSinceStart(Call $call): int
+    {
+        if (!$call->started_at) {
+            return 0;
+        }
+
+        return (int) max(0, Carbon::parse($call->started_at)->diffInSeconds(now()));
     }
 
     private function resolveAuthorizedCall(Request $request): Call | JsonResponse

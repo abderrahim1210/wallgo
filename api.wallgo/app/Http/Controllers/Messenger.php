@@ -29,7 +29,7 @@ class Messenger extends Controller
             ->wherePivotNull('deleted_at')
             ->with([
                 'users' => fn($query) => $query->where('users.id', '!=', $user->id),
-                'latestMessage',
+                'latestMessage.call',
             ])
             ->withCount([
                 'messages as unread' => fn($query) => $query

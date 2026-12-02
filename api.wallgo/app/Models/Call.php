@@ -12,7 +12,9 @@ class Call extends Model
         'receiver_id',
         'type',
         'status',
-        'duration'
+        'started_at',
+        'ended_at',
+        'duration',
     ];
 
     public function message()

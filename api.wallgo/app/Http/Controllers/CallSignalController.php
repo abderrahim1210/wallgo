@@ -15,12 +15,18 @@ class CallSignalController extends Controller
             'signal' => ['required', 'array'],
             'signal.type' => ['required', 'string'],
             'signal.callId' => ['required', 'string'],
+            'signal.conversationId' => ['nullable', 'integer'],
             'signal.callType' => ['nullable', 'string', 'in:audio,video'],
+            'signal.status' => ['nullable', 'string', 'in:completed,cancelled'],
+            'signal.duration' => ['nullable', 'integer', 'min:0'],
+            'signal.endedAt' => ['nullable', 'date'],
             'signal.from' => ['nullable', 'array'],
             'signal.from.id' => ['nullable'],
             'signal.from.name' => ['nullable', 'string'],
             'signal.from.avatar' => ['nullable', 'string'],
             'signal.sdp' => ['nullable', 'array'],
+            'signal.sdp.type' => ['required_with:signal.sdp', 'in:offer,answer'],
+            'signal.sdp.sdp' => ['required_with:signal.sdp', 'string'],
             'signal.candidate' => ['nullable', 'array'],
         ]);
 

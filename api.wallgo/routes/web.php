@@ -293,6 +293,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('/calls')->group(function () {
         Route::patch('/accept',[CallController::class, 'accept']);
         Route::patch('/reject',[CallController::class, 'reject']);
+        Route::patch('/missed',[CallController::class, 'missed']);
         Route::patch('/end',[CallController::class, 'end']);
     });
 });

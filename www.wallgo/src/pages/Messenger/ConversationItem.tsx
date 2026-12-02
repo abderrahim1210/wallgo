@@ -1,7 +1,7 @@
 import moment from 'moment';
 import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { t } from 'i18next';
-import { Flag, Trash2 } from 'lucide-react';
+import { Flag, Phone, Trash2, Video } from 'lucide-react';
 import { useModal } from '../../hooks/ModalProvider';
 import { useEffect, useState } from 'react';
 import type { StateParams } from './Messenger';
@@ -13,6 +13,7 @@ import ModalTemplate from '../../templates/ModalTemplate';
 import { Report } from '../../components/Report';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePresence } from '../../hooks/usePresence';
+import type { Call } from '../../types';
 
 
 export type Conversation = {
@@ -27,6 +28,7 @@ export type Conversation = {
         is_read: boolean;
         media_url?: string | null;
         medias_count: number;
+        call: Call
     } | null;
     time: string;
     online: boolean;
@@ -128,7 +130,34 @@ const ConversationItem = ({ conversation, active, yesterdayLabel, startConversat
 
     const { getPresenceInfo } = usePresence();
     const { isOnline } = getPresenceInfo(conversation?.user?.id, conversation?.user?.last_seen_at);
+    const latestMessage = conversation.latest_message;
+    const latestCall = latestMessage?.call;
 
+    const getCallPreviewLabel = () => {
+        if (!latestCall) return null;
+
+        const baseLabel =
+            latestCall.type === 'video'
+                ? t('calls.videoCall')
+                : t('calls.voiceCall');
+
+        switch (latestCall.status) {
+            case 'ringing':
+                return `${baseLabel} • ${t('calls.calling')}`;
+            case 'completed':
+                return `${baseLabel} • ${t('calls.completed')}`;
+            case 'missed':
+                return `${baseLabel} • ${t('calls.missed')}`;
+            case 'rejected':
+                return `${baseLabel} • ${t('calls.rejected')}`;
+            case 'cancelled':
+                return `${baseLabel} • ${t('calls.cancelled')}`;
+            default:
+                return baseLabel;
+        }
+    };
+
+    const callPreviewLabel = getCallPreviewLabel();
     return (
         <div className='relative'>
             {
@@ -165,7 +194,29 @@ const ConversationItem = ({ conversation, active, yesterdayLabel, startConversat
                             )
                         }
                     </span>
-                    <span className={`mt-1 block truncate text-xs text-gray-500 ${conversation.unread > 0 ? 'font-bold' : ''} dark:text-gray-400`}>{conversation.latest_message?.content || ((conversation.latest_message?.medias_count ?? 0) > 0 ? imageMessageLabel : startConversationLabel)}</span>
+                    <span className={`mt-1 block truncate text-xs text-gray-500 ${conversation.unread > 0 ? 'font-bold' : ''} dark:text-gray-400`}>
+                        <span
+                            className={`mt-1 flex items-center gap-1 truncate text-xs text-gray-500 ${conversation.unread > 0 ? 'font-bold' : ''
+                                } dark:text-gray-400`}
+                        >
+                            {callPreviewLabel ? (
+                                <>
+                                    {latestCall?.type === 'video' ? (
+                                        <Video className="h-3.5 w-3.5 shrink-0" />
+                                    ) : (
+                                        <Phone className="h-3.5 w-3.5 shrink-0" />
+                                    )}
+                                    <span className="truncate">{callPreviewLabel}</span>
+                                </>
+                            ) : latestMessage?.content ? (
+                                <span className="truncate">{latestMessage.content}</span>
+                            ) : (latestMessage?.medias_count ?? 0) > 0 ? (
+                                <span className="truncate">{imageMessageLabel}</span>
+                            ) : (
+                                <span className="truncate">{startConversationLabel}</span>
+                            )}
+                        </span>
+                    </span>
                 </span>
                 {conversation?.unread > 0 && (
                     <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--special-purple)] px-1 text-[10px] font-bold text-white shadow-sm shadow-[var(--special-purple)]/25">

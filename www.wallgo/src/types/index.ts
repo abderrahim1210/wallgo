@@ -158,10 +158,30 @@ export interface CallPeer {
 }
 
 export type SignalMessage =
-    | { type: 'call-invite'; callId: string; callType: CallType; from: CallPeer }
+    | { type: 'call-invite'; callId: string; conversationId: number; callType: CallType; from: CallPeer }
     | { type: 'call-accept'; callId: string }
     | { type: 'call-reject'; callId: string }
-    | { type: 'call-end'; callId: string }
+    | {
+        type: 'call-end';
+        callId: string;
+        status?: 'completed' | 'cancelled';
+        duration?: number;
+        endedAt?: string;
+    }
+    | { type: 'call-missed'; callId: string }
     | { type: 'webrtc-offer'; callId: string; sdp: RTCSessionDescriptionInit }
     | { type: 'webrtc-answer'; callId: string; sdp: RTCSessionDescriptionInit }
     | { type: 'ice-candidate'; callId: string; candidate: RTCIceCandidateInit };
+
+export type Call = {
+    id: number;
+    message_id: number;
+    caller_id: number;
+    receiver_id: number;
+    type: 'audio' | 'video';
+    status: string;
+    started_at: string;
+    ended_at: string | null;
+    duration: number | string | null;
+    created_at: string;
+}

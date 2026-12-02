@@ -27,9 +27,10 @@ import { useConversationTyping } from '../../hooks/useConversationTyping';
 import { useAuth } from '../../hooks/AuthProvider';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
 import { useWebRTC } from '../../hooks/useWebRTC';
-import type { CallPeer, CallType, SignalMessage } from '../../types';
+import type { Call, CallPeer, CallType, SignalMessage } from '../../types';
 import { IncomingCallModal } from './IncomingCallModal';
 import { ActiveCallModal } from './ActiveCallModal';
+import useRingtone from '../../hooks/useRingtone';
 
 export type StateParams = {
     conversation: Conversation,
@@ -37,11 +38,11 @@ export type StateParams = {
     y: number;
 }
 
+
 export const Messenger = () => {
     const location = useLocation();
     const { userId } = useParams();
     const id = userId ?? location.state?.id;
-    const queryClient = useQueryClient();
     const m = useMoment();
     const { user } = useAuth()!;
     const { getPresenceInfo } = usePresence(user?.id ?? null);
@@ -53,6 +54,13 @@ export const Messenger = () => {
     const [selectedMedia, setSelectedMedia] = useState<SelectedMediaItem[]>([]);
     const selectedMediaRef = useRef<SelectedMediaItem[]>([]);
     const [messageToReply, setMessageToReply] = useState<ChatMessage | null>(null);
+    const queryClient = useQueryClient();
+    const appendMessage = useCallback((conversationId: number | string, msg: ChatMessage) => {
+        queryClient.setQueryData<ChatMessage[]>(
+            [`messages-${conversationId}`],
+            (current = []) => current.some((m) => m.id === msg.id) ? current : [...current, msg]
+        );
+    }, [queryClient]);
 
     useEffect(() => {
         selectedMediaRef.current = selectedMedia;
@@ -175,13 +183,6 @@ export const Messenger = () => {
             await queryClient.invalidateQueries({ queryKey: [`messages-${activeChat.id}`] });
         }
     };
-
-    const appendMessage = useCallback((conversationId: number | string, msg: ChatMessage) => {
-        queryClient.setQueryData<ChatMessage[]>(
-            [`messages-${conversationId}`],
-            (current = []) => current.some((m) => m.id === msg.id) ? current : [...current, msg]
-        );
-    }, [queryClient]);
 
     const fetchConversations = async () => {
         const res = await axios.get(`${api_url}/messenger`, { withCredentials: true, withXSRFToken: true });
@@ -350,24 +351,67 @@ export const Messenger = () => {
         };
     }, [activeChat?.id, queryClient]);
     useEffect(() => {
-        if (!activeChatId || !window.Echo) return;
+        if (!activeChatId || !user?.id || !window.Echo) return;
 
         const channelName = `conversation.${activeChatId}`;
         const channel = window.Echo.private(channelName);
 
         const handleMessageSent = (e: { message: ChatMessage }) => {
             if (!e?.message) return;
-            appendMessage(activeChatId, e.message);
+            const currentUserId = String(user.id);
+            const message = {
+                ...e.message,
+                sender: String(e.message.sender_id) === currentUserId ? 'me' : 'them',
+                message_to_reply: e.message.message_to_reply
+                    ? {
+                        ...e.message.message_to_reply,
+                        sender: String(e.message.message_to_reply.sender_id) === currentUserId ? 'me' : 'them',
+                    }
+                    : null,
+            } satisfies ChatMessage;
+            appendMessage(activeChatId, message);
+            void queryClient.invalidateQueries({ queryKey: ['conversations'] });
+        };
+
+        const handleCallStatusUpdated = (event: {
+            call?: Pick<Call, 'id' | 'message_id' | 'status' | 'duration' | 'ended_at'>;
+        }) => {
+            if (!event?.call) return;
+            const updatedCall = event.call;
+            queryClient.setQueryData<ChatMessage[]>(
+                [`messages-${activeChatId}`],
+                (current) => current?.map((message) => {
+                    if (
+                        !message.call ||
+                        (String(message.call.id) !== String(updatedCall.id) &&
+                            String(message.id) !== String(updatedCall.message_id))
+                    ) {
+                        return message;
+                    }
+
+                    return {
+                        ...message,
+                        call: {
+                            ...message.call,
+                            status: updatedCall.status,
+                            duration: updatedCall.duration,
+                            ended_at: updatedCall.ended_at,
+                        },
+                    };
+                })
+            );
             void queryClient.invalidateQueries({ queryKey: ['conversations'] });
         };
 
         channel.listen('.message.sent', handleMessageSent);
+        channel.listen('.call.status.updated', handleCallStatusUpdated);
 
         return () => {
             channel.stopListening('.message.sent', handleMessageSent);
+            channel.stopListening('.call.status.updated', handleCallStatusUpdated);
             window.Echo.leave(channelName);
         };
-    }, [activeChatId, appendMessage, queryClient]);
+    }, [activeChatId, appendMessage, queryClient, user?.id]);
 
     const messagesContainerRef = useRef<HTMLDivElement>(null);
 
@@ -633,6 +677,12 @@ export const Messenger = () => {
     } = useWebRTC({
         currentUser: currentCallPeer ?? { id: 0, name: 'User' },
         onSendSignal: handleSendCallSignal,
+    });
+
+    useRingtone({
+        active: callState === 'calling' || callState === 'ringing',
+        src: '/sounds/ringback.mp3',
+        volume: 0.7,
     });
 
     const incomingSignalRef = useRef(handleIncomingSignal);

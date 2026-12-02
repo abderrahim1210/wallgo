@@ -1,4 +1,4 @@
-import { Calendar, Check, CheckCheck, Flag, Pencil, Reply, Trash2, X } from 'lucide-react';
+import { Calendar, Check, CheckCheck, Flag, Pencil, Phone, PhoneCall, PhoneMissed, Reply, Trash2, Video, X } from 'lucide-react';
 import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { t } from 'i18next';
 import { useEffect, useState } from 'react';
@@ -14,9 +14,11 @@ import { Tooltip } from '../../templates/Tooltip';
 import useMoment from '../../hooks/useMoment';
 import { MessageImageGallery, type MessageAttachment } from './MessageImageGallery';
 import { VoiceMessage } from './VoiceMessage';
+import type { Call } from '../../types';
 
 type RepliedMessagePreview = {
     id: number;
+    sender_id: number | string;
     sender?: 'me' | 'them';
     content?: string | null;
     time?: string;
@@ -25,6 +27,7 @@ type RepliedMessagePreview = {
 
 export type ChatMessage = {
     id: number;
+    sender_id: number | string;
     sender: 'me' | 'them';
     content: string;
     time: string;
@@ -35,7 +38,19 @@ export type ChatMessage = {
     message_to_reply: RepliedMessagePreview | null;
     created_at: string;
     updated_at: string;
+    call: Call | null
 };
+
+function formatCallDuration(duration: number | string | null): string | null {
+    if (duration === null || duration === '') return null;
+    const seconds = Number(duration);
+    if (!Number.isFinite(seconds) || seconds < 0) return null;
+
+    const totalSeconds = Math.floor(seconds);
+    const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+    const remainingSeconds = (totalSeconds % 60).toString().padStart(2, '0');
+    return `${minutes}:${remainingSeconds}`;
+}
 
 type MessageBubbleProps = {
     message: ChatMessage;
@@ -193,6 +208,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
     const repliedId = Number(message?.message_to_reply?.id);
 
     const audio = message?.attachments?.find(a => a.type === 'audio' && a.message_id === message?.id) ?? null;
+    const call = message?.call ?? null;
     const isMine = message?.sender === 'me' ? true : false;
 
     return (
@@ -259,18 +275,74 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                                     </button>
                                 </Tooltip>
                             </div>
-                        </> : audio ? (
-                            <VoiceMessage src={audio?.media_url} duration={audio?.duration} isMine={isMine}  />
+                        </> : call ? (
+                            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-slate-100 shadow-sm backdrop-blur-sm min-w-[220px] max-w-[300px]">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div
+                                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${['rejected', 'missed', 'cancelled'].includes(call.status)
+                                                ? 'bg-rose-500/15 text-rose-400'
+                                                : 'bg-indigo-500/15 text-indigo-400'
+                                            }`}
+                                    >
+                                        {call.type === 'video' ? (
+                                            <Video className="h-5 w-5" />
+                                        ) : ['rejected', 'missed', 'cancelled'].includes(call.status) ? (
+                                            <PhoneMissed className="h-5 w-5" />
+                                        ) : (
+                                            <PhoneCall className="h-5 w-5" />
+                                        )}
+                                    </div>
 
-                        ) :
-                            (!attachments.length) ? <p className="break-words whitespace-pre-wrap px-4 py-2.5 [overflow-wrap:anywhere]">{message.content}</p> :
-                                <div>
-                                    {message.content && (
-                                        <p className="break-words whitespace-pre-wrap px-2.5 py-2 [overflow-wrap:anywhere]">
-                                            {message.content}
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-medium text-slate-100">
+                                            {call.type === 'video'
+                                                ? t('calls.videoCall', 'Video call')
+                                                : t('calls.audioCall', 'Voice call')}
                                         </p>
+
+                                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
+                                            <span
+                                                className={
+                                                    ['rejected', 'missed', 'cancelled'].includes(call.status)
+                                                        ? 'text-rose-400'
+                                                        : 'text-slate-400'
+                                                }
+                                            >
+                                                {call.status === 'completed' &&
+                                                    (formatCallDuration(call.duration) ?? t('calls.completed', 'Completed'))}
+                                                {call.status === 'rejected' && t('calls.rejected', 'Declined')}
+                                                {call.status === 'missed' && t('calls.missed', 'Missed')}
+                                                {call.status === 'cancelled' && t('calls.cancelled', 'Cancelled')}
+                                                {call.status === 'ringing' && t('calls.ringing', 'Calling...')}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    // onClick={() => onRedial?.(call.type)}
+                                    title={t('calls.callBack', 'Call back')}
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5 text-slate-300 transition hover:bg-indigo-500/20 hover:text-indigo-300"
+                                >
+                                    {call.type === 'video' ? (
+                                        <Video className="h-4 w-4" />
+                                    ) : (
+                                        <Phone className="h-4 w-4" />
                                     )}
-                                </div>}
+                                </button>
+                            </div>
+                        ) : audio ? (
+                            <VoiceMessage src={audio?.media_url} duration={audio?.duration} isMine={isMine} />
+                        ) : (!attachments.length) ? <p className="break-words whitespace-pre-wrap px-4 py-2.5 [overflow-wrap:anywhere]">{message.content}</p> :
+                            <div>
+                                {message.content && (
+                                    <p className="break-words whitespace-pre-wrap px-2.5 py-2 [overflow-wrap:anywhere]">
+                                        {message.content}
+                                    </p>
+                                )}
+                            </div>
+                    }
                     <div className={`flex items-center justify-end gap-1.5 px-3 pb-2 text-[10px] ${message.sender === 'me' ? 'text-white/75' : 'text-gray-400 dark:text-gray-500'}`}>
                         {
                             message?.edited && (

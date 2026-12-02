@@ -194,7 +194,7 @@
     "minutesShort": "Min",
     "secondsShort": "Sec",
     "wallProgress": "The wall is {{percent}}% down",
-    "insights":"{{views}} Views"
+    "insights": "{{views}} Views"
   },
   "errors": {
     "badRequestTitle": "Bad request",
@@ -311,7 +311,7 @@
       "accepted": "Accepted",
       "rejected": "Rejected"
     },
-    "visitors":"Visitors",
+    "visitors": "Visitors",
     "join_group": "Join Group",
     "joined_group": "Joined",
     "visibility_group": "{{visibility}} Group",
@@ -324,9 +324,9 @@
     "share_group": "Share group",
     "report_group": "Report group",
     "group_question_label": "Group Question",
-    "all":"All",
-    "videos":"Videos",
-    "about":"About"
+    "all": "All",
+    "videos": "Videos",
+    "about": "About"
   },
   "editProfile": {
     "title": "Edit Profile",
@@ -399,8 +399,8 @@
       "groups": "Groups",
       "pages": "Pages",
       "tags": "Hashtags",
-      "reels":"Reels",
-      "videos":"Videos"
+      "reels": "Reels",
+      "videos": "Videos"
     }
   },
   "reelCard": {
@@ -522,8 +522,8 @@
       "group": "Group",
       "comment": "Comment",
       "reel": "Reel",
-      "conversation":"Conversation",
-      "message":"Message"
+      "conversation": "Conversation",
+      "message": "Message"
     }
   },
   "postDetails": {
@@ -624,28 +624,34 @@
     "themeUpdateFailed": "Could not update the theme.",
     "previewImage": "Image preview",
     "removeImage": "Remove image",
-    "typing":"Typing",
-    "sendAudio":"Send Audio",
-    "pause":"Pause",
-    "play":"Play",
-    "voice":"Voice"
+    "typing": "Typing",
+    "sendAudio": "Send Audio",
+    "pause": "Pause",
+    "play": "Play",
+    "voice": "Voice"
   },
-  "calls":{
-    "videoCall":"Video Call",
-    "voiceCall":"Voice Call",
-    "incomingVoiceCall":"Incoming Voice Call ...",
-    "incomingVideoCall":"Incoming Video Call ...",
-    "accept":"Accept",
-    "reject":"Reject",
-    "connecting":"Connecting ...",
-    "preparing":"Preparing ...",
-    "mute":"Mute",
-    "unmute":"Unmute",
-    "turnOnCamera":"Turn On Camera",
-    "cancelCamer":"Cancel Camera",
-    "endCall":"End Call",
-    "errorStart":"Unable to start the call; please check your camera and audio permissions.",
-    "errorAccess":"Unable to access the microphone or camera."
+  "calls": {
+    "videoCall": "Video Call",
+    "voiceCall": "Voice Call",
+    "incomingVoiceCall": "Incoming Voice Call ...",
+    "incomingVideoCall": "Incoming Video Call ...",
+    "accept": "Accept",
+    "reject": "Reject",
+    "calling": "Calling",
+    "completed": "Completed",
+    "missed": "Missed",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
+    "ringing": "Ringing",
+    "connecting": "Connecting ...",
+    "preparing": "Preparing ...",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "turnOnCamera": "Turn On Camera",
+    "cancelCamer": "Cancel Camera",
+    "endCall": "End Call",
+    "errorStart": "Unable to start the call; please check your camera and audio permissions.",
+    "errorAccess": "Unable to access the microphone or camera."
   },
   "pageTitles": {
     "myPosts": "WallGo: My Posts",
@@ -945,88 +951,88 @@
     }
   },
   "support": {
-        "pageTitle": "WallGo: Support",
-        "eyebrow": "Here to help",
-        "title": "How can we help?",
-        "subtitle": "Find a quick answer, explore help topics, or send a note to the WallGo support team.",
-        "categoriesTitle": "Browse help topics",
-        "categoriesDescription": "Choose a topic to prefill your message, or search the answers below.",
-        "search": {
-          "label": "Search frequently asked questions",
-          "placeholder": "Search for an answer...",
-          "clear": "Clear search"
-        },
-        "categories": {
-          "account": {
-            "title": "Account & login",
-            "description": "Sign-in, password, and profile access."
-          },
-          "content": {
-            "title": "Reels & posts",
-            "description": "Creating, managing, and removing content."
-          },
-          "privacy": {
-            "title": "Privacy & security",
-            "description": "Profile views, visibility, and account safety."
-          },
-          "general": {
-            "title": "General inquiries",
-            "description": "Other questions, feedback, or a bug report."
-          }
-        },
-        "faq": {
-          "eyebrow": "Quick answers",
-          "title": "Frequently asked questions",
-          "description": "Search common questions and expand an answer for more detail.",
-          "noResultsTitle": "No matching answers",
-          "noResultsDescription": "Try a different search, or send us a message and we will point you in the right direction.",
-          "resetPassword": {
-            "question": "How do I reset my password?",
-            "answer": "Go to the Log in page and choose “Forgot password?”. Enter the email address linked to your account, then follow the instructions sent to your inbox. Check your spam folder if the message does not arrive."
-          },
-          "accountAccess": {
-            "question": "What should I do if I cannot access my account?",
-            "answer": "First try the password reset flow using the email associated with your account. If you still cannot sign in, use the contact form below and include the email address on the account. Never send us your password."
-          },
-          "profileViews": {
-            "question": "How do anonymous profile views work?",
-            "answer": "When you are signed in, WallGo may associate a profile view with your account to avoid counting the same viewer repeatedly. Profile owners see an aggregate visitor count, not a list of viewer identities; WallGo still processes the view record to provide this feature."
-          },
-          "deleteContent": {
-            "question": "How can I delete a post or Reel?",
-            "answer": "Open the post or Reel and use its options menu to choose the delete action. Confirm the prompt to remove the item. Only delete content you own or are authorized to manage."
-          },
-          "privacySettings": {
-            "question": "Where can I manage my privacy and security settings?",
-            "answer": "Open Settings from your account menu to review available account visibility, notification, and security options. You can also update profile details from your profile editing page."
-          },
-          "reportProblem": {
-            "question": "How do I report a bug or send feedback?",
-            "answer": "Choose General inquiries in the contact form, describe what happened, and include the steps to reproduce the issue if you can. Do not include your password or other sensitive credentials."
-          }
-        },
-        "form": {
-          "eyebrow": "Talk to our team",
-          "title": "Send us a message",
-          "description": "Choose a topic and tell us how we can help. Add a reply email if you would like us to get back to you.",
-          "categoryLabel": "What do you need help with?",
-          "replyEmailLabel": "Your email (optional)",
-          "replyEmailPlaceholder": "you@example.com",
-          "messageLabel": "Message",
-          "messagePlaceholder": "Share the details that will help us understand your question...",
-          "mailtoNote": "This opens your email app with a prepared message. Nothing is sent until you review and send it there.",
-          "submit": "Continue to email",
-          "subjectPrefix": "WallGo support",
-          "replyEmailBodyLabel": "Reply email"
-        },
-        "contact": {
-          "emailTitle": "Email support",
-          "emailDescription": "Prefer to write from your own email app? Reach the WallGo support team here.",
-          "emailAddress": "Email {{email}}",
-          "guidelinesTitle": "Community guidelines",
-          "guidelinesDescription": "Help keep WallGo welcoming by reviewing the rules for content and interactions.",
-          "guidelinesLink": "Review content rules",
-          "privacyNote": "Only include information needed to resolve your request. Do not share passwords or private authentication codes."
-        }
+    "pageTitle": "WallGo: Support",
+    "eyebrow": "Here to help",
+    "title": "How can we help?",
+    "subtitle": "Find a quick answer, explore help topics, or send a note to the WallGo support team.",
+    "categoriesTitle": "Browse help topics",
+    "categoriesDescription": "Choose a topic to prefill your message, or search the answers below.",
+    "search": {
+      "label": "Search frequently asked questions",
+      "placeholder": "Search for an answer...",
+      "clear": "Clear search"
+    },
+    "categories": {
+      "account": {
+        "title": "Account & login",
+        "description": "Sign-in, password, and profile access."
+      },
+      "content": {
+        "title": "Reels & posts",
+        "description": "Creating, managing, and removing content."
+      },
+      "privacy": {
+        "title": "Privacy & security",
+        "description": "Profile views, visibility, and account safety."
+      },
+      "general": {
+        "title": "General inquiries",
+        "description": "Other questions, feedback, or a bug report."
+      }
+    },
+    "faq": {
+      "eyebrow": "Quick answers",
+      "title": "Frequently asked questions",
+      "description": "Search common questions and expand an answer for more detail.",
+      "noResultsTitle": "No matching answers",
+      "noResultsDescription": "Try a different search, or send us a message and we will point you in the right direction.",
+      "resetPassword": {
+        "question": "How do I reset my password?",
+        "answer": "Go to the Log in page and choose “Forgot password?”. Enter the email address linked to your account, then follow the instructions sent to your inbox. Check your spam folder if the message does not arrive."
+      },
+      "accountAccess": {
+        "question": "What should I do if I cannot access my account?",
+        "answer": "First try the password reset flow using the email associated with your account. If you still cannot sign in, use the contact form below and include the email address on the account. Never send us your password."
+      },
+      "profileViews": {
+        "question": "How do anonymous profile views work?",
+        "answer": "When you are signed in, WallGo may associate a profile view with your account to avoid counting the same viewer repeatedly. Profile owners see an aggregate visitor count, not a list of viewer identities; WallGo still processes the view record to provide this feature."
+      },
+      "deleteContent": {
+        "question": "How can I delete a post or Reel?",
+        "answer": "Open the post or Reel and use its options menu to choose the delete action. Confirm the prompt to remove the item. Only delete content you own or are authorized to manage."
+      },
+      "privacySettings": {
+        "question": "Where can I manage my privacy and security settings?",
+        "answer": "Open Settings from your account menu to review available account visibility, notification, and security options. You can also update profile details from your profile editing page."
+      },
+      "reportProblem": {
+        "question": "How do I report a bug or send feedback?",
+        "answer": "Choose General inquiries in the contact form, describe what happened, and include the steps to reproduce the issue if you can. Do not include your password or other sensitive credentials."
+      }
+    },
+    "form": {
+      "eyebrow": "Talk to our team",
+      "title": "Send us a message",
+      "description": "Choose a topic and tell us how we can help. Add a reply email if you would like us to get back to you.",
+      "categoryLabel": "What do you need help with?",
+      "replyEmailLabel": "Your email (optional)",
+      "replyEmailPlaceholder": "you@example.com",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Share the details that will help us understand your question...",
+      "mailtoNote": "This opens your email app with a prepared message. Nothing is sent until you review and send it there.",
+      "submit": "Continue to email",
+      "subjectPrefix": "WallGo support",
+      "replyEmailBodyLabel": "Reply email"
+    },
+    "contact": {
+      "emailTitle": "Email support",
+      "emailDescription": "Prefer to write from your own email app? Reach the WallGo support team here.",
+      "emailAddress": "Email {{email}}",
+      "guidelinesTitle": "Community guidelines",
+      "guidelinesDescription": "Help keep WallGo welcoming by reviewing the rules for content and interactions.",
+      "guidelinesLink": "Review content rules",
+      "privacyNote": "Only include information needed to resolve your request. Do not share passwords or private authentication codes."
+    }
   }
 }
