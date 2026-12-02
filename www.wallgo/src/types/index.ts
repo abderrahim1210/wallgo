@@ -149,7 +149,7 @@ export type UserConversationTypingParams = {
 
 export type CallType = 'audio' | 'video';
 
-export type CallState = | 'idle' | 'calling' | 'ringing' | 'connected' | 'ended';
+export type CallState = | 'idle' | 'calling' | 'ringing' | 'connecting' | 'connected' | 'ended';
 
 export interface CallPeer {
     id: number | string;
@@ -159,7 +159,7 @@ export interface CallPeer {
 
 export type SignalMessage =
     | { type: 'call-invite'; callId: string; conversationId: number; callType: CallType; from: CallPeer }
-    | { type: 'call-accept'; callId: string }
+    | { type: 'call-accept'; callId: string; callType?: CallType }
     | { type: 'call-reject'; callId: string }
     | {
         type: 'call-end';

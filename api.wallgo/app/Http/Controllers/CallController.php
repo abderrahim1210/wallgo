@@ -20,7 +20,6 @@ class CallController extends Controller
         try {
             $resolved->update([
                 'started_at' => $resolved->started_at ?? now(),
-                'started_at' => $resolved->started_at ?? now(),
             ]);
 
             return response()->json([

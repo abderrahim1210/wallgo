@@ -10,6 +10,7 @@ interface ActiveCallModalProps {
   isMuted: boolean;
   isCameraOff: boolean;
   error: string | null;
+  warning: string | null;
   localVideoRef: React.RefObject<HTMLVideoElement | null>;
   remoteVideoRef: React.RefObject<HTMLVideoElement | null>;
   onToggleMute: () => void;
@@ -33,12 +34,21 @@ export const ActiveCallModal: React.FC<ActiveCallModalProps> = ({
   isMuted,
   isCameraOff,
   error,
+  warning,
   localVideoRef,
   remoteVideoRef,
   onToggleMute,
   onToggleCamera,
   onEndCall,
 }) => {
+  const statusText = callState === 'calling'
+    ? t('calls.calling')
+    : callState === 'connecting'
+      ? t('calls.connecting')
+      : callState === 'connected'
+        ? formatDuration(duration)
+        : t('calls.preparing');
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
       <div className="relative flex h-[80vh] w-full max-w-3xl flex-col justify-between overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-5 text-white shadow-2xl">
@@ -55,13 +65,7 @@ export const ActiveCallModal: React.FC<ActiveCallModalProps> = ({
             </div>
             <div>
               <p className="text-sm font-semibold">{peer.name}</p>
-              <p className="text-xs text-slate-400">
-                {callState === 'calling'
-                  ? t('calls.connecting')
-                  : callState === 'connected'
-                    ? formatDuration(duration)
-                    : t('calls.preparing')}
-              </p>
+              <p className="text-xs text-slate-400">{statusText}</p>
             </div>
           </div>
 
@@ -71,6 +75,14 @@ export const ActiveCallModal: React.FC<ActiveCallModalProps> = ({
         </div>
 
         <div className="relative my-3 flex flex-1 items-center justify-center overflow-hidden rounded-xl bg-slate-950">
+          {warning && (
+            <p
+              role="status"
+              className="absolute left-3 right-3 top-3 z-10 rounded-lg bg-amber-950/80 px-3 py-2 text-center text-xs text-amber-200"
+            >
+              {warning}
+            </p>
+          )}
           {error ? (
             <p className="px-4 text-center text-sm text-rose-400">{error}</p>
           ) : callType === 'video' ? (

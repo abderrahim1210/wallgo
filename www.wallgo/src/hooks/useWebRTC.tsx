@@ -31,6 +31,18 @@ function normalizeSessionDescription(
   return { type: description.type, sdp: `${sdp}\r\n` };
 }
 
+function getCallSetupErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof DOMException) {
+    if (error.name === 'NotReadableError') return t('calls.deviceInUse');
+    if (error.name === 'NotFoundError') return t('calls.deviceUnavailable');
+    if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
+      return t('calls.errorAccess');
+    }
+  }
+
+  return fallback;
+}
+
 interface UseWebRTCOptions {
   currentUser: CallPeer;
   onSendSignal: (targetUserId: number | string, payload: SignalMessage) => void | Promise<void>;
@@ -47,6 +59,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   const [isCameraOff, setIsCameraOff] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [mediaWarning, setMediaWarning] = useState<string | null>(null);
 
   const callStateRef = useRef<CallState>('idle');
   const callIdRef = useRef<string | null>(null);
@@ -60,6 +73,8 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   const pendingCandidatesRef = useRef<Array<{ callId: string; candidate: RTCIceCandidateInit }>>([]);
   const timerRef = useRef<number | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioPlaybackAttemptRef = useRef(0);
+  const audioPlaybackPendingRef = useRef(false);
   const ringTimeoutRef = useRef<number | null>(null);
   const acceptInProgressRef = useRef(false);
 
@@ -119,7 +134,12 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     acceptInProgressRef.current = false;
     if (localVideoRef.current) localVideoRef.current.srcObject = null;
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
-    if (remoteAudioRef.current) remoteAudioRef.current.srcObject = null;
+    audioPlaybackAttemptRef.current += 1;
+    audioPlaybackPendingRef.current = false;
+    if (remoteAudioRef.current) {
+      remoteAudioRef.current.pause();
+      remoteAudioRef.current.srcObject = null;
+    }
 
     if (pcRef.current) {
       pcRef.current.ontrack = null;
@@ -146,6 +166,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     setIsMuted(false);
     setIsCameraOff(false);
     setCallDuration(0);
+    setMediaWarning(null);
     updateCallId(null);
     conversationIdRef.current = null;
     setActivePeer(null);
@@ -153,20 +174,58 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   }, [clearRingTimeout, stopTimer, updateCallId, updateCallState]);
 
   const getMediaStream = useCallback(async (type: CallType) => {
-    const stream = await navigator.mediaDevices.getUserMedia({
+    if (pcRef.current) {
+      throw new Error('Cannot replace media while a peer connection is active');
+    }
+
+    const previousStream = localStreamRef.current;
+    if (previousStream) {
+      previousStream.getTracks().forEach((track) => track.stop());
+      localStreamRef.current = null;
+    }
+    if (localVideoRef.current) localVideoRef.current.srcObject = null;
+
+    setMediaWarning(null);
+    const audioStream = await navigator.mediaDevices.getUserMedia({
       audio: true,
-      video: type === 'video' ? { facingMode: 'user' } : false,
+      video: false,
     });
-    const audioTracks = stream.getAudioTracks().filter((track) => track.readyState === 'live');
+    const audioTracks = audioStream.getAudioTracks().filter((track) => track.readyState === 'live');
     if (audioTracks.length === 0) {
-      stream.getTracks().forEach((track) => track.stop());
+      audioStream.getTracks().forEach((track) => track.stop());
       throw new Error('No live microphone track is available');
     }
+    localStreamRef.current = audioStream;
+
+    const stream = audioStream;
+    let usingAudioFallback = false;
+    if (type === 'video') {
+      try {
+        const cameraStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: 'user' },
+        });
+        const videoTracks = cameraStream.getVideoTracks().filter((track) => track.readyState === 'live');
+        if (videoTracks.length > 0) {
+          videoTracks.forEach((track) => stream.addTrack(track));
+        } else {
+          cameraStream.getTracks().forEach((track) => track.stop());
+          usingAudioFallback = true;
+        }
+      } catch {
+        usingAudioFallback = true;
+      }
+    }
+
     audioTracks.forEach((track) => {
       track.enabled = true;
     });
     localStreamRef.current = stream;
-    setIsCameraOff(type === 'audio');
+    stream.getVideoTracks().forEach((track) => {
+      track.enabled = track.readyState === 'live';
+    });
+    setIsCameraOff(type === 'audio' || usingAudioFallback);
+    if (usingAudioFallback) setMediaWarning(t('calls.cameraUnavailable'));
 
     if (localVideoRef.current) {
       localVideoRef.current.srcObject = stream;
@@ -177,12 +236,29 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   const playRemoteAudio = useCallback(() => {
     const audio = remoteAudioRef.current;
     const stream = remoteStreamRef.current;
-    const hasLiveAudioTrack = stream?.getAudioTracks().some((track) => track.readyState === 'live');
-    if (!audio || !stream || !hasLiveAudioTrack) return;
+    const hasUnmutedAudioTrack = stream?.getAudioTracks().some(
+      (track) => track.readyState === 'live' && !track.muted
+    );
+    if (!audio || !stream || !hasUnmutedAudioTrack) return;
 
-    if (audio.srcObject !== stream) audio.srcObject = stream;
+    if (audio.srcObject !== stream) {
+      audioPlaybackAttemptRef.current += 1;
+      audioPlaybackPendingRef.current = false;
+      audio.pause();
+      audio.srcObject = stream;
+    }
+    if (!audio.paused || audioPlaybackPendingRef.current) return;
+
+    const attempt = ++audioPlaybackAttemptRef.current;
+    audioPlaybackPendingRef.current = true;
     void audio.play().catch((playbackError: unknown) => {
+      if (attempt !== audioPlaybackAttemptRef.current) return;
+      if (playbackError instanceof DOMException && playbackError.name === 'AbortError') return;
       console.error('Remote audio playback failed:', playbackError);
+    }).finally(() => {
+      if (attempt === audioPlaybackAttemptRef.current) {
+        audioPlaybackPendingRef.current = false;
+      }
     });
   }, []);
 
@@ -267,14 +343,77 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     [cleanupCall, clearRingTimeout, onSendSignal, playRemoteAudio, startTimer, updateCallState]
   );
 
+  const finishCall = useCallback(async (
+    status: 'completed' | 'cancelled',
+    duration: number,
+    callIdOverride?: string,
+    conversationIdOverride?: number,
+    peerOverride?: CallPeer
+  ) => {
+    clearRingTimeout();
+    const targetCallId = callIdOverride ?? callIdRef.current ?? callId;
+    const targetConversationId = conversationIdOverride ?? conversationIdRef.current;
+    const targetPeer = peerOverride ?? activePeer;
+    const finalDuration = status === 'completed' ? duration : 0;
+    const endedAt = new Date().toISOString();
+    if (targetCallId && targetConversationId !== null) {
+      updateCallMessageStatus(targetConversationId, targetCallId, {
+        status,
+        duration: finalDuration,
+        ended_at: endedAt,
+      });
+    }
+    if (targetPeer && targetCallId) {
+      void Promise.resolve(onSendSignal(targetPeer.id, {
+        type: 'call-end',
+        callId: targetCallId,
+        status,
+        duration: finalDuration,
+        endedAt,
+      })).catch((err: unknown) => {
+        console.error('Failed to send call-end signal:', err);
+      });
+    }
+    try {
+      if (targetCallId) {
+        const response = await axios.patch(`${api_url}/calls/end`, {
+          call_id: targetCallId,
+          status,
+          duration: finalDuration,
+        }, { withCredentials: true, withXSRFToken: true });
+        if (targetConversationId !== null && response.data?.call) {
+          updateCallMessageStatus(targetConversationId, targetCallId, {
+            status: response.data.call.status,
+            duration: response.data.call.duration,
+            ended_at: response.data.call.ended_at,
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Failed to end call:', err);
+    } finally {
+      cleanupCall();
+    }
+  }, [
+    activePeer,
+    callId,
+    cleanupCall,
+    clearRingTimeout,
+    onSendSignal,
+    updateCallMessageStatus,
+  ]);
+
   const startCall = useCallback(
     async (peer: CallPeer, type: CallType) => {
       if (callStateRef.current !== 'idle') return;
+      let createdCallId: string | null = null;
+      let createdConversationId: number | null = null;
       updateCallState('calling');
       setActivePeer(peer);
       setCallType(type);
       try {
         setError(null);
+        setMediaWarning(null);
         await getMediaStream(type);
         const res = await axios.post(`${api_url}/messages/send`, {
           receiver_id: peer.id,
@@ -288,8 +427,10 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
           throw new Error('The server did not return the call message and identity');
         }
         const newCallId = String(rawCallId);
+        createdCallId = newCallId;
+        createdConversationId = Number(newConversationId);
         updateCallId(newCallId);
-        conversationIdRef.current = Number(newConversationId);
+        conversationIdRef.current = createdConversationId;
         createPeerConnection(peer.id, newCallId);
 
         await onSendSignal(peer.id, {
@@ -341,8 +482,18 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
 
       } catch (err) {
         console.error(err);
-        setError(t('calls.errorStart'));
-        cleanupCall();
+        if (createdCallId) {
+          await finishCall(
+            'cancelled',
+            0,
+            createdCallId,
+            createdConversationId ?? undefined,
+            peer
+          );
+        } else {
+          cleanupCall();
+        }
+        setError(getCallSetupErrorMessage(err, t('calls.errorStart')));
       }
     },
     [
@@ -350,6 +501,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       clearRingTimeout,
       createPeerConnection,
       currentUser,
+      finishCall,
       getMediaStream,
       onSendSignal,
       updateCallId,
@@ -365,9 +517,8 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
 
     try {
       setError(null);
-      await getMediaStream(callType);
-      const pc = createPeerConnection(activePeer.id, callId);
-      updateCallState('calling');
+      setMediaWarning(null);
+      updateCallState('connecting');
       await axios.patch(`${api_url}/calls/accept`, {
         call_id: callId
       }, { withCredentials: true, withXSRFToken: true });
@@ -375,9 +526,11 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       await onSendSignal(activePeer.id, {
         type: 'call-accept',
         callId,
+        callType,
       });
 
-      updateCallState('calling');
+      await getMediaStream(callType);
+      const pc = createPeerConnection(activePeer.id, callId);
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       const localDescription = pc.localDescription;
@@ -390,8 +543,13 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       });
     } catch (err) {
       console.error(err);
-      setError(t('calls.errorAccess'));
-      cleanupCall();
+      const errorMessage = getCallSetupErrorMessage(err, t('calls.errorAccess'));
+      if (callIdRef.current) {
+        await finishCall('cancelled', 0);
+      } else {
+        cleanupCall();
+      }
+      setError(errorMessage);
     } finally {
       acceptInProgressRef.current = false;
     }
@@ -401,8 +559,8 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     callType,
     clearRingTimeout,
     cleanupCall,
-    conversationIdRef,
     createPeerConnection,
+    finishCall,
     getMediaStream,
     onSendSignal,
     updateCallState,
@@ -449,51 +607,10 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   }, [activePeer, callId, clearRingTimeout, cleanupCall, onSendSignal, updateCallMessageStatus]);
 
   const endCall = useCallback(async () => {
-    clearRingTimeout();
-    const targetCallId = callIdRef.current ?? callId;
-    const targetConversationId = conversationIdRef.current;
     const status = callStateRef.current === 'connected' ? 'completed' : 'cancelled';
     const duration = status === 'completed' ? callDuration : 0;
-    const endedAt = new Date().toISOString();
-    if (targetCallId && targetConversationId !== null) {
-      updateCallMessageStatus(targetConversationId, targetCallId, {
-        status,
-        duration,
-        ended_at: endedAt,
-      });
-    }
-    if (activePeer && targetCallId) {
-      void Promise.resolve(onSendSignal(activePeer.id, {
-        type: 'call-end',
-        callId: targetCallId,
-        status,
-        duration,
-        endedAt,
-      })).catch((err: unknown) => {
-        console.error('Failed to send call-end signal:', err);
-      });
-    }
-    try {
-      if (targetCallId) {
-        const response = await axios.patch(`${api_url}/calls/end`, {
-          call_id: targetCallId,
-          status,
-          duration,
-        }, { withCredentials: true, withXSRFToken: true });
-        if (targetConversationId !== null && response.data?.call) {
-          updateCallMessageStatus(targetConversationId, targetCallId, {
-            status: response.data.call.status,
-            duration: response.data.call.duration,
-            ended_at: response.data.call.ended_at,
-          });
-        }
-      }
-    } catch (err) {
-      console.error('Failed to end call:', err);
-    } finally {
-      cleanupCall();
-    }
-  }, [activePeer, callDuration, callId, clearRingTimeout, cleanupCall, onSendSignal, updateCallMessageStatus]);
+    await finishCall(status, duration);
+  }, [callDuration, finishCall]);
 
   const toggleMute = useCallback(() => {
     if (!localStreamRef.current) return;
@@ -507,7 +624,10 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   const toggleCamera = useCallback(() => {
     if (!localStreamRef.current) return;
     const videoTracks = localStreamRef.current.getVideoTracks();
-    if (videoTracks.length === 0) return;
+    if (videoTracks.length === 0) {
+      setMediaWarning(t('calls.cameraUnavailable'));
+      return;
+    }
 
     const nextOff = !isCameraOff;
     videoTracks.forEach((track) => {
@@ -541,6 +661,8 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         case 'call-accept':
           if (callIdRef.current === signal.callId) {
             clearRingTimeout();
+            if (signal.callType) setCallType(signal.callType);
+            updateCallState('connecting');
           }
           break;
 
@@ -576,6 +698,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         case 'webrtc-offer': {
           if (callIdRef.current !== signal.callId) return;
           clearRingTimeout();
+          updateCallState('connecting');
           const pc = pcRef.current;
           if (!pc || pcCallIdRef.current !== signal.callId) return;
           if (pc.signalingState !== 'stable') return;
@@ -638,12 +761,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     if (remoteVideoRef.current && remoteStreamRef.current) {
       remoteVideoRef.current.srcObject = remoteStreamRef.current;
     }
-    if (remoteAudioRef.current && remoteStreamRef.current) {
-      if (remoteAudioRef.current.srcObject !== remoteStreamRef.current) {
-        remoteAudioRef.current.srcObject = remoteStreamRef.current;
-      }
-      playRemoteAudio();
-    }
+    playRemoteAudio();
   }, [callState, callType, playRemoteAudio]);
 
   useEffect(() => {
@@ -658,6 +776,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     isCameraOff,
     callDuration,
     error,
+    mediaWarning,
     localVideoRef,
     remoteVideoRef,
     remoteAudioRef,

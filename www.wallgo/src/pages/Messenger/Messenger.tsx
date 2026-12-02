@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Image, Info, MessageCircle, Mic, Phone, Reply, Search, Send, Smile, Square, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Image, Info, MessageCircle, Mic, Phone, Reply, Search, Send, Smile, Square, Trash2, Video, X } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Navbar } from '../../layouts/Navbar';
 import { MobileCellNavbar } from '../../layouts/MobileCellNavbar';
@@ -651,6 +651,7 @@ export const Messenger = () => {
                 );
             } catch (err) {
                 console.error('Call signaling error:', err);
+                throw err;
             }
         },
         []
@@ -664,6 +665,7 @@ export const Messenger = () => {
         isCameraOff,
         callDuration,
         error: callError,
+        mediaWarning,
         localVideoRef,
         remoteVideoRef,
         remoteAudioRef,
@@ -695,6 +697,12 @@ export const Messenger = () => {
     useEffect(() => {
         incomingSignalRef.current = handleIncomingSignal;
     }, [handleIncomingSignal]);
+
+    useEffect(() => {
+        if (callError && callState === 'idle') {
+            toast.error(callError);
+        }
+    }, [callError, callState]);
 
     useEffect(() => {
         const echo = window.Echo;
@@ -743,7 +751,7 @@ export const Messenger = () => {
                 />
             )}
 
-            {(callState === 'calling' || callState === 'connected') && activePeer && (
+            {(callState === 'calling' || callState === 'connecting' || callState === 'connected') && activePeer && (
                 <ActiveCallModal
                     peer={activePeer}
                     callType={callType}
@@ -752,6 +760,7 @@ export const Messenger = () => {
                     isMuted={isMuted}
                     isCameraOff={isCameraOff}
                     error={callError}
+                    warning={mediaWarning}
                     localVideoRef={localVideoRef}
                     remoteVideoRef={remoteVideoRef}
                     onToggleMute={toggleMute}
@@ -867,6 +876,17 @@ export const Messenger = () => {
                                             aria-label={t('messenger.voiceCall')}
                                         >
                                             <Phone className="h-4.5 w-4.5" />
+                                        </button>
+                                        
+                                        <button
+                                            type="button"
+                                            disabled={callState !== 'idle'}
+                                            onClick={() => handleTriggerCall('video')}
+                                            className="rounded-xl p-2.5 transition cursor-pointer hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)]"
+                                            title={t('messenger.voiceCall')}
+                                            aria-label={t('messenger.voiceCall')}
+                                        >
+                                            <Video className="h-4.5 w-4.5" />
                                         </button>
 
                                         <button

@@ -649,10 +649,13 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "turnOnCamera": "Turn On Camera",
-    "cancelCamer": "Cancel Camera",
+    "cancelCamera": "Cancel Camera",
     "endCall": "End Call",
     "errorStart": "Unable to start the call; please check your camera and audio permissions.",
-    "errorAccess": "Unable to access the microphone or camera."
+    "errorAccess": "Unable to access the microphone or camera.",
+    "deviceInUse": "The microphone or camera is already in use. Close other apps using it and try again.",
+    "deviceUnavailable": "The required microphone or camera could not be found.",
+    "cameraUnavailable": "The camera is unavailable or in use. Continuing with audio only."
   },
   "pageTitles": {
     "myPosts": "WallGo: My Posts",
