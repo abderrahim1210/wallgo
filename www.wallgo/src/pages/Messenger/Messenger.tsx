@@ -65,6 +65,8 @@ export const Messenger = () => {
     const { user } = useAuth()!;
     const { getPresenceInfo } = usePresence(user?.id ?? null);
 
+    const [conversationActivities, setConversationActivities] = useState<Map<number, 'typing' | 'recording'>>(() => new Map());
+    const typingTimeoutsRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
     const [showAttachmentsMenu, setShowAttachmentsMenu] = useState(false);
     const [showChatInfo, setShowChatInfo] = useState(false);
     const [notification, setNotification] = useState<string | null>(null);
@@ -686,14 +688,6 @@ export const Messenger = () => {
         }, 1200);
     };
 
-    const { isPerringTyping } = useConversationTyping({
-        echo: window.Echo,
-        conversationId: activeChat?.id ? Number(activeChat.id) : null,
-        currentUserId: user?.id,
-        messageInput,
-        isSending
-    });
-
     const {
         isRecording,
         duration,
@@ -705,8 +699,18 @@ export const Messenger = () => {
         clearPreview,
     } = useVoiceRecorder();
 
+    const { isPerringTyping, isPeerRecording } = useConversationTyping({
+        echo: window.Echo,
+        conversationId: activeChat?.id ? Number(activeChat.id) : null,
+        currentUserId: user?.id,
+        messageInput,
+        isSending,
+        isRecording,
+    });
+
     const onSendAudio = async () => {
-        if (!audioPreview) return;
+        const conversationId = activeChat?.id;
+        if (!audioPreview || !conversationId) return;
         if (audioError) {
             toast.error(audioError);
             return;
@@ -741,15 +745,19 @@ export const Messenger = () => {
             formData.append('media_url', mediaUrl);
             formData.append('public_id', publicId);
             formData.append('duration', String(audioPreview.duration));
-            formData.append('conversation_id', String(activeChat?.id));
-            await api.post('/messages/send_audio', formData, { withCredentials: true, withXSRFToken: true }).then((res) => {
-                if (res.data.success) {
-                    clearPreview();
-                    queryClient.invalidateQueries({ queryKey: [`messages-${activeChat?.id}`] });
-                }
-            });
+            formData.append('conversation_id', String(conversationId));
+            const response = await api.post('/messages/send_audio', formData, { withCredentials: true, withXSRFToken: true });
+
+            if (!response.data.success || !response.data.message) {
+                throw new Error('Failed to send audio message');
+            }
+
+            appendMessage(conversationId, response.data.message);
+            clearPreview();
+            await queryClient.invalidateQueries({ queryKey: ['conversations'] });
         } catch (err) {
             console.error(err);
+            showNotify(t('messenger.sendFailed'));
         }
     }
 
@@ -836,6 +844,7 @@ export const Messenger = () => {
         const echo = window.Echo;
         if (!user?.id || !echo) return;
 
+        const typingTimeouts = typingTimeoutsRef.current;
         const channelName = `user.${user.id}`;
         const channel = echo.private(channelName);
 
@@ -847,13 +856,65 @@ export const Messenger = () => {
             });
         };
 
+        const onConversationTyping = (event: {
+            conversation_id?: number | string;
+            user_id?: number | string;
+            is_typing: boolean;
+            is_recording: boolean;
+        }) => {
+            if (
+                !event?.conversation_id ||
+                String(event.user_id) === String(user.id) ||
+                typeof event.is_typing !== 'boolean' ||
+                typeof event.is_recording !== 'boolean'
+            ) {
+                return;
+            }
+
+            const conversationId = Number(event.conversation_id);
+            if (!Number.isFinite(conversationId)) return;
+
+            const existingTimeout = typingTimeouts.get(conversationId);
+            if (existingTimeout) {
+                clearTimeout(existingTimeout);
+                typingTimeouts.delete(conversationId);
+            }
+
+            const activity = event.is_recording ? 'recording' : event.is_typing ? 'typing' : null;
+            setConversationActivities((current) => {
+                const next = new Map(current);
+                if (activity) {
+                    next.set(conversationId, activity);
+                } else {
+                    next.delete(conversationId);
+                }
+                return next;
+            });
+
+            if (activity) {
+                const timeout = setTimeout(() => {
+                    typingTimeouts.delete(conversationId);
+                    setConversationActivities((current) => {
+                        const next = new Map(current);
+                        next.delete(conversationId);
+                        return next;
+                    });
+                }, 2500);
+                typingTimeouts.set(conversationId, timeout);
+            }
+        };
+
         channel.listen('.call.signal', onSignal);
+        channel.listen('.user.typing', onConversationTyping);
 
         return () => {
             channel.stopListening('.call.signal', onSignal);
+            channel.stopListening('.user.typing', onConversationTyping);
+            typingTimeouts.forEach(clearTimeout);
+            typingTimeouts.clear();
             echo.leave(channelName);
         };
-    }, [queryClient, user?.id]);
+    }, [user?.id]);
 
     const handleTriggerCall = (type: CallType) => {
         if (!activeChat?.user || !currentCallPeer || callState !== 'idle') return;
@@ -949,6 +1010,7 @@ export const Messenger = () => {
                                 <ConversationItem
                                     key={conversation.id}
                                     conversation={conversation}
+                                    activity={conversationActivities.get(conversation.id) ?? null}
                                     active={activeChat?.id === conversation?.id}
                                     yesterdayLabel={t('messenger.yesterday')}
                                     startConversationLabel={t('messenger.startConversation')}
@@ -1124,14 +1186,18 @@ export const Messenger = () => {
                                                 </span>
                                             )}
                                     </div>
-                                    {isPerringTyping && (
+                                    {(isPerringTyping || isPeerRecording) && (
                                         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-500 dark:text-indigo-400">
-                                            <span>{t('messenger.typing')}</span>
-                                            <span className="inline-flex items-center gap-0.5">
-                                                <span className="h-1 w-1 animate-bounce rounded-full bg-current [animation-delay:-0.2s]" />
-                                                <span className="h-1 w-1 animate-bounce rounded-full bg-current [animation-delay:-0.1s]" />
-                                                <span className="h-1 w-1 animate-bounce rounded-full bg-current" />
-                                            </span>
+                                            <span>{t(isPeerRecording ? 'messenger.recording' : 'messenger.typing')}</span>
+                                            {isPeerRecording ? (
+                                                <Mic className="h-3.5 w-3.5" />
+                                            ) : (
+                                                <span className="inline-flex items-center gap-0.5">
+                                                    <span className="h-1 w-1 animate-bounce rounded-full bg-current [animation-delay:-0.2s]" />
+                                                    <span className="h-1 w-1 animate-bounce rounded-full bg-current [animation-delay:-0.1s]" />
+                                                    <span className="h-1 w-1 animate-bounce rounded-full bg-current" />
+                                                </span>
+                                            )}
                                         </span>
                                     )}
                                 </div>

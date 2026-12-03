@@ -16,14 +16,22 @@ class UserTyping implements ShouldBroadcastNow
         public int $conversationId,
         public int $userId,
         public bool $isTyping,
+        public bool $isRecording,
+        public array $recipientIds,
     ) {
     }
 
     public function broadcastOn(): array
     {
-        return [
+        $channels = [
             new PrivateChannel('conversation.' . $this->conversationId),
         ];
+
+        foreach ($this->recipientIds as $recipientId) {
+            $channels[] = new PrivateChannel('user.' . $recipientId);
+        }
+
+        return $channels;
     }
 
     public function broadcastAs(): string
@@ -34,8 +42,10 @@ class UserTyping implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         return [
+            'conversation_id' => $this->conversationId,
             'user_id' => $this->userId,
             'is_typing' => $this->isTyping,
+            'is_recording' => $this->isRecording,
         ];
     }
 }

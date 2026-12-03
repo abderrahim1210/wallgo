@@ -154,12 +154,17 @@ class Messages extends Controller
             $message->medias()->create([
                 'media_url' => $request->media_url,
                 'public_id' => $request->public_id ?? null,
-                'duration' => $request->duration
+                'duration' => $request->duration,
+                'type' => 'audio',
             ]);
+
+            $conversation->touch();
+            $messagePayload = $this->messagePayload($message, (int) $user->id);
+            broadcast(new MessageSent($messagePayload, (int) $conversation->id))->toOthers();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Audio sent successfully'
+                'message' => $messagePayload,
             ], 201);
         } catch (\Exception $e) {
             return response()->json([

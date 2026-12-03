@@ -237,7 +237,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
 
     const repliedId = Number(message?.message_to_reply?.id);
 
-    const audio = message?.attachments?.find(a => a.type === 'audio' && a.message_id === message?.id) ?? null;
+    const audio = attachments.find((attachment) => attachment.type === 'audio') ?? null;
     const call = message?.call ?? null;
     const isMine = message?.sender === 'me' ? true : false;
     

@@ -25,12 +25,22 @@ class ConversationController extends Controller
 
         $validated = $request->validate([
             'is_typing' => ['required', 'boolean'],
+            'is_recording' => ['sometimes', 'boolean'],
         ]);
+
+        $recipientIds = $conversation->users()
+            ->where('users.id', '!=', Auth::id())
+            ->wherePivotNull('deleted_at')
+            ->pluck('users.id')
+            ->map(fn ($userId) => (int) $userId)
+            ->all();
 
         broadcast(new UserTyping(
             (int) $conversation->id,
             (int) Auth::id(),
             (bool) $validated['is_typing'],
+            (bool) ($validated['is_recording'] ?? false),
+            $recipientIds,
         ))->toOthers();
 
         return response()->json(['success' => true]);

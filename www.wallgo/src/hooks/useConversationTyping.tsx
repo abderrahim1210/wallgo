@@ -2,17 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { UserConversationTypingParams } from '../types'
 import { api } from '../services/api';
 
-export const useConversationTyping = ({ echo, conversationId, currentUserId, messageInput, isSending }: UserConversationTypingParams) => {
+export const useConversationTyping = ({ echo, conversationId, currentUserId, messageInput, isSending, isRecording = false }: UserConversationTypingParams) => {
     const [peerTypingConversationId, setPeerTypingConversationId] = useState<number | null>(null);
+    const [peerRecordingConversationId, setPeerRecordingConversationId] = useState<number | null>(null);
 
     const lastSentRef = useRef<number>(0);
     const activeTypingRef = useRef<boolean>(false);
     const stopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const hidePeerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const postTyping = useCallback((isTyping: boolean) => {
+    const postActivity = useCallback((isTyping: boolean, recording: boolean) => {
         if (!conversationId) return;
-        void api.post(`/conversations/${conversationId}/typing`, { is_typing: isTyping })
+        void api.post(`/conversations/${conversationId}/typing`, {
+            is_typing: isTyping,
+            is_recording: recording,
+        })
             .catch((error: unknown) => console.error('Failed to update typing status', error));
     }, [conversationId]);
 
@@ -24,15 +28,15 @@ export const useConversationTyping = ({ echo, conversationId, currentUserId, mes
 
         if (activeTypingRef.current) {
             activeTypingRef.current = false;
-            postTyping(false);
+            postActivity(false, isRecording);
         }
-    }, [postTyping]);
+    }, [isRecording, postActivity]);
 
     useEffect(() => {
         if (!conversationId) return;
 
         const trimmed = messageInput.trim();
-        if (!trimmed || isSending) {
+        if (!trimmed || isSending || isRecording) {
             stopOwnTyping();
             return;
         }
@@ -41,7 +45,7 @@ export const useConversationTyping = ({ echo, conversationId, currentUserId, mes
         if (!activeTypingRef.current || now - lastSentRef.current >= 800) {
             lastSentRef.current = now;
             activeTypingRef.current = true;
-            postTyping(true);
+            postActivity(true, false);
         }
 
         if (stopTimerRef.current) {
@@ -57,28 +61,50 @@ export const useConversationTyping = ({ echo, conversationId, currentUserId, mes
                 clearTimeout(stopTimerRef.current);
             }
         };
-    }, [conversationId, messageInput, isSending, postTyping, stopOwnTyping]);
+    }, [conversationId, messageInput, isSending, isRecording, postActivity, stopOwnTyping]);
+
+    useEffect(() => {
+        if (!conversationId || !isRecording) return;
+
+        const broadcastRecording = () => postActivity(false, true);
+        broadcastRecording();
+        const interval = setInterval(broadcastRecording, 1500);
+
+        return () => {
+            clearInterval(interval);
+            postActivity(false, false);
+        };
+    }, [conversationId, isRecording, postActivity]);
 
     useEffect(() => {
         if (!echo || !conversationId) return;
 
         const channel = echo.private(`conversation.${conversationId}`);
 
-        const handleTyping = (e: { user_id?: number | string; is_typing: boolean }) => {
+        const handleTyping = (e: {
+            user_id?: number | string;
+            is_typing: boolean;
+            is_recording?: boolean;
+        }) => {
             if (currentUserId !== undefined && String(e.user_id) === String(currentUserId)) {
                 return;
             }
+
+            const isPeerRecording = e.is_recording === true;
+            const isPeerTyping = e.is_typing && !isPeerRecording;
 
             if (hidePeerTimerRef.current) {
                 clearTimeout(hidePeerTimerRef.current);
                 hidePeerTimerRef.current = null;
             }
 
-            setPeerTypingConversationId(e.is_typing ? conversationId : null);
+            setPeerTypingConversationId(isPeerTyping ? conversationId : null);
+            setPeerRecordingConversationId(isPeerRecording ? conversationId : null);
 
-            if (e.is_typing) {
+            if (isPeerTyping || isPeerRecording) {
                 hidePeerTimerRef.current = setTimeout(() => {
                     setPeerTypingConversationId(null);
+                    setPeerRecordingConversationId(null);
                     hidePeerTimerRef.current = null;
                 }, 2500);
             }
@@ -89,6 +115,7 @@ export const useConversationTyping = ({ echo, conversationId, currentUserId, mes
         return () => {
             stopOwnTyping();
             setPeerTypingConversationId(null);
+            setPeerRecordingConversationId(null);
             if (hidePeerTimerRef.current) {
                 clearTimeout(hidePeerTimerRef.current);
                 hidePeerTimerRef.current = null;
@@ -97,5 +124,8 @@ export const useConversationTyping = ({ echo, conversationId, currentUserId, mes
             channel.stopListening('.user.typing', handleTyping);
         };
     }, [echo, conversationId, currentUserId, stopOwnTyping]);
-    return { isPerringTyping: peerTypingConversationId === conversationId };
+    return {
+        isPerringTyping: peerTypingConversationId === conversationId,
+        isPeerRecording: peerRecordingConversationId === conversationId,
+    };
 }

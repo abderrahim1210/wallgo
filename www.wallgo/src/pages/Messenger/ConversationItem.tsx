@@ -46,6 +46,7 @@ export type Conversation = {
 type ConversationItemProps = {
     id?: number;
     conversation: Conversation;
+    activity: 'typing' | 'recording' | null;
     active: boolean;
     yesterdayLabel: string;
     startConversationLabel: string;
@@ -55,7 +56,7 @@ type ConversationItemProps = {
     handleOpenConversationMenu: (e: React.MouseEvent<HTMLElement>, conversation: Conversation, fn: ({ conversation, x, y }: StateParams) => void) => void;
 };
 
-const ConversationItem = ({ conversation, active, yesterdayLabel, startConversationLabel, imageMessageLabel, onSelect, m, handleOpenConversationMenu }: ConversationItemProps) => {
+const ConversationItem = ({ conversation, activity, active, yesterdayLabel, startConversationLabel, imageMessageLabel, onSelect, m, handleOpenConversationMenu }: ConversationItemProps) => {
     const messageTime = conversation.latest_message ? m(conversation.latest_message.created_at) : null;
     const isYesterday = messageTime?.isValid()
         && m(new Date()).startOf('day').diff(messageTime.clone().startOf('day'), 'days') === 1;
@@ -199,7 +200,11 @@ const ConversationItem = ({ conversation, active, yesterdayLabel, startConversat
                             className={`mt-1 flex items-center gap-1 truncate text-xs text-gray-500 ${conversation.unread > 0 ? 'font-bold' : ''
                                 } dark:text-gray-400`}
                         >
-                            {callPreviewLabel ? (
+                            {activity ? (
+                                <span className="truncate text-[var(--special-purple)]">
+                                    {t(activity === 'recording' ? 'messenger.recording' : 'messenger.typing')}...
+                                </span>
+                            ) : callPreviewLabel ? (
                                 <>
                                     {latestCall?.type === 'video' ? (
                                         <Video className="h-3.5 w-3.5 shrink-0" />

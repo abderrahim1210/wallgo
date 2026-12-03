@@ -145,6 +145,7 @@ export type UserConversationTypingParams = {
     currentUserId?: number;
     messageInput: string;
     isSending?: boolean;
+    isRecording?: boolean;
 }
 
 export type CallType = 'audio' | 'video';
