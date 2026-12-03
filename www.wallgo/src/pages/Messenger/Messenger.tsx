@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Image, Info, MessageCircle, Mic, Phone, Reply, Search, Send, Smile, Square, Trash2, Video, X } from 'lucide-react';
+import { ArrowLeft, FileIcon, Image, Info, MessageCircle, Mic, Phone, Reply, Search, Send, Smile, Square, Trash2, Video, X } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Navbar } from '../../layouts/Navbar';
 import { MobileCellNavbar } from '../../layouts/MobileCellNavbar';
@@ -47,7 +47,7 @@ export const Messenger = () => {
     const { user } = useAuth()!;
     const { getPresenceInfo } = usePresence(user?.id ?? null);
 
-    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const [showAttachmentsMenu, setShowAttachmentsMenu] = useState(false);
     const [showChatInfo, setShowChatInfo] = useState(false);
     const [notification, setNotification] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -161,7 +161,7 @@ export const Messenger = () => {
 
             appendMessage(activeChat?.id, res.data.message);
             setMessageInput('');
-            setShowEmojiPicker(false);
+            setShowAttachmentsMenu(false);
 
             const sentSet = new Set(itemIds);
             setSelectedMedia((prev) => {
@@ -280,7 +280,7 @@ export const Messenger = () => {
             if (!res.data.success || !res.data.message) throw new Error('Failed to send message');
             appendMessage(activeChat?.id, res.data.message);
             setMessageInput('');
-            setShowEmojiPicker(false);
+            setShowAttachmentsMenu(false);
             setMessageToReply(null);
             await queryClient.invalidateQueries({ queryKey: ['conversations'] });
         } catch (err) {
@@ -297,7 +297,7 @@ export const Messenger = () => {
         setMessageInput('');
         setMessageToReply(null);
         setShowChatInfo(false);
-        setShowEmojiPicker(false);
+        setShowAttachmentsMenu(false);
     };
 
     const handleBackToConversations = () => {
@@ -877,7 +877,7 @@ export const Messenger = () => {
                                         >
                                             <Phone className="h-4.5 w-4.5" />
                                         </button>
-                                        
+
                                         <button
                                             type="button"
                                             disabled={callState !== 'idle'}
@@ -1009,19 +1009,28 @@ export const Messenger = () => {
                                 </div>
 
                                 <div className="relative shrink-0 border-t border-gray-200/70 bg-white dark:border-white/10 dark:bg-gray-900">
-                                    {showEmojiPicker && (
+                                    {showAttachmentsMenu && (
                                         <div className="absolute bottom-full start-3 z-20 mb-2 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5 rounded-2xl border border-gray-200/80 bg-white/95 p-2.5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/95">
-                                            {emojis.map((emoji) => (
-                                                <button
-                                                    key={emoji}
-                                                    type="button"
-                                                    onClick={() => addEmoji(emoji)}
-                                                    className="rounded-lg p-1.5 text-lg transition-transform hover:scale-125"
-                                                    aria-label={emoji}
-                                                >
-                                                    {emoji}
-                                                </button>
-                                            ))}
+                                            <button
+                                                type="button"
+                                                onClick={() => fileInputRef.current?.click()}
+                                                disabled={isUploadingImage || isSending}
+                                                className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-green-500/10 hover:text-green-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
+                                                title={t('messenger.sendImage')}
+                                                aria-label={t('messenger.sendImage')}
+                                            >
+                                                <Image className="h-5 w-5" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => fileInputRef.current?.click()}
+                                                disabled={isUploadingImage || isSending}
+                                                className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-amber-500/10 hover:text-amber-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
+                                                title={t('messenger.sendDocument')}
+                                                aria-label={t('messenger.sendImage')}
+                                            >
+                                                <FileIcon className="h-5 w-5" />
+                                            </button>
                                         </div>
                                     )}
 
@@ -1136,23 +1145,18 @@ export const Messenger = () => {
                                         )}
                                         <button
                                             type="button"
-                                            onClick={() => fileInputRef.current?.click()}
-                                            disabled={isUploadingImage || isSending}
-                                            className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)] disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
-                                            title={t('messenger.sendImage')}
-                                            aria-label={t('messenger.sendImage')}
+                                            onClick={() => setShowAttachmentsMenu(!showAttachmentsMenu)}
+                                            className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-indigo-50 hover:text-indigo-500 dark:text-gray-500 dark:hover:bg-indigo-950/30"
+                                            title={t('messenger.addAttachment')}
+                                            aria-label={t('messenger.addAttachment')}
+                                            aria-expanded={showAttachmentsMenu}
                                         >
-                                            <Image className="h-5 w-5" />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                                            className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-amber-50 hover:text-amber-500 dark:text-gray-500 dark:hover:bg-amber-950/30"
-                                            title={t('messenger.addEmoji')}
-                                            aria-label={t('messenger.addEmoji')}
-                                            aria-expanded={showEmojiPicker}
-                                        >
-                                            <Smile className="h-5 w-5" />
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="1.8"
+                                                stroke-linecap="round" stroke-linejoin="round">
+                                                <path transform="translate(0.5 0) rotate(45 11.5 12)"
+                                                    d="M16 7v9.5a4.5 4.5 0 0 1-9 0V6a3 3 0 0 1 6 0v10a1.5 1.5 0 0 1-3 0V8" />
+                                            </svg>
                                         </button>
                                         <input
                                             type="text"

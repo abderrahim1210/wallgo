@@ -43,7 +43,7 @@ const CreatePost = () => {
     const [content, setContent] = useState('');
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [privacy, setPrivacy] = useState<'regular' | 'time_capsule'>('regular');
-    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const [showAttachmentsMenu, setShowAttachmentsMenu] = useState(false);
     const [notification, setNotification] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const videoInputRef = useRef<HTMLInputElement>(null);
@@ -459,7 +459,7 @@ const CreatePost = () => {
                         }
 
                         <div className="relative px-4">
-                            {showEmojiPicker && (
+                            {showAttachmentsMenu && (
                                 <div className="absolute bottom-2 left-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-2.5 rounded-xl shadow-lg grid grid-cols-6 gap-2 z-20">
                                     {emojis.map((emoji, index) => (
                                         <button
@@ -518,7 +518,7 @@ const CreatePost = () => {
                                 }
                                 <button
                                     type="button"
-                                    onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                                    onClick={() => setShowAttachmentsMenu(!showAttachmentsMenu)}
                                     className="p-2 text-amber-500 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors cursor-pointer"
                                     title={t('feed.feelingActivity')}
                                 >
