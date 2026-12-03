@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, FileIcon, Image, Info, MessageCircle, Mic, Phone, Reply, Search, Send, Smile, Square, Trash2, Video, X } from 'lucide-react';
+import { ArrowLeft, FileIcon, Image, Info, MessageCircle, Mic, Phone, Reply, Search, Send, Square, Trash2, Video, X } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Navbar } from '../../layouts/Navbar';
 import { MobileCellNavbar } from '../../layouts/MobileCellNavbar';
@@ -22,6 +22,7 @@ import useDarkMode from '../../hooks/useDarkMode';
 import toast from 'react-hot-toast';
 import type { SelectedMediaItem } from './ImageComposerPopover';
 import ImageComposerPopover from './ImageComposerPopover';
+import DocumentComposerPopover, { type SelectedDocumentItem } from './DocumentComposerPopover';
 import { usePresence } from '../../hooks/usePresence';
 import { useConversationTyping } from '../../hooks/useConversationTyping';
 import { useAuth } from '../../hooks/AuthProvider';
@@ -38,6 +39,23 @@ export type StateParams = {
     y: number;
 }
 
+const uploadDocumentToCloudinary = async (file: File): Promise<{ media_url: string; public_id: string }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', 'wallgo_messages_document');
+
+    const upload = await axios.post(
+        `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
+        formData
+    );
+    const mediaUrl = upload.data.secure_url;
+    const publicId = upload.data.public_id;
+    if (typeof mediaUrl !== 'string' || typeof publicId !== 'string') {
+        throw new Error('Document upload returned an invalid response');
+    }
+
+    return { media_url: mediaUrl, public_id: publicId };
+};
 
 export const Messenger = () => {
     const location = useLocation();
@@ -51,10 +69,14 @@ export const Messenger = () => {
     const [showChatInfo, setShowChatInfo] = useState(false);
     const [notification, setNotification] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const documentInputRef = useRef<HTMLInputElement>(null);
     const [selectedMedia, setSelectedMedia] = useState<SelectedMediaItem[]>([]);
     const selectedMediaRef = useRef<SelectedMediaItem[]>([]);
+    const [selectedDocuments, setSelectedDocuments] = useState<SelectedDocumentItem[]>([]);
+    const selectedDocumentsRef = useRef<SelectedDocumentItem[]>([]);
     const [messageToReply, setMessageToReply] = useState<ChatMessage | null>(null);
     const queryClient = useQueryClient();
+
     const appendMessage = useCallback((conversationId: number | string, msg: ChatMessage) => {
         queryClient.setQueryData<ChatMessage[]>(
             [`messages-${conversationId}`],
@@ -66,8 +88,13 @@ export const Messenger = () => {
         selectedMediaRef.current = selectedMedia;
     }, [selectedMedia]);
 
+    useEffect(() => {
+        selectedDocumentsRef.current = selectedDocuments;
+    }, [selectedDocuments]);
+
     useEffect(() => () => {
         selectedMediaRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+        selectedDocumentsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     }, []);
 
     const handleAddMediaFiles = (filesList: FileList) => {
@@ -106,6 +133,35 @@ export const Messenger = () => {
     const clearSelectedMedia = () => {
         selectedMedia.forEach((item) => URL.revokeObjectURL(item.previewUrl));
         setSelectedMedia([]);
+    };
+
+    const handleAddDocumentFiles = (filesList: FileList | File[]) => {
+        const supportedExtensions = /\.(pdf|docx?|xlsx?|pptx?|odt|ods|rtf|txt|csv|zip|rar|7z|json|xml|md|sql|epub)$/i;
+        const files = Array.from(filesList);
+        const validFiles = files.filter((file) => supportedExtensions.test(file.name));
+        if (validFiles.length !== files.length) {
+            showNotify(t('messenger.invalidDocument'));
+        }
+        if (!validFiles.length) return;
+
+        const newItems: SelectedDocumentItem[] = validFiles.map((file) => ({
+            id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2, 7)}`,
+            file,
+            previewUrl: URL.createObjectURL(file),
+        }));
+        setSelectedDocuments((previous) => [...previous, ...newItems]);
+    };
+
+    const handleRemoveDocumentItem = (id: string) => {
+        const target = selectedDocumentsRef.current.find((item) => item.id === id);
+        if (target) URL.revokeObjectURL(target.previewUrl);
+        setSelectedDocuments((previous) => previous.filter((item) => item.id !== id));
+    };
+
+    const clearSelectedDocuments = () => {
+        selectedDocumentsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+        selectedDocumentsRef.current = [];
+        setSelectedDocuments([]);
     };
 
     const handleSendFromPopover = async (
@@ -293,6 +349,7 @@ export const Messenger = () => {
 
     const handleSelectChat = (conversation: Conversation) => {
         clearSelectedMedia();
+        clearSelectedDocuments();
         setChatSelection({ locationKey: location.key, conversation, showOnMobile: true });
         setMessageInput('');
         setMessageToReply(null);
@@ -311,11 +368,66 @@ export const Messenger = () => {
         e.target.value = '';
     };
 
-    const addEmoji = (emoji: string) => {
-        setMessageInput((currentInput) => currentInput + emoji);
+    const handleDocumentSelection = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files ?? []);
+        e.target.value = '';
+        if (!files.length) return;
+        handleAddDocumentFiles(files);
+        setShowAttachmentsMenu(false);
     };
 
-    const emojis = ['😊', '🚀', '🔥', '👍', '❤️', '💡', '😎', '💻', '✨', '⭐'];
+    const handleSendDocuments = async (caption: string, items: SelectedDocumentItem[]): Promise<boolean> => {
+        if (!items.length || !activeChat || isSending || isUploadingImage) return false;
+        const conversationId = activeChat.id;
+        const replyTo = messageToReply?.id;
+        try {
+            setIsSending(true);
+            setIsUploadingImage(true);
+
+            const uploadedDocuments = await Promise.all(items.map(async (item, index) => ({
+                ...(await uploadDocumentToCloudinary(item.file)),
+                position: index,
+            })));
+
+            const res = await axios.post(
+                `${api_url}/messages/send`,
+                {
+                    content: caption || null,
+                    conversation_id: conversationId,
+                    attachments: uploadedDocuments,
+                    ...(replyTo ? { reply_to: replyTo } : {}),
+                },
+                { withCredentials: true, withXSRFToken: true }
+            );
+            if (!res.data.success || !res.data.message) {
+                throw new Error('Failed to send documents');
+            }
+
+            appendMessage(conversationId, res.data.message);
+            if (activeChat?.id === conversationId) {
+                setMessageToReply(null);
+                setShowAttachmentsMenu(false);
+            }
+            const sentIds = new Set(items.map((item) => item.id));
+            setSelectedDocuments((previous) => {
+                previous.forEach((item) => {
+                    if (sentIds.has(item.id)) URL.revokeObjectURL(item.previewUrl);
+                });
+                return previous.filter((item) => !sentIds.has(item.id));
+            });
+            return true;
+        } catch (err) {
+            console.error(err);
+            showNotify(t('messenger.sendFailed'));
+            return false;
+        } finally {
+            setIsUploadingImage(false);
+            setIsSending(false);
+            await queryClient.invalidateQueries({ queryKey: ['conversations'] });
+            await queryClient.invalidateQueries({ queryKey: [`messages-${conversationId}`] });
+        }
+    };
+
     const filteredConversations = conversations.filter((chat) =>
         chat?.name?.toLowerCase().includes(term.toLowerCase())
         || chat?.latest_message?.content?.toLowerCase().includes(term.toLowerCase())
@@ -1023,11 +1135,11 @@ export const Messenger = () => {
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() => fileInputRef.current?.click()}
+                                                onClick={() => documentInputRef.current?.click()}
                                                 disabled={isUploadingImage || isSending}
                                                 className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-amber-500/10 hover:text-amber-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
                                                 title={t('messenger.sendDocument')}
-                                                aria-label={t('messenger.sendImage')}
+                                                aria-label={t('messenger.sendDocument')}
                                             >
                                                 <FileIcon className="h-5 w-5" />
                                             </button>
@@ -1042,6 +1154,17 @@ export const Messenger = () => {
                                             onRotationItem={handleRotateMediaItem}
                                             onClose={clearSelectedMedia}
                                             onSend={handleSendFromPopover}
+                                            onError={() => showNotify(t('messenger.sendFailed'))}
+                                            isSending={isSending || isUploadingImage}
+                                        />
+                                    )}
+                                    {selectedDocuments.length > 0 && (
+                                        <DocumentComposerPopover
+                                            items={selectedDocuments}
+                                            onAddMore={handleAddDocumentFiles}
+                                            onRemoveItem={handleRemoveDocumentItem}
+                                            onClose={clearSelectedDocuments}
+                                            onSend={handleSendDocuments}
                                             onError={() => showNotify(t('messenger.sendFailed'))}
                                             isSending={isSending || isUploadingImage}
                                         />
@@ -1082,6 +1205,15 @@ export const Messenger = () => {
                                     }
                                     <form onSubmit={handleSendMessage} className="flex items-center gap-1.5 p-3 sm:gap-2.5 sm:p-4">
                                         <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" disabled={isUploadingImage || isSending} className="hidden" />
+                                        <input
+                                            type="file"
+                                            ref={documentInputRef}
+                                            onChange={handleDocumentSelection}
+                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.rtf,.txt,.csv,.zip,.rar,.7z,.json,.xml,.md,.sql,.epub"
+                                            multiple
+                                            disabled={isUploadingImage || isSending}
+                                            className="hidden"
+                                        />
                                         {isRecording ? (
                                             <div className="flex items-center gap-1.5">
                                                 <span className="text-xs font-medium text-red-500 tabular-nums">
@@ -1182,7 +1314,7 @@ export const Messenger = () => {
                             </div>
                         ) : (
                             <div className='mx-auto flex'>
-                                <EmptyContent text={t('messenger.startTalk')} icon={<MessageCircle />} />
+                                <EmptyContent text={t('messenger.startTalk')} icon={<MessageCircle />} quote={t('quotes.quote')} author={t('quotes.author')} />
                             </div>
                         )
                     }

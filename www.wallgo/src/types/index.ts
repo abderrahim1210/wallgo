@@ -185,3 +185,10 @@ export type Call = {
     duration: number | string | null;
     created_at: string;
 }
+
+export interface DocumentAttachment {
+    file_url: string;
+    file_name: string;
+    file_size?: number;
+    mime_type?: string;
+}

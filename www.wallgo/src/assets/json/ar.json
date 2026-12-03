@@ -581,10 +581,12 @@
     "messagesLoadFailed": "تعذر تحميل الرسائل. حاول مرة أخرى.",
     "sendFailed": "تعذر إرسال رسالتك. حاول مرة أخرى.",
     "invalidImage": "يرجى اختيار صورة صالحة.",
+    "invalidDocument": "يرجى اختيار ملفات مستندات صالحة.",
+    "removeDocument": "حذف المستند",
     "today": "اليوم",
     "deleteConversation": "حذف المحادثة",
     "reportConversation": "الإبلاغ عن المحادثة",
-    "startTalk": "ابدأ التحدث",
+    "startTalk": "ابدأ بالحديث.",
     "deletedConversation": "تم حذف المحادثة",
     "conversationDeleteFailed": "تعذر حذف هذه المحادثة.",
     "confirmDeleteConversation": "هل أنت متأكد من حذف هذه المحادثة؟",
@@ -615,6 +617,7 @@
     "replyingTo": "الرد على رسالة",
     "replyingToSelf": "الرد على نفسك",
     "repliedMessage": "رد",
+    "repliedAttachment": "الرد على مرفقات {{count}}",
     "you": "أنت",
     "photoAttachment": "{{count}} صورة",
     "photoAttachment_one": "صورة واحدة",
@@ -635,13 +638,13 @@
     "pause": "ايقاف",
     "play": "تشغيل",
     "voice": "ملف صوتي",
-    "replyToCall":"رد على مكالمة"
+    "replyToCall": "رد على مكالمة"
   },
   "calls": {
     "videoCall": "مكالمة فيديو",
     "voiceCall": "مكالمة صوتية",
-    "incomingVoiceCall":"مكالمة صوتية واردة ...",
-    "incomingVideoCall":"مكالمة فيديو واردة ...",
+    "incomingVoiceCall": "مكالمة صوتية واردة ...",
+    "incomingVideoCall": "مكالمة فيديو واردة ...",
     "accept": "قبول",
     "reject": "رفض",
     "calling": "جاري الاتصال",
@@ -1044,5 +1047,9 @@
       "guidelinesLink": "مراجعة قواعد المحتوى",
       "privacyNote": "أدرج المعلومات اللازمة فقط لمعالجة طلبك. لا تشارك كلمات المرور أو رموز التحقق الخاصة."
     }
+  },
+  "quotes": {
+    "quote": "تكلّم حتى أراك.",
+    "author": "سقراط"
   }
 }

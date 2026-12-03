@@ -3,9 +3,11 @@ import React from 'react'
 interface EmptyContentProps {
     text: string;
     icon: React.ReactNode;
+    quote?: string;
+    author?: string;
 }
 
-export const EmptyContent: React.FC<EmptyContentProps> = ({ text, icon }) => {
+export const EmptyContent: React.FC<EmptyContentProps> = ({ text, icon, quote, author }) => {
     return (
         <div className="px-10 py-10 flex justify-center items-center">
             <div className="empty-content">
@@ -15,6 +17,12 @@ export const EmptyContent: React.FC<EmptyContentProps> = ({ text, icon }) => {
                     </div>
                     <h4 className='w-70 text-center'>{text}</h4>
                 </div>
+                {quote && (
+                    <blockquote className="mt-4 italic text-gray-500">
+                        "{quote}"
+                        {author && <footer className="mt-2 text-sm text-gray-400">— {author}</footer>}
+                    </blockquote>
+                )}
             </div>
         </div>
     )

@@ -13,8 +13,24 @@ import { Report } from '../../components/Report';
 import { Tooltip } from '../../templates/Tooltip';
 import useMoment from '../../hooks/useMoment';
 import { MessageImageGallery, type MessageAttachment } from './MessageImageGallery';
+import { DocumentMessage } from './DocumentMessage';
 import { VoiceMessage } from './VoiceMessage';
-import type { Call, CallType } from '../../types';
+import type { Call, CallType, DocumentAttachment } from '../../types';
+
+function isDocumentAttachment(attachment: MessageAttachment): boolean {
+    return attachment.type === 'document'
+        || attachment.media_url.includes('/raw/upload/')
+        || /\.(pdf|docx?|xlsx?|pptx?|odt|ods|rtf|txt|csv|zip|rar|7z|json|xml|md|sql|epub)(?:[?#]|$)/i.test(attachment.media_url);
+}
+
+function getDocumentFileName(url: string): string {
+    const encodedName = url.split(/[?#]/, 1)[0].split('/').pop() || 'document';
+    try {
+        return decodeURIComponent(encodedName);
+    } catch {
+        return encodedName;
+    }
+}
 
 type RepliedMessagePreview = {
     id: number;
@@ -66,6 +82,17 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
     const { show, openModal, closeModal } = useModal()!;
     const [newContent, setNewContent] = useState('');
     const attachments = message.attachments ?? [];
+    const imageAttachments = attachments.filter((attachment) =>
+        attachment.type !== 'audio' && !isDocumentAttachment(attachment)
+    );
+    const documentAttachments: DocumentAttachment[] = attachments
+        .filter(isDocumentAttachment)
+        .map((attachment) => ({
+            file_url: attachment.media_url,
+            file_name: attachment.file_name || getDocumentFileName(attachment.media_url),
+            file_size: attachment.file_size,
+            mime_type: attachment.mime_type,
+        }));
     const [messageToEdit, setMessageToEdit] = useState(false);
 
     const quickReplyButton = onReply && !messageToEdit ? (
@@ -232,10 +259,24 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                         }`}
                 >
                     {
-                        message?.attachments?.length! > 0 && (
-                            <MessageImageGallery attachments={attachments} attachmentAlt={attachmentAlt} />
+                        imageAttachments.length > 0 && (
+                            <MessageImageGallery attachments={imageAttachments} attachmentAlt={attachmentAlt} />
                         )
                     }
+                    {documentAttachments.length > 0 && (
+                        <div className="space-y-2 p-2.5">
+                            {documentAttachments.map((attachment) => (
+                                <DocumentMessage
+                                    key={attachment.file_url}
+                                    fileUrl={attachment.file_url}
+                                    fileName={attachment.file_name}
+                                    fileSize={attachment.file_size}
+                                    mimeType={attachment.mime_type}
+                                    isOwn={isMine}
+                                />
+                            ))}
+                        </div>
+                    )}
 
                     {message.message_to_reply && (
                         <button
@@ -255,9 +296,9 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                                 </span>
                             </div>
                             <p className="mt-0.5 line-clamp-2 break-words opacity-90 [overflow-wrap:anywhere]">
-                                {message.message_to_reply.content || message.message_to_reply.call ? t('messenger.replyToCall') :
+                                {message.message_to_reply.content && message.message_to_reply.call ? t('messenger.replyToCall') :
                                     (message.message_to_reply.attachments?.length
-                                        ? t('messenger.photoAttachment', { count: message.message_to_reply.attachments.length })
+                                        ? t('messenger.repliedAttachment', { count: message.message_to_reply.attachments.length })
                                         : '')}
                             </p>
                         </button>

@@ -582,10 +582,12 @@
     "messagesLoadFailed": "Could not load messages. Please try again.",
     "sendFailed": "Could not send your message. Please try again.",
     "invalidImage": "Please choose a valid image.",
+    "invalidDocument": "Please choose valid document files.",
+    "removeDocument": "Remove document",
     "today": "Today",
     "deleteConversation": "Delete conversation",
     "reportConversation": "Report conversation",
-    "startTalk": "Start a conversation",
+    "startTalk": "Start talking.",
     "deletedConversation": "Conversation deleted",
     "conversationDeleteFailed": "Could not delete this conversation.",
     "confirmDeleteConversation": "Are you sure you want to delete this conversation?",
@@ -613,6 +615,7 @@
     "replyingTo": "Replying to message",
     "replyingToSelf": "Replying to yourself",
     "repliedMessage": "Reply",
+    "repliedAttachment": "Reply with {{count}} attachments",
     "you": "You",
     "photoAttachment": "{{count}} photo",
     "photoAttachment_one": "{{count}} photo",
@@ -630,7 +633,7 @@
     "pause": "Pause",
     "play": "Play",
     "voice": "Voice",
-    "replyToCall":"Reply To Call"
+    "replyToCall": "Reply To Call"
   },
   "calls": {
     "videoCall": "Video Call",
@@ -1039,5 +1042,9 @@
       "guidelinesLink": "Review content rules",
       "privacyNote": "Only include information needed to resolve your request. Do not share passwords or private authentication codes."
     }
+  },
+  "quotes": {
+    "quote": "Speak, that I may see thee.",
+    "author": "Socrates"
   }
 }

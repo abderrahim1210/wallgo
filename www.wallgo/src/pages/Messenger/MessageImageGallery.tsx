@@ -8,9 +8,12 @@ export type MessageAttachment = {
     message_id: number;
     position: number;
     public_id: string;
-    type?: 'image' | 'audio';
+    type?: 'image' | 'audio' | 'document';
     duration?: number;
     updated_at: string;
+    file_name?: string;
+    file_size?: number;
+    mime_type?: string;
 };
 
 type MessageImageGalleryProps = {
