@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\MessageSent;
+use App\Events\MessagesRead;
 use App\Models\Message;
 use App\Models\User;
 use Cloudinary\Cloudinary;
@@ -194,10 +195,20 @@ class Messages extends Controller
             ], 403);
         }
 
-        $conversation->messages()
+        $unreadMessages = $conversation->messages()
             ->where('sender_id', '!=', $user->id)
             ->where('is_read', false)
-            ->update(['is_read' => true]);
+            ->get(['id', 'sender_id']);
+
+        if ($unreadMessages->isNotEmpty()) {
+            Message::whereIn('id', $unreadMessages->pluck('id'))->update(['is_read' => true]);
+
+            broadcast(new MessagesRead(
+                (int) $conversation->id,
+                (int) $user->id,
+                $unreadMessages->pluck('id')->map(fn ($id) => (int) $id)->all(),
+            ))->toOthers();
+        }
 
         $messages = $conversation->messages()
             ->orderBy('created_at')

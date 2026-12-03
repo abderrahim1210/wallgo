@@ -515,12 +515,28 @@ export const Messenger = () => {
             void queryClient.invalidateQueries({ queryKey: ['conversations'] });
         };
 
+        const handleMessagesRead = (event: { message_ids?: Array<number | string> }) => {
+            if (!Array.isArray(event?.message_ids)) return;
+
+            const readMessageIds = new Set(event.message_ids.map(String));
+            queryClient.setQueryData<ChatMessage[]>(
+                [`messages-${activeChatId}`],
+                (current) => current?.map((message) => (
+                    readMessageIds.has(String(message.id))
+                        ? { ...message, is_read: true }
+                        : message
+                ))
+            );
+        };
+
         channel.listen('.message.sent', handleMessageSent);
         channel.listen('.call.status.updated', handleCallStatusUpdated);
+        channel.listen('.messages.read', handleMessagesRead);
 
         return () => {
             channel.stopListening('.message.sent', handleMessageSent);
             channel.stopListening('.call.status.updated', handleCallStatusUpdated);
+            channel.stopListening('.messages.read', handleMessagesRead);
             window.Echo.leave(channelName);
         };
     }, [activeChatId, appendMessage, queryClient, user?.id]);
@@ -837,7 +853,7 @@ export const Messenger = () => {
             channel.stopListening('.call.signal', onSignal);
             echo.leave(channelName);
         };
-    }, [user?.id]);
+    }, [queryClient, user?.id]);
 
     const handleTriggerCall = (type: CallType) => {
         if (!activeChat?.user || !currentCallPeer || callState !== 'idle') return;

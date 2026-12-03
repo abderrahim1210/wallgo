@@ -1,7 +1,7 @@
 import { Calendar, Check, CheckCheck, Flag, Pencil, Phone, PhoneCall, PhoneMissed, Reply, Trash2, Video, X } from 'lucide-react';
 import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { t } from 'i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 import { api_url } from '../../services/api';
@@ -55,7 +55,8 @@ export type ChatMessage = {
     message_to_reply: RepliedMessagePreview | null;
     created_at: string;
     updated_at: string;
-    call: Call | null
+    call: Call | null;
+    is_read: boolean;
 };
 
 function formatCallDuration(duration: number | string | null): string | null {
@@ -239,7 +240,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
     const audio = message?.attachments?.find(a => a.type === 'audio' && a.message_id === message?.id) ?? null;
     const call = message?.call ?? null;
     const isMine = message?.sender === 'me' ? true : false;
-
+    
     return (
         <div className='relative' data-message-id={message?.id}>
             {
@@ -323,8 +324,8 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                                 <div className="flex min-w-0 items-center gap-3">
                                     <div
                                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${['rejected', 'missed', 'cancelled'].includes(call.status)
-                                                ? 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400'
-                                                : 'bg-indigo-500/10 text-[var(--special-purple)] dark:bg-indigo-500/15 dark:text-[var(--special-purple)]'
+                                            ? 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400'
+                                            : 'bg-indigo-500/10 text-[var(--special-purple)] dark:bg-indigo-500/15 dark:text-[var(--special-purple)]'
                                             }`}
                                     >
                                         {call.type === 'video' ? (
@@ -393,7 +394,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                             )
                         }
                         <span>{m(message?.created_at).format('H:m')}</span>
-                        {message.sender === 'me' && <CheckCheck className="h-3 w-3" />}
+                        {(message.sender === 'me') && (message?.is_read ? <CheckCheck className="h-3 w-3 text-[var(--special-white)]/60" /> : <Check className='h-3 w-3' />)}
                     </div>
                 </div>
                 {message.sender !== 'me' && quickReplyButton}

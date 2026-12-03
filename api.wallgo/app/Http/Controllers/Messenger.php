@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\MessagesRead;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
@@ -146,7 +147,31 @@ class Messenger extends Controller
             'conversation_id' => ['required', 'integer', 'exists:conversations,id']
         ]);
 
-        Message::where('conversation_id', $request->conversation_id)->where('sender_id', '!=', Auth::id())->where('is_read', false)->update(['is_read' => true]);
+        $user = User::find(Auth::id());
+        $conversation = $user?->conversations()->whereKey($request->conversation_id)->first();
+
+        if (!$conversation) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not a participant in this conversation',
+            ], 403);
+        }
+
+        $unreadMessages = $conversation->messages()
+            ->where('sender_id', '!=', $user->id)
+            ->where('is_read', false)
+            ->get(['id', 'sender_id']);
+
+        if ($unreadMessages->isNotEmpty()) {
+            Message::whereIn('id', $unreadMessages->pluck('id'))->update(['is_read' => true]);
+
+            broadcast(new MessagesRead(
+                (int) $conversation->id,
+                (int) $user->id,
+                $unreadMessages->pluck('id')->map(fn ($id) => (int) $id)->all(),
+            ))->toOthers();
+        }
+
         return response()->json([
             'success' => true,
         ], 200);
