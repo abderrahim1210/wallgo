@@ -6,6 +6,10 @@ import type { StoryType } from '../../types'
 import { Camera, Clock, ImagePlus, Send, Sparkles, Type, Video, X } from 'lucide-react'
 import { useAuth } from '../../hooks/AuthProvider'
 import StoryIcon from '../../Icons/StoryIcon'
+import axios from 'axios'
+import { cloudName } from '../CreateReel'
+import { api } from '../../services/api'
+import toast from 'react-hot-toast'
 
 interface CreateStoryPayload {
     type: StoryType;
@@ -18,7 +22,6 @@ interface CreateStoryPayload {
 
 interface CreateStoryPageProps {
     onCancel?: () => void;
-    onPublish?: (payload: CreateStoryPayload) => Promise<void> | void;
 }
 
 const TEXT_GRADIENTS = [
@@ -51,7 +54,6 @@ const TEXT_GRADIENTS = [
 
 export const CreateStory: React.FC<CreateStoryPageProps> = ({
     onCancel,
-    onPublish
 }) => {
     const [storyType, setStoryType] = useState<StoryType>('image');
     const [file, setFile] = useState<File | null>(null);
@@ -136,6 +138,47 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
             ? textContent.trim().length > 0
             : Boolean(file && previewUrl);
 
+    const onPublish = async (payload: CreateStoryPayload) => {
+        if (!payload) return;
+        try {
+            let fileUrl = null;
+            let publicId = null;
+            if (payload.file) {
+                const preset = 'wallgo_stories';
+                const type = storyType === 'video' ? 'video' : 'image';
+                const cloudinary = new FormData();
+                cloudinary.append('file', String(payload.file));
+                cloudinary.append('upload_preset', preset);
+                cloudinary.append('resource_type', payload.type);
+
+                const resCloud = await axios.post(
+                    `https://api.cloudinary.com/v1_1/${cloudName}/${type}/upload`,
+                    cloudinary
+                );
+
+                fileUrl = resCloud.data.secure_url;
+                publicId = resCloud.data.public_id;
+            }
+
+            const formData = new FormData();
+            formData.append('type', String(payload.type));
+            formData.append('text_content', String(payload.textContent));
+            formData.append('caption', String(payload.caption));
+            formData.append('gradient_class', String(payload.gradientClass));
+            formData.append('media_url', fileUrl);
+            formData.append('public_id', publicId);
+
+            const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });
+            if (res.data.success) {
+                toast.success(res.data.message || 'Story Created Successfully');
+            } else {
+                toast.error(res.data.message || 'Failed to create story');
+                console.log(res.data);
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!canPublish || isSubmitting) {

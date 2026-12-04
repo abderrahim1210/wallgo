@@ -25,6 +25,7 @@ use App\Http\Controllers\ReelController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Settings;
+use App\Http\Controllers\StoryController;
 use App\Http\Controllers\UpdatePageGroup;
 use App\Models\Group;
 use App\Models\Notification;
@@ -291,10 +292,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/calls/signal', [CallSignalController::class, 'send']);
 
     Route::prefix('/calls')->group(function () {
-        Route::patch('/accept',[CallController::class, 'accept']);
-        Route::patch('/reject',[CallController::class, 'reject']);
-        Route::patch('/missed',[CallController::class, 'missed']);
-        Route::patch('/end',[CallController::class, 'end']);
+        Route::patch('/accept', [CallController::class, 'accept']);
+        Route::patch('/reject', [CallController::class, 'reject']);
+        Route::patch('/missed', [CallController::class, 'missed']);
+        Route::patch('/end', [CallController::class, 'end']);
+    });
+
+    Route::prefix('/stories')->group(function () {
+        Route::post('/create', [StoryController::class, 'create']);
     });
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
