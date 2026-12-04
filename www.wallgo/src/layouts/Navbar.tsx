@@ -1,4 +1,4 @@
-import { Bookmark, Clapperboard, Compass, Flame, Heart, Home, Menu, MessagesCircle, Plus, PlusCircle, PlusIcon, PlusSquare, Search, UserCircle, VideoIcon } from 'lucide-react'
+import { Bookmark, CircleDotDashed, Clapperboard, Compass, Flame, Heart, Home, Menu, MessagesCircle, Plus, PlusCircle, PlusIcon, PlusSquare, Search, UserCircle, VideoIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Tooltip } from '../templates/Tooltip'
@@ -34,6 +34,11 @@ export const Navbar = () => {
             label: t('common.createPost'),
             icon: <PlusIcon className="w-4 h-4 text-[var(--special-purple)]" />,
             onClick: () => { navigate('/create_post') },
+        },
+        {
+            label: t('common.createStory'),
+            icon: <CircleDotDashed className="w-4 h-4 text-[var(--special-purple)]" />,
+            onClick: () => { navigate('/create_story') },
         },
         {
             label: t('common.createReel'),
@@ -142,7 +147,7 @@ export const Navbar = () => {
                                             <div className='relative inline-flex items-center m-0'>
                                                 <DropdownMenu
                                                     trigger={
-                                                        <button className={`${linksClasse} cursor-pointer hover:text-[var(--special-purple)]`} /* onClick={} */>
+                                                        <button className={`${linksClasse} cursor-pointer hover:text-[var(--special-purple)]`}>
                                                             <PlusCircle className='w-7 h-7' />
                                                         </button>
                                                     }

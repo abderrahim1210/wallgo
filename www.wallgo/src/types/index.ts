@@ -193,3 +193,24 @@ export interface DocumentAttachment {
     file_size?: number;
     mime_type?: string;
 }
+
+export type Story = {
+    id: number;
+    user_id: number;
+    type: 'text' | 'image' | 'video',
+    media_url?: string;
+    text_content?: string;
+    caption?: string;
+    expires_at: string;
+    user: {
+        id: number;
+        name: string;
+        username: string;
+        avatar_url: string;
+    };
+    views_count: number;
+    hasUnseen: boolean;
+    created_at: string;
+}
+
+export type StoryType = 'video' | 'image' | 'text';

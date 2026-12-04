@@ -29,6 +29,7 @@ import About from '../pages/About'
 import Privacy from '../pages/Privacy'
 import Terms from '../pages/Terms'
 import Support from '../pages/Support'
+import { CreateStory } from '../pages/Stories/CreateStory'
 
 export const AppRoutes = () => {
     return (
@@ -42,6 +43,7 @@ export const AppRoutes = () => {
             <Route path='/messenger/:userId' element={<Messenger />} />
             <Route path='/saved_posts' element={<SavedPosts />} />
             <Route path='/create_post' element={<CreatePost />} />
+            <Route path='/create_story' element={<CreateStory />} />
             <Route path='/pages' element={<Pages />} />
             <Route path='/groups' element={<Groups />} />
             <Route path='/account/profile' element={<Profile />} />
