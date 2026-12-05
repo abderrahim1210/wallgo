@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Story;
+use App\Models\StoryView;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -119,5 +120,48 @@ class StoryController extends Controller
             'success' => true,
             'stories' => $stories
         ], 200);
+    }
+
+    public function incrementView(int $id)
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User unauthorized'
+            ], 401);
+        }
+
+        if (!$id) return response()->json(['success' => false, 'message' => 'Id required']);
+
+        $viewerId = Auth::id();
+
+        try {
+            $story = Story::where('id', $id)->where('expires_at', '>', now())->first();
+            if (!$story) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Story not found or expired'
+                ], 404);
+            }
+
+            if ((int) $story->user_id !== $viewerId) {
+                StoryView::firstOrCreate([
+                    'story_id' => $story->id,
+                    'user_id' => $viewerId
+                ]);
+            }
+
+            $viewCount = StoryView::where('story_id', $story->id)->count();
+
+            return response()->json([
+                'success' => true,
+                'views_count' => $viewCount
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed : ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

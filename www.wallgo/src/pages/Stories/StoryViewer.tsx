@@ -6,6 +6,7 @@ import { api } from '../../services/api';
 import type { Story } from '../../types';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
 import useMoment from '../../hooks/useMoment';
+import { t } from 'i18next';
 
 interface StoryViewerProps {
   storiesList?: Story[];
@@ -96,7 +97,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
         {},
         { withCredentials: true, withXSRFToken: true }
       )
-      .catch(() => {});
+      .catch(() => { });
   }, [currentStory?.id]);
 
   useEffect(() => {
@@ -126,7 +127,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     if (isPaused) {
       videoEl.pause();
     } else {
-      videoEl.play().catch(() => {});
+      videoEl.play().catch(() => { });
     }
   }, [isPaused, currentStory?.id, currentStory?.type]);
 
@@ -168,13 +169,13 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   if (!currentStory) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/95 text-white">
-        <p className="text-sm text-slate-300">Story not found or expired.</p>
+        <p className="text-sm text-slate-300">{t('story.notFoundOrExpired')}</p>
         <button
           type="button"
           onClick={handleClose}
-          className="rounded-xl bg-[#0078ff] px-4 py-2 text-xs font-semibold text-white"
+          className="rounded-xl bg-[var(--special-purple)] px-4 py-2 text-xs font-semibold text-white"
         >
-          Back
+          {t('auth.back')}
         </button>
       </div>
     );
@@ -372,11 +373,10 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               type="button"
               onClick={handleToggleReaction}
               aria-label="React to story"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${
-                isReacted
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${isReacted
                   ? 'border-[#0078ff] bg-[#0078ff]/25 text-[#3898ff] scale-105'
                   : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
-              }`}
+                }`}
             >
               <WallPulseIcon />
             </button>

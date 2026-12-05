@@ -1048,5 +1048,8 @@
   "quotes": {
     "quote": "Speak, that I may see thee.",
     "author": "Socrates"
+  },
+  "story": {
+    "notFoundOrExpired":"Story not found or expired."
   }
 }
