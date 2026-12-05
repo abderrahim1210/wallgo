@@ -100,4 +100,24 @@ class StoryController extends Controller
             ], 500);
         }
     }
+
+    public function show(int $user_id)
+    {
+        if (!$user_id) return;
+        $user = User::findOrFail($user_id);
+        $stories = Story::with(['user:id,username,avatar_url'])->withExists([
+            'views as is_seen' => function ($q) {
+                $q->where('viewer_id', Auth::id());
+            }
+        ])
+            ->where('user_id', $user->id)
+            ->where('expires_at', '>', now())
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'stories' => $stories
+        ], 200);
+    }
 }

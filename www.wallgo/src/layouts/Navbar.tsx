@@ -13,6 +13,7 @@ import { api_url } from '../services/api'
 import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
 import WallPulseIcon from '../Icons/WallPulseIcon'
+import StoryIcon from '../Icons/StoryIcon'
 
 export const Navbar = () => {
     const { t } = useTranslation();
@@ -38,7 +39,7 @@ export const Navbar = () => {
         },
         {
             label: t('common.createStory'),
-            icon: <CircleDotDashed className="w-4 h-4 text-[var(--special-purple)]" />,
+            icon: <StoryIcon className="w-4 h-4 text-[var(--special-purple)]" />,
             onClick: () => { navigate('/create_story') },
         },
         {
@@ -158,7 +159,6 @@ export const Navbar = () => {
                                         </Tooltip>
                                         <Tooltip label={t('common.notifications')} position={position}>
                                             <button className={`${linksClasse} cursor-pointer hover:text-[var(--special-red)]`} onClick={() => setNotifOpen(prev => !prev)}>
-                                                {/* <Heart className='w-7 h-7' /> */}
                                                 <WallPulseIcon className='w-7 h-7' />
 
                                                 {notifications > 0 && (

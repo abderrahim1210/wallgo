@@ -4,10 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Pause, Play, Send, X } from 'lucide-react';
 import { api } from '../../services/api';
 import type { Story } from '../../types';
+import WallPulseIcon from '../../Icons/WallPulseIcon';
+import useMoment from '../../hooks/useMoment';
 
 interface StoryViewerProps {
   storiesList?: Story[];
-  user_id:number;
   onReact?: (storyId: number | string) => void;
 }
 
@@ -15,10 +16,9 @@ const DEFAULT_DURATION_MS = 5000;
 
 export const StoryViewer: React.FC<StoryViewerProps> = ({
   storiesList,
-  user_id,
   onReact,
 }) => {
-  const { id } = useParams<{ id: string }>();
+  const { user_id } = useParams<{ user_id: string }>();
   const navigate = useNavigate();
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
@@ -29,20 +29,18 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const markedSeenIds = useRef<Set<string | number>>(new Set());
+  const m = useMoment();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['stories-viewer-list'],
-    enabled: !storiesList || storiesList.length === 0,
+    queryKey: ['stories-viewer', user_id],
+    enabled: Boolean(user_id) && (!storiesList || storiesList.length === 0),
     queryFn: async () => {
       const res = await api.get(`/stories/${user_id}`, {
         withCredentials: true,
         withXSRFToken: true,
       });
       if (res.data?.success) {
-        return [
-          ...(res.data.my_stories ?? []),
-          ...(res.data.friends_stories ?? []),
-        ] as Story[];
+        return (res.data.stories ?? []) as Story[];
       }
       return [] as Story[];
     },
@@ -52,17 +50,18 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     storiesList && storiesList.length > 0 ? storiesList : data ?? [];
 
   useEffect(() => {
-    if (!allStories.length) return;
-    if (!id) {
-      setActiveIndex(0);
-      return;
-    }
-    const foundIdx = allStories.findIndex((s: any) => String(s.id) === String(id));
-    setActiveIndex(foundIdx >= 0 ? foundIdx : 0);
+    setActiveIndex(0);
     setProgress(0);
-  }, [id, allStories]);
+    setIsReacted(false);
+  }, [user_id]);
 
   const currentStory: any = allStories[activeIndex] ?? null;
+
+  useEffect(() => {
+    if (currentStory) {
+      setIsReacted(Boolean(currentStory.is_reacted));
+    }
+  }, [currentStory]);
 
   const handleClose = useCallback(() => {
     navigate(-1);
@@ -70,33 +69,21 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
   const handleNext = useCallback(() => {
     if (activeIndex < allStories.length - 1) {
-      const nextIdx = activeIndex + 1;
-      const nextStory: any = allStories[nextIdx];
-      setActiveIndex(nextIdx);
+      setActiveIndex((prev) => prev + 1);
       setProgress(0);
-      setIsReacted(Boolean(nextStory?.is_reacted));
-      if (nextStory?.id) {
-        navigate(`/story/${nextStory.id}`, { replace: true });
-      }
     } else {
       handleClose();
     }
-  }, [activeIndex, allStories, handleClose, navigate]);
+  }, [activeIndex, allStories.length, handleClose]);
 
   const handlePrev = useCallback(() => {
     if (activeIndex > 0) {
-      const prevIdx = activeIndex - 1;
-      const prevStory: any = allStories[prevIdx];
-      setActiveIndex(prevIdx);
+      setActiveIndex((prev) => prev - 1);
       setProgress(0);
-      setIsReacted(Boolean(prevStory?.is_reacted));
-      if (prevStory?.id) {
-        navigate(`/story/${prevStory.id}`, { replace: true });
-      }
     } else {
       setProgress(0);
     }
-  }, [activeIndex, allStories, navigate]);
+  }, [activeIndex]);
 
   useEffect(() => {
     if (!currentStory?.id) return;
@@ -109,8 +96,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
         {},
         { withCredentials: true, withXSRFToken: true }
       )
-      .catch(() => {
-      });
+      .catch(() => {});
   }, [currentStory?.id]);
 
   useEffect(() => {
@@ -196,7 +182,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
   const authorName =
     currentStory.user?.name || currentStory.user?.username || 'WallGo User';
-  const avatarUrl = currentStory.user?.avatar_url || null;
+  const avatarUrl = currentStory.user?.avatar_url || '/icons/avatar1.svg';
   const gradientClass =
     currentStory.gradient_class ||
     'bg-gradient-to-br from-[#0078ff] via-blue-600 to-indigo-700';
@@ -268,7 +254,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold">{authorName}</p>
                 <p className="text-[10px] text-white/70">
-                  {currentStory.created_at ?? 'Just now'}
+                  {m(currentStory.created_at).fromNow()}
                 </p>
               </div>
             </div>
@@ -392,7 +378,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                   : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
               }`}
             >
-              <span className="text-xs font-bold">W</span>
+              <WallPulseIcon />
             </button>
           </div>
         </div>

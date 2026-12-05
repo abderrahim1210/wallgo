@@ -65,7 +65,7 @@ const StoriesBar = () => {
   }, [rawFriendsStories]);
 
   const onSelect = (id: number | string) => {
-    navigate(`/story/${id}`);
+    navigate(`/stories/${id}`);
   };
 
   const onCreateStory = () => {
@@ -86,7 +86,7 @@ const StoriesBar = () => {
     if (myStories.length > 0) {
       const firstUnseen: any =
         myStories.find((s: any) => !s.is_seen) ?? myStories[0];
-      onSelect(firstUnseen.id);
+      onSelect(user.id);
       return;
     }
     onCreateStory();
@@ -194,7 +194,7 @@ const StoriesBar = () => {
             <button
               key={group.userId}
               type="button"
-              onClick={() => onSelect(firstStory.id)}
+              onClick={() => onSelect(group.userId)}
               className="group relative flex h-52 w-32 shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/85 bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--special-purple)]/50 hover:shadow-lg hover:shadow-[var(--special-purple)]/10 focus:outline-none focus:ring-2 focus:ring-[var(--special-purple)] dark:border-slate-800 dark:bg-[#19202e]"
             >
               {firstStory?.type === 'text' ? (

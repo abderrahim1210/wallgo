@@ -301,6 +301,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('/stories')->group(function () {
         Route::get('/', [StoryController::class, 'index']);
         Route::post('/create', [StoryController::class, 'create']);
+        Route::get('/{user_id}', [StoryController::class, 'show']);
     });
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
