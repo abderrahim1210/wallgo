@@ -12,6 +12,7 @@ import axios from 'axios'
 import { api_url } from '../services/api'
 import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
+import WallPulseIcon from '../Icons/WallPulseIcon'
 
 export const Navbar = () => {
     const { t } = useTranslation();
@@ -157,7 +158,8 @@ export const Navbar = () => {
                                         </Tooltip>
                                         <Tooltip label={t('common.notifications')} position={position}>
                                             <button className={`${linksClasse} cursor-pointer hover:text-[var(--special-red)]`} onClick={() => setNotifOpen(prev => !prev)}>
-                                                <Heart className='w-7 h-7' />
+                                                {/* <Heart className='w-7 h-7' /> */}
+                                                <WallPulseIcon className='w-7 h-7' />
 
                                                 {notifications > 0 && (
                                                     <span className="absolute top-6.5 right-2 w-3 h-3 bg-red-500 rounded-full border-2 border-white" />

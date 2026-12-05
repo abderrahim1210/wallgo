@@ -15,6 +15,7 @@ import { FollowUser } from '../components/FollowUser';
 import Spinner from '../templates/Spinner';
 import { ErrorPage } from '../components/ErrorPage';
 import { useTranslation } from 'react-i18next';
+import StoriesBar from './Stories/StoriesBar';
 
 export const Home = () => {
   const { t } = useTranslation();
@@ -282,6 +283,7 @@ export const Home = () => {
               )
             }
             <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-4 shadow-sm mb-6 w-full">
+              <StoriesBar />
               <div className='mb-3 px-1 h-10 flex items-center overflow-hidden'>
                 <p className={`quote text-2xs text-gray-500 dark:text-gray-400 transition-opacity duration-300 ${fade ? 'opacity-100' : 'opacity-0'}`}>
                   {quotes[currentIndex]}

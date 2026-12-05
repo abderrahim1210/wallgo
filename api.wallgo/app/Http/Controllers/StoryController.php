@@ -10,6 +10,39 @@ use Illuminate\Support\Facades\Auth;
 
 class StoryController extends Controller
 {
+    public function index(Request $request)
+    {
+        $user = $request->user();
+
+        $myStories = Story::with(['user:id,name,avatar_url'])
+            ->withExists([
+                'views as is_seen' => function ($q) use ($user) {
+                    $q->where('viewer_id', $user->id);
+                }
+            ])
+            ->where('user_id', $user->id)
+            ->where('expires_at', '>', now())
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        $friendsStories = Story::with(['user:id,name,avatar_url'])
+            ->withExists([
+                'views as is_seen' => function ($q) use ($user) {
+                    $q->where('viewer_id', $user->id);
+                }
+            ])
+            ->where('user_id', '!=', $user->id)
+            ->where('expires_at', '>', now())
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        return response()->json([
+            'success'         => true,
+            'my_stories'      => $myStories,
+            'friends_stories' => $friendsStories,
+        ]);
+    }
+
     public function create(Request $request): JsonResponse
     {
         if (!Auth::check()) {
@@ -25,7 +58,7 @@ class StoryController extends Controller
             'type' => ['required', 'string', 'in:video,image,text'],
             'text_content' => ['nullable', 'string', 'max:355'],
             'caption' => ['nullable', 'string', 'max:355'],
-            'media_url' => ['nullable', 'file', 'required_if:type,image,video', 'max:51200'],
+            'media_url' => ['nullable', 'required_if:type,image,video', 'max:51200'],
             'expires_at' => ['nullable', 'string', 'in:12,24']
         ]);
 
@@ -35,15 +68,15 @@ class StoryController extends Controller
             $textContent = null;
             $caption = null;
             $mediaUrl = null;
-            if (!empty(trim($data['text_content']))){
+            if (!empty(trim($data['text_content']))) {
                 $textContent = (string) trim($data['text_content']);
             }
 
-            if (!empty(trim($data['caption']))){
+            if (!empty(trim($data['caption']))) {
                 $caption = (string) trim($data['caption']);
             }
-            
-            if (!empty(trim($data['media_url']))){
+
+            if (!empty(trim($data['media_url']))) {
                 $mediaUrl = (string) trim($data['media_url']);
             }
             Story::create([

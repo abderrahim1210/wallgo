@@ -10,6 +10,7 @@ import axios from 'axios'
 import { cloudName } from '../CreateReel'
 import { api } from '../../services/api'
 import toast from 'react-hot-toast'
+import { Navigate, useNavigate } from 'react-router-dom'
 
 interface CreateStoryPayload {
     type: StoryType;
@@ -67,6 +68,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         return () => {
@@ -147,7 +149,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                 const preset = 'wallgo_stories';
                 const type = storyType === 'video' ? 'video' : 'image';
                 const cloudinary = new FormData();
-                cloudinary.append('file', String(payload.file));
+                cloudinary.append('file', payload.file);
                 cloudinary.append('upload_preset', preset);
                 cloudinary.append('resource_type', payload.type);
 
@@ -171,9 +173,13 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
             const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 toast.success(res.data.message || 'Story Created Successfully');
+                setTimeout(() => {
+                    return navigate('/');
+                }, 1000);
             } else {
                 toast.error(res.data.message || 'Failed to create story');
                 console.log(res.data);
+                setErrorMsg(res.data.message);
             }
         } catch (error) {
             console.error(error);

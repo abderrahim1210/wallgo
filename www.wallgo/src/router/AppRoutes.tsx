@@ -30,6 +30,7 @@ import Privacy from '../pages/Privacy'
 import Terms from '../pages/Terms'
 import Support from '../pages/Support'
 import { CreateStory } from '../pages/Stories/CreateStory'
+import StoryCard from '../pages/Stories/StoryCard'
 
 export const AppRoutes = () => {
     return (
