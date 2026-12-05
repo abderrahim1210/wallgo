@@ -1,12 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Pause, Play, Send, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag, MoreVertical, Pause, Play, Send, Trash2, X } from 'lucide-react';
 import { api } from '../../services/api';
 import type { Story } from '../../types';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
 import useMoment from '../../hooks/useMoment';
 import { t } from 'i18next';
+import { useAuth } from '../../hooks/AuthProvider';
+import { DropdownMenu } from '../../templates/DropdownMenu';
+import { useModal } from '../../hooks/ModalProvider';
+import ModalTemplate from '../../templates/ModalTemplate';
+import { Report } from '../../components/Report';
 
 interface StoryViewerProps {
   storiesList?: Story[];
@@ -31,6 +36,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const markedSeenIds = useRef<Set<string | number>>(new Set());
   const m = useMoment();
+  const { user } = useAuth()!;
 
   const { data, isLoading } = useQuery({
     queryKey: ['stories-viewer', user_id],
@@ -188,8 +194,32 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     currentStory.gradient_class ||
     'bg-gradient-to-br from-[#0078ff] via-blue-600 to-indigo-700';
 
+  const { show, openModal, closeModal } = useModal()!;
+  const storyOptions = [
+    {
+      label: t('story.reportStory'),
+      icon: <Flag className="w-4 h-4 text-[var(--special-purple)]" />,
+      onClick: () => {
+        setIsPaused(true);
+        openModal(`report-${currentStory?.id}-story`)
+      },
+    },
+    {
+      label: t('story.deleteStory'),
+      icon: <Trash2 className="w-4 h-4 text-[var(--special-purple)]" />,
+      onClick: () => { navigate('/create_story') },
+    },
+  ]
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2 sm:p-4">
+      {
+        show === `report-${currentStory?.id}-story` && (
+          <ModalTemplate show={show} closeModal={closeModal}>
+            <Report id={currentStory?.id} type='story' />
+          </ModalTemplate>
+        )
+      }
       <button
         type="button"
         onClick={handlePrev}
@@ -355,7 +385,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                 onChange={(e) => setReplyText(e.target.value)}
                 onFocus={() => setIsPaused(true)}
                 onBlur={() => setIsPaused(false)}
-                placeholder={`Reply to ${authorName}...`}
+                placeholder={`${t('story.replyTo')} ${authorName}...`}
                 className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white placeholder:text-white/60 backdrop-blur-md focus:border-[#0078ff] focus:outline-none"
               />
               {replyText.trim() && (
@@ -374,12 +404,28 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               onClick={handleToggleReaction}
               aria-label="React to story"
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${isReacted
-                  ? 'border-[#0078ff] bg-[#0078ff]/25 text-[#3898ff] scale-105'
-                  : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                ? 'border-[#0078ff] bg-[#0078ff]/25 text-[#3898ff] scale-105'
+                : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
                 }`}
             >
               <WallPulseIcon />
             </button>
+            {
+              currentStory?.user_id === user?.id && (
+                <DropdownMenu
+                  trigger={
+                    <button
+                      type="button"
+                      aria-label="React to story"
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition border-white/20 bg-white/10 text-white hover:bg-white/20`}
+                    >
+                      <MoreVertical />
+                    </button>
+                  }
+                  items={storyOptions}
+                />
+              )
+            }
           </div>
         </div>
       </div>

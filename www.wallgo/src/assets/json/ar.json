@@ -523,7 +523,8 @@
       "comment": "التعليق",
       "reel": "الريل",
       "conversation": "المحادثة",
-      "message": "الرسالة"
+      "message": "الرسالة",
+      "story":"القصة"
     }
   },
   "postDetails": {
@@ -1055,6 +1056,9 @@
     "author": "سقراط"
   },
   "story": {
-    "notFoundOrExpired": "القصة غير موجودة أو انتهت صلاحيتها."
+    "notFoundOrExpired": "القصة غير موجودة أو انتهت صلاحيتها.",
+    "reportStory":"الابلاغ عن القصة",
+    "deleteStory":"حذف القصة",
+    "replyTo":"الرد على"
   }
 }

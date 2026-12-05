@@ -524,7 +524,8 @@
       "comment": "Comment",
       "reel": "Reel",
       "conversation": "Conversation",
-      "message": "Message"
+      "message": "Message",
+      "story":"Story"
     }
   },
   "postDetails": {
@@ -1050,6 +1051,9 @@
     "author": "Socrates"
   },
   "story": {
-    "notFoundOrExpired":"Story not found or expired."
+    "notFoundOrExpired":"Story not found or expired.",
+    "reportStory":"Report story",
+    "deleteStory":"Delete story",
+    "replyTo":"Reply to"
   }
 }
