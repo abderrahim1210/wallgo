@@ -1059,6 +1059,7 @@
     "notFoundOrExpired": "القصة غير موجودة أو انتهت صلاحيتها.",
     "reportStory":"الابلاغ عن القصة",
     "deleteStory":"حذف القصة",
-    "replyTo":"الرد على"
+    "replyTo":"الرد على",
+    "confirmDelete":"هل أنت متأكد لحذف هذه القصة ؟"
   }
 }

@@ -1054,6 +1054,7 @@
     "notFoundOrExpired":"Story not found or expired.",
     "reportStory":"Report story",
     "deleteStory":"Delete story",
-    "replyTo":"Reply to"
+    "replyTo":"Reply to",
+    "confirmDelete":"Are you sure to delete this story ?"
   }
 }

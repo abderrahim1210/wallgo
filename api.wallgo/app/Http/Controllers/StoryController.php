@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Story;
 use App\Models\StoryView;
 use App\Models\User;
+use Cloudinary\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -60,7 +61,8 @@ class StoryController extends Controller
             'text_content' => ['nullable', 'string', 'max:355'],
             'caption' => ['nullable', 'string', 'max:355'],
             'media_url' => ['nullable', 'required_if:type,image,video', 'max:51200'],
-            'expires_at' => ['nullable', 'string', 'in:12,24']
+            'expires_at' => ['nullable', 'string', 'in:12,24'],
+            'public_id' => ['nullable', 'string', 'required_with:media_url']
         ]);
 
         $data = $request->all();
@@ -80,10 +82,12 @@ class StoryController extends Controller
             if (!empty(trim($data['media_url']))) {
                 $mediaUrl = (string) trim($data['media_url']);
             }
+            $publicId = $request->public_id;
             Story::create([
                 'user_id' => $user->id,
                 'type' => $data['type'],
                 'media_url' => $mediaUrl,
+                'public_id' => $publicId,
                 'text_content' => $textContent,
                 'caption' => $caption,
                 'expires_at' => now()->addHours($hours),
@@ -147,7 +151,7 @@ class StoryController extends Controller
             if ((int) $story->user_id !== $viewerId) {
                 StoryView::firstOrCreate([
                     'story_id' => $story->id,
-                    'user_id' => $viewerId
+                    'viewer_id' => $viewerId
                 ]);
             }
 
@@ -156,6 +160,57 @@ class StoryController extends Controller
             return response()->json([
                 'success' => true,
                 'views_count' => $viewCount
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed : ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function destory(int $id): JsonResponse
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User unauthorized'
+            ], 401);
+        }
+
+        $user_id = Auth::id();
+        $story = Story::where('id', $id)->where('user_id', $user_id)->first();
+
+        if (!$story) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Story not exist or permission denied'
+            ], 403);
+        }
+
+        try {
+            if ($story->media_url) {
+                $cloudinary = new Cloudinary([
+                    'cloud' => [
+                        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+                        'api_key'    => env('CLOUDINARY_API_KEY'),
+                        'api_secret' => env('CLOUDINARY_API_SECRET'),
+                    ],
+                    'url' => [
+                        'secure' => true
+                    ]
+                ]);
+
+                $cloudinary->uploadApi()->destroy($story->public_id, [
+                    'resource_type' => $story->type
+                ]);
+            }
+            $story->views()->delete();
+            $story->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Story deleted successfully'
             ], 200);
         } catch (\Exception $e) {
             return response()->json([

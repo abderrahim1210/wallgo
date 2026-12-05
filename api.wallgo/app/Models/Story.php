@@ -12,7 +12,8 @@ class Story extends Model
         'media_url',
         'text_content',
         'caption',
-        'expires_at'
+        'expires_at',
+        'public_id'
     ];
 
     public function user()

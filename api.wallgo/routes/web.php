@@ -303,6 +303,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/create', [StoryController::class, 'create']);
         Route::get('/{user_id}', [StoryController::class, 'show']);
         Route::post('/{id}/view', [StoryController::class, 'incrementView']);
+        Route::delete('/{id}', [StoryController::class, 'destory']);
     });
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
