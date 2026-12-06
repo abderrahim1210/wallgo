@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\Story;
 use App\Models\StoryView;
 use App\Models\User;
@@ -9,6 +11,7 @@ use Cloudinary\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class StoryController extends Controller
 {
@@ -213,6 +216,67 @@ class StoryController extends Controller
                 'success' => true,
                 'message' => 'Story deleted successfully'
             ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed : ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function replyStory(Request $request)
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User unauthorized'
+            ], 401);
+        }
+
+        $messageText = trim((string) $request->message);
+        $story = Story::findOrFail((int) $request->story_id);
+        $senderId = Auth::id();
+        $receiverId = (int) $story->user_id;
+        $request->validate([
+            'message' => ['required', 'string', 'max:155'],
+            'story_id' => ['required', 'integer', 'exists:stories,id']
+        ]);
+
+        try {
+            $result = DB::transaction(function () use ($senderId, $receiverId, $story, $messageText) {
+                $conversation = Conversation::whereHas('users', function ($q) use ($senderId) {
+                    $q->where('users.id', $senderId);
+                })
+                    ->whereHas('users', function ($q) use ($receiverId) {
+                        $q->where('users.id', $receiverId);
+                    })
+                    ->has('users', '=', 2)
+                    ->first();
+
+                if (!$conversation) {
+                    $conversation = Conversation::create();
+
+                    $conversation->users()->attach([$senderId, $receiverId]);
+                }
+
+                $msg = Message::create([
+                    'conversation_id' => $conversation->id,
+                    'sender_id'       => $senderId,
+                    'content'         => $messageText,
+                    'story_id'        => $story->id,
+                    'is_read'         => false
+                ]);
+
+                return [
+                    'message'      => $msg,
+                ];
+            });
+
+            return response()->json([
+                'success'      => true,
+                'message'      => 'Reply sent successfully',
+                'conversation_user_id' => $story->user_id
+            ], 201);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

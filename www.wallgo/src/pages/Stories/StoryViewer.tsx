@@ -81,8 +81,8 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const { show, openModal, closeModal } = useModal()!;
   const reportModalKey = currentStory?.id ? `report-${currentStory.id}-story` : '';
   const isReportOpen = Boolean(reportModalKey && show === reportModalKey);
-
-  const effectivePaused = isPaused || isReportOpen;
+  const [isReplying, setIsReplying] = useState<boolean>(false);
+  const effectivePaused = isPaused || isReportOpen || isReplying;
 
   const handleCloseModalAndResume = useCallback(() => {
     closeModal();
@@ -193,10 +193,24 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     onReact?.(currentStory.id);
   };
 
-  const handleSendReply = (e: React.FormEvent) => {
+  const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!replyText.trim() || !currentStory) return;
-    setReplyText('');
+    try {
+      const res = await api.post('/stories/reply', { message: replyText, 'story_id': currentStory?.id }, { withCredentials: true, withXSRFToken: true });
+      if (res.data.success) {
+        const conversationId = Number(res.data.conversation_user_id);
+        setReplyText('');
+        toast.success(res.data.message || 'Message sent!');
+        setTimeout(() => {
+          navigate(`/messenger/${conversationId}`);
+        }, 1000);
+      } else {
+        toast.error(res.data.message || 'Failed to sent message');
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   if (isLoading) {
@@ -292,6 +306,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     })
   }
 
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2 sm:p-4">
       {
@@ -322,10 +337,16 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
       <div
         onMouseDown={() => setIsPaused(true)}
-        onMouseUp={() => setIsPaused(false)}
-        onMouseLeave={() => setIsPaused(false)}
+        onMouseUp={() => {
+          if (!isReplying && !isReportOpen) setIsPaused(false);
+        }}
+        onMouseLeave={() => {
+          if (!isReplying && !isReportOpen) setIsPaused(false);
+        }}
         onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
+        onTouchEnd={() => {
+          if (!isReplying && !isReportOpen) setIsPaused(false);
+        }}
         className="relative flex h-[88vh] max-h-[820px] w-full max-w-[420px] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-900 text-white shadow-2xl select-none"
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/75 via-black/35 to-transparent px-3 pt-3 pb-6">
@@ -466,9 +487,16 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                     <input
                       type="text"
                       value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
-                      onFocus={() => setIsPaused(true)}
-                      onBlur={() => setIsPaused(false)}
+                      onChange={(e) => {
+                        setReplyText(e.target.value);
+                        setIsReplying(true);
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsReplying(true);
+                      }}
+                      onFocus={() => setIsReplying(true)}
+                      onBlur={() => setIsReplying(false)}
                       placeholder={`${t('story.replyTo')} ${authorName}...`}
                       className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white placeholder:text-white/60 backdrop-blur-md focus:border-[#0078ff] focus:outline-none"
                     />
