@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { Check, Edit3, Flag, Heart, Link, MoreHorizontal, Trash2, X } from 'lucide-react';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { api_url } from '../services/api';
@@ -14,6 +13,7 @@ import { Report } from './Report';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
+import useMoment from '../hooks/useMoment';
 
 export interface Comment {
     id: number;
@@ -64,6 +64,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
     const [edit, setEdit] = useState(false);
     const [newContent, setNewContent] = useState(comment?.content);
     const { closeModal } = useModal()!;
+    const m = useMoment();
     useEffect(() => {
         setLiked(Boolean(comment?.is_liked));
     }, [comment?.is_liked]);
@@ -197,7 +198,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
                 <div className="bg-gray-200 dark:bg-gray-700 rounded-2xl px-4 py-2.5 border border-gray-100 dark:border-gray-800">
                     <div className="flex items-center justify-between mb-1">
                         <span className="font-semibold text-xs sm:text-sm text-gray-900 dark:text-gray-100 cursor-pointer" onClick={() => navigate(comment?.page_info?.id ? `/pages/${comment?.page_info?.id}` : `/profile/${comment?.user.id}/${comment?.user.username}`)}>{comment?.page_info?.name ?? comment?.user?.name}</span>
-                        <span className="text-[12px] text-gray-400 dark:text-gray-500">{moment(comment?.created_at).fromNow()}</span>
+                        <span className="text-[12px] text-gray-400 dark:text-gray-500">{m(comment?.created_at).fromNow()}</span>
                     </div>
                     {
                         edit ? (

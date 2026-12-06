@@ -22,6 +22,7 @@ import TimeCapsuleLocked from '../../Icons/TimeCapsule';
 import { Tooltip } from '../../templates/Tooltip';
 import { useTranslation } from 'react-i18next';
 import Gallery from '../../templates/Gallery';
+import WallPulseIcon from '../../Icons/WallPulseIcon';
 interface PostCardProps {
     post: Post;
 }
@@ -385,8 +386,9 @@ export const PostCard: React.FC<PostCardProps> = ({
                             onClick={handleLike}
                             className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors group cursor-pointer"
                         >
-                            <Heart
-                                className={`w-6 h-6 transition-transform active:scale-125 ${liked ? 'text-red-500 dark:text-red-400 fill-red-500' : 'group-hover:scale-110'
+                            <WallPulseIcon
+                                active={liked}
+                                className={`w-6 h-6 active:scale-125 ${liked ? 'text-red-500 dark:text-red-400' : 'group-hover:scale-110'
                                     }`}
                             />
                             <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">{likes || post?.likes_count}</span>

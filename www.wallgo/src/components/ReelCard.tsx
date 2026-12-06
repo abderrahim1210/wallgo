@@ -16,6 +16,7 @@ import { ReelOptions } from './ReelOptions';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
+import WallPulseIcon from '../Icons/WallPulseIcon';
 
 interface ReelCardProps {
     reel: Reel;
@@ -206,7 +207,11 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
             <div className="absolute right-4 bottom-20 z-30 rtl:right-auto rtl:left-4 flex flex-col items-center space-y-5 text-white">
                 <button aria-label={t('feed.like')} className="flex flex-col items-center space-y-1 group cursor-pointer" onClick={handleLike}>
                     <div className="p-3 bg-white/10 backdrop-blur-md rounded-full group-hover:bg-white/20 dark:group-hover:bg-gray-800/20 transition-colors">
-                        <Heart className={`w-6 h-6 ${liked ? 'text-red-500 dark:text-red-400 fill-red-500' : 'text-white'} hover:text-red-500 dark:hover:text-red-400 transition-colors`} />
+                        <WallPulseIcon
+                            active={liked}
+                            className={`w-6 h-6 active:scale-125 ${liked ? 'text-red-500 dark:text-red-400' : 'group-hover:scale-110'
+                                }`}
+                        />
                     </div>
                     <span className="text-xs font-semibold">{reel.likes_count}</span>
                 </button>
