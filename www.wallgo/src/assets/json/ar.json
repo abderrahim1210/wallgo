@@ -641,7 +641,8 @@
     "pause": "ايقاف",
     "play": "تشغيل",
     "voice": "ملف صوتي",
-    "replyToCall": "رد على مكالمة"
+    "replyToCall": "رد على مكالمة",
+    "repliedToStory":"رد على قصة"
   },
   "calls": {
     "videoCall": "مكالمة فيديو",
@@ -1082,6 +1083,8 @@
     "livePreview": "معاينة مباشرة",
     "previewSelect": "ستظهر المعاينة هنا بمجرد تحديد",
     "justNow": "الان",
-    "noMedia":"لا توجد وسائط متاحة"
+    "noMedia":"لا توجد وسائط متاحة",
+    "playStory":"تشغيل القصة",
+    "pauseStory":"ايقاف القصة"
   }
 }

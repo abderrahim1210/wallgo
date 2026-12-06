@@ -30,4 +30,9 @@ class Story extends Model
     {
         return $this->morphMany(Report::class, 'reportable');
     }
+
+    public function message()
+    {
+        return $this->hasOne(Message::class);
+    }
 }

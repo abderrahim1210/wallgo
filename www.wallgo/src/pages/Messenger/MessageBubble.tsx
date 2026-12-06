@@ -15,7 +15,8 @@ import useMoment from '../../hooks/useMoment';
 import { MessageImageGallery, type MessageAttachment } from './MessageImageGallery';
 import { DocumentMessage } from './DocumentMessage';
 import { VoiceMessage } from './VoiceMessage';
-import type { Call, CallType, DocumentAttachment } from '../../types';
+import type { Call, CallType, DocumentAttachment, Story } from '../../types';
+import { useNavigate } from 'react-router-dom';
 
 function isDocumentAttachment(attachment: MessageAttachment): boolean {
     return attachment.type === 'document'
@@ -57,6 +58,8 @@ export type ChatMessage = {
     updated_at: string;
     call: Call | null;
     is_read: boolean;
+    story_id: number;
+    story?: Story;
 };
 
 function formatCallDuration(duration: number | string | null): string | null {
@@ -95,6 +98,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
             mime_type: attachment.mime_type,
         }));
     const [messageToEdit, setMessageToEdit] = useState(false);
+    const navigate = useNavigate();
 
     const quickReplyButton = onReply && !messageToEdit ? (
         <Tooltip label={t('messenger.reply')}>
@@ -240,7 +244,27 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
     const audio = attachments.find((attachment) => attachment.type === 'audio') ?? null;
     const call = message?.call ?? null;
     const isMine = message?.sender === 'me' ? true : false;
-    
+
+    const storyUserId = message.story?.user_id ?? message.story?.user?.id;
+    const isStoryAvailable = Boolean(message.story);
+
+    const handleOpenStoryContext = () => {
+        if (!isStoryAvailable) {
+            toast(t('story.notFoundOrExpired'));
+            return;
+        }
+        if (storyUserId) {
+            navigate(`/stories/${storyUserId}`);
+        }
+    };
+    const [storyImgError, setStoryImgError] = useState(false);
+
+    const hasStoryMedia =
+        isStoryAvailable &&
+        message.story?.type !== 'text' &&
+        typeof message.story?.media_url === 'string' &&
+        message.story.media_url.trim().length > 0 &&
+        !storyImgError;
     return (
         <div className='relative' data-message-id={message?.id}>
             {
@@ -279,7 +303,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                         </div>
                     )}
 
-                    {message.message_to_reply && (
+                    {message.message_to_reply ? (
                         <button
                             type='button'
                             onClick={() => onJumpToMessage(repliedId)}
@@ -303,7 +327,40 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                                         : '')}
                             </p>
                         </button>
-                    )}
+                    ) : message.story_id || message.story ? (
+                        <button
+                            type="button"
+                            onClick={handleOpenStoryContext}
+                            className={`mx-2 mt-2 flex w-[calc(100%-1rem)] items-center justify-between gap-2 rounded-xl border-s-4 px-3 py-2 text-start text-xs transition ${message.sender === 'me'
+                                ? 'border-white/80 bg-black/15 text-white/95 hover:bg-black/20'
+                                : 'border-[var(--special-purple)] bg-gray-100/90 text-gray-700 hover:bg-gray-200/80 dark:border-[var(--special-purple)] dark:bg-gray-900/75 dark:text-gray-200'
+                                }`}
+                        >
+                            <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1 text-[10px] font-semibold opacity-85">
+                                    <Reply className="h-3 w-3 shrink-0 rtl:scale-x-[-1]" />
+                                    <span>{t('messenger.repliedToStory')}</span>
+                                </div>
+                                <p className="mt-0.5 line-clamp-1 break-words opacity-90 [overflow-wrap:anywhere]">
+                                    {!isStoryAvailable
+                                        ? t('story.notFoundOrExpired')
+                                        : message.story?.type === 'text'
+                                            ? message.story?.text_content
+                                            : message.story?.caption ||
+                                            (message.story?.type === 'video' ? t('story.video') : t('story.photo'))}
+                                </p>
+                            </div>
+
+                            {hasStoryMedia && (
+                                <img
+                                    src={message.story!.media_url}
+                                    alt="Story preview"
+                                    onError={() => setStoryImgError(true)}
+                                    className="h-9 w-9 shrink-0 rounded-lg object-cover"
+                                />
+                            )}
+                        </button>
+                    ) : null}
                     {messageToEdit ?
                         <>
                             <div className='flex'>

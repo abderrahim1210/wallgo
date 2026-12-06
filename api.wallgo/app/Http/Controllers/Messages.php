@@ -211,7 +211,7 @@ class Messages extends Controller
             broadcast(new MessagesRead(
                 (int) $conversation->id,
                 (int) $user->id,
-                $unreadMessages->pluck('id')->map(fn ($id) => (int) $id)->all(),
+                $unreadMessages->pluck('id')->map(fn($id) => (int) $id)->all(),
             ))->toOthers();
         }
 
@@ -254,6 +254,7 @@ class Messages extends Controller
                 'attachments' => $reply->medias ?? [],
                 'call' => $reply->call ?? null
             ] : null,
+            'story' => $message->story_id ? $message->story()->first() : null
         ];
     }
 

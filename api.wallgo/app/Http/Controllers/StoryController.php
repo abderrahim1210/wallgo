@@ -264,7 +264,7 @@ class StoryController extends Controller
                     'sender_id'       => $senderId,
                     'content'         => $messageText,
                     'story_id'        => $story->id,
-                    'is_read'         => false
+                    'is_read'         => false,
                 ]);
 
                 return [

@@ -15,6 +15,7 @@ class Message extends Model
         'is_read',
         'edited',
         'reply_to',
+        'story_id'
     ];
 
     protected $casts = [
@@ -49,5 +50,10 @@ class Message extends Model
     public function call()
     {
         return $this->hasOne(Call::class);
+    }
+
+    public function story()
+    {
+        return $this->belongsTo(Story::class);
     }
 }

@@ -636,7 +636,8 @@
     "pause": "Pause",
     "play": "Play",
     "voice": "Voice",
-    "replyToCall": "Reply To Call"
+    "replyToCall": "Reply To Call",
+    "repliedToStory":"Replied to story"
   },
   "calls": {
     "videoCall": "Video Call",
@@ -1077,6 +1078,8 @@
     "livePreview":"Live Preview",
     "previewSelect":"Preview will show here once you select a",
     "justNow":"Just Now",
-    "noMedia":"No media available"
+    "noMedia":"No media available",
+    "playStory":"Play Story",
+    "pauseStory":"Pause Story"
   }
 }

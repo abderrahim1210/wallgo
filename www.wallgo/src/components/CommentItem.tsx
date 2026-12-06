@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
 import useMoment from '../hooks/useMoment';
+import WallPulseIcon from '../Icons/WallPulseIcon';
 
 export interface Comment {
     id: number;
@@ -43,7 +44,7 @@ export interface Comment {
     fetchNextPage: () => void;
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
-    page_id?:number;
+    page_id?: number;
 }
 
 interface CommentItemProps {
@@ -227,8 +228,12 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
                 </div>
 
                 <div className="flex items-center gap-4 mt-1.5 ml-3 text-xs text-gray-500 dark:text-gray-400 font-medium">
-                    <button onClick={handleLike} className="hover:text-[var(--special-red)] cursor-pointer transition flex justify-center gap-1">
-                        <Heart className={`w-4 h-4 ${liked ? 'text-red-500 dark:text-red-400 fill-red-500' : ''}`} /> {comment?.likes_count}
+                    <button onClick={handleLike} className="hover:text-[var(--special-red)] cursor-pointer transition flex items-center justify-center gap-1">
+                        <WallPulseIcon
+                            active={liked}
+                            className={`w-6 h-6 active:scale-125 ${liked ? 'text-red-500 dark:text-red-400' : 'group-hover:scale-110'
+                                }`}
+                        /> {comment?.likes_count}
                     </button>
                     <button onClick={() => setAddReplay(prev => !prev)} className="hover:text-[var(--special-purple)] cursor-pointer transition">{addReplay ? t('feed.cancel') : `${t('feed.reply')} ${comment?.replies ? `(${comment?.replies?.length})` : ''}`}</button>
                     <DropdownMenu

@@ -399,7 +399,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                   e.stopPropagation();
                   setIsPaused((p) => !p);
                 }}
-                aria-label={isPaused ? 'Play story' : 'Pause story'}
+                aria-label={isPaused ? t('story.playStory') : t('story.pauseStory')}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60"
               >
                 {isPaused ? (
@@ -498,13 +498,13 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                       onFocus={() => setIsReplying(true)}
                       onBlur={() => setIsReplying(false)}
                       placeholder={`${t('story.replyTo')} ${authorName}...`}
-                      className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white placeholder:text-white/60 backdrop-blur-md focus:border-[#0078ff] focus:outline-none"
+                      className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white placeholder:text-white/60 backdrop-blur-md focus:border-[var(--special-purple)] focus:outline-none"
                     />
                     {replyText.trim() && (
                       <button
                         type="submit"
                         aria-label="Send reply"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0078ff] text-white transition hover:opacity-90"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--special-purple)] text-white transition hover:opacity-90"
                       >
                         <Send className="h-4 w-4" />
                       </button>
