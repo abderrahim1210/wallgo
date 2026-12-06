@@ -211,6 +211,7 @@ export type Story = {
     views_count: number;
     hasUnseen: boolean;
     created_at: string;
+    is_liked: boolean;
 }
 
 export type StoryType = 'video' | 'image' | 'text';

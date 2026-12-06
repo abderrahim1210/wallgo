@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Models\Like as ModelsLike;
 use App\Models\Post;
 use App\Models\Reel;
+use App\Models\Story;
 use App\Models\User;
 use App\Notifications\PostLikedNotification;
 use Illuminate\Http\Request;
@@ -35,6 +36,10 @@ class Like extends Controller
             case 'reel':
                 $liketable = Reel::find($request->reel_id);
                 if (!$liketable) return response()->json(['success' => false, 'message' => 'Reel by id is not exist']);
+                break;
+            case 'story':
+                $liketable = Story::find($request->story_id);
+                if (!$liketable) return response()->json(['success' => false, 'message' => 'Story by id is not exist']);
                 break;
             default:
                 return response()->json(['success' => false, 'message' => 'Invalid type provided'], 422);

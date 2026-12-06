@@ -35,4 +35,9 @@ class Story extends Model
     {
         return $this->hasOne(Message::class);
     }
+
+    public function likes()
+    {
+        return $this->morphMany(Like::class, 'liketable');
+    }
 }

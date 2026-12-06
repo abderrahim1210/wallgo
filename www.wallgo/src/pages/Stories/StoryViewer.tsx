@@ -74,9 +74,9 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
   useEffect(() => {
     if (currentStory) {
-      setIsReacted(Boolean(currentStory.is_reacted));
+      setIsReacted(Boolean(currentStory.is_liked));
     }
-  }, [currentStory]);
+  }, [currentStory?.id,currentStory?.is_liked]);
 
   const { show, openModal, closeModal } = useModal()!;
   const reportModalKey = currentStory?.id ? `report-${currentStory.id}-story` : '';
@@ -186,11 +186,34 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleClose, handleNext, handlePrev, isReportOpen, handleCloseModalAndResume]);
 
-  const handleToggleReaction = () => {
+  const handleToggleReaction = async () => {
     if (!currentStory?.id) return;
-    const nextState = !isReacted;
+    const prevState = isReacted;
+    const nextState = !prevState;
     setIsReacted(nextState);
     onReact?.(currentStory.id);
+    try {
+      const res = await api.post('/add_like', { type: 'story', story_id: currentStory?.id }, { withCredentials: true, withXSRFToken: true });
+      if (res.data.success) {
+        const serverLiked =
+          typeof res.data.is_liked === 'boolean'
+            ? res.data.is_liked
+            : typeof res.data.is_liked === 'boolean'
+              ? res.data.is_liked
+              : nextState;
+        setIsReacted(serverLiked);
+        queryClient.setQueryData<Story[]>(['stories-viewer', user_id], (old) => {
+          if (!Array.isArray(old)) return old;
+          return old.map((s: any) =>
+            s.id === currentStory.id ? { ...s, is_liked: serverLiked } : s
+          );
+        });
+      } else {
+        setIsReacted(prevState);
+      }
+    } catch (err: any) {
+      console.error(err?.response.data);
+    }
   };
 
   const handleSendReply = async (e: React.FormEvent) => {
@@ -515,7 +538,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                     onClick={handleToggleReaction}
                     aria-label="React to story"
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${isReacted
-                      ? 'border-[#0078ff] bg-[#0078ff]/25 text-[#3898ff] scale-105'
+                      ? 'text-red-500 dark:text-red-400 border-0 scale-105'
                       : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
                       }`}
                   >

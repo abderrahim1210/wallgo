@@ -36,6 +36,9 @@ class StoryController extends Controller
                     $q->where('viewer_id', $user->id);
                 }
             ])
+            ->withExists(['likes as is_liked' => function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            }])
             ->where('user_id', '!=', $user->id)
             ->where('expires_at', '>', now())
             ->orderBy('created_at', 'asc')
@@ -118,6 +121,9 @@ class StoryController extends Controller
                 $q->where('viewer_id', Auth::id());
             }
         ])
+            ->withExists(['likes as is_liked' => function($q){
+                $q->where('user_id', Auth::id());
+            }])
             ->where('user_id', $user->id)
             ->where('expires_at', '>', now())
             ->orderBy('created_at', 'asc')
