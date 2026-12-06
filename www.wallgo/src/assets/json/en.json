@@ -1076,6 +1076,7 @@
     "publish":"Publish Story",
     "livePreview":"Live Preview",
     "previewSelect":"Preview will show here once you select a",
-    "justNow":"Just Now"
+    "justNow":"Just Now",
+    "noMedia":"No media available"
   }
 }

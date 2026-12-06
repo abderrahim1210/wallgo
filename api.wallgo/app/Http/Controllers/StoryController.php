@@ -169,7 +169,7 @@ class StoryController extends Controller
         }
     }
 
-    public function destory(int $id): JsonResponse
+    public function destroy(int $id): JsonResponse
     {
         if (!Auth::check()) {
             return response()->json([
@@ -189,7 +189,8 @@ class StoryController extends Controller
         }
 
         try {
-            if ($story->media_url) {
+            if ($story->media_url && $story->public_id) {
+                $resourceType = $story->type === 'video' ? 'video' : 'image';
                 $cloudinary = new Cloudinary([
                     'cloud' => [
                         'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
@@ -202,7 +203,7 @@ class StoryController extends Controller
                 ]);
 
                 $cloudinary->uploadApi()->destroy($story->public_id, [
-                    'resource_type' => $story->type
+                    'resource_type' => $resourceType
                 ]);
             }
             $story->views()->delete();

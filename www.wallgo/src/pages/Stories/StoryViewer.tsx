@@ -447,7 +447,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="text-xs text-slate-400">No media available</div>
+            <div className="text-xs text-slate-400">{t('story.noMedia')}</div>
           )}
         </div>
 
