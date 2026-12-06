@@ -238,7 +238,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                 <h1 className="text-lg font-bold tracking-tight">Create Story</h1>
                                 <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                     <Clock className="h-3.5 w-3.5" />
-                                    Visible for 24 hours on WallGo
+                                    {t('story.visible')}
                                 </p>
                             </div>
                         </div>
@@ -249,7 +249,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <X className="h-4 w-4" />
-                            Cancel
+                            {t('story.cancel')}
                         </button>
                     </div>
 
@@ -260,7 +260,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                         <div className="space-y-5 rounded-2xl border border-slate-200/80 bg-[#f6f8fb] p-5 shadow-sm dark:border-slate-800 dark:bg-[#131822] lg:col-span-7">
                             <div>
                                 <label className="mb-2.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                    Story Type
+                                    {t('story.storyType')}
                                 </label>
                                 <div className="grid grid-cols-3 gap-2.5">
                                     <button
@@ -272,7 +272,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                             }`}
                                     >
                                         <Camera className="h-4 w-4" />
-                                        Photo
+                                        {t('story.photo')}
                                     </button>
 
                                     <button
@@ -284,7 +284,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                             }`}
                                     >
                                         <Video className="h-4 w-4" />
-                                        Video
+                                        {t('story.video')}
                                     </button>
 
                                     <button
@@ -296,7 +296,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                             }`}
                                     >
                                         <Type className="h-4 w-4" />
-                                        Text
+                                        {t('story.text')}
                                     </button>
                                 </div>
                             </div>
@@ -308,7 +308,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                             htmlFor="story-text-input"
                                             className="mb-2 block text-xs font-semibold text-slate-600 dark:text-slate-300"
                                         >
-                                            Your Message
+                                            {t('story.yourMessage')}
                                         </label>
                                         <textarea
                                             id="story-text-input"
@@ -316,7 +316,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                             maxLength={240}
                                             value={textContent}
                                             onChange={(e) => setTextContent(e.target.value)}
-                                            placeholder="Share a quick thought or moment..."
+                                            placeholder={t('story.shareMoment')}
                                             className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--special-purple)] focus:outline-none focus:ring-2 focus:ring-[var(--special-purple)]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                                         />
                                         <div className="mt-1 text-right text-[11px] text-slate-400">
@@ -326,7 +326,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
 
                                     <div>
                                         <span className="mb-2 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                                            Background Theme
+                                            {t('story.backgroundTheme')}
                                         </span>
                                         <div className="flex flex-wrap gap-2.5">
                                             {TEXT_GRADIENTS.map((grad) => {
@@ -369,12 +369,12 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                             </span>
                                             <div>
                                                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                                                    Select a {storyType} from your device
+                                                    {t('story.selectFromDevice', { type: storyType })}
                                                 </p>
                                                 <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                                     {storyType === 'image'
-                                                        ? 'PNG, JPG, or WEBP recommended'
-                                                        : 'MP4 or WEBM short clip recommended'}
+                                                        ? t('story.imageExtensions')
+                                                        : t('story.videoExtensions')}
                                                 </p>
                                             </div>
                                         </button>
@@ -394,7 +394,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                                     onClick={() => fileInputRef.current?.click()}
                                                     className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                                 >
-                                                    Replace
+                                                    {t('story.replace')}
                                                 </button>
                                                 <button
                                                     type="button"
@@ -413,7 +413,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                             htmlFor="story-caption"
                                             className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300"
                                         >
-                                            Caption (optional)
+                                            {t('story.caption')}
                                         </label>
                                         <input
                                             id="story-caption"
@@ -441,14 +441,14 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                     className="inline-flex items-center gap-2 rounded-xl bg-[var(--special-purple)] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[var(--special-purple)]/25 transition hover:bg-[#0066db] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <Send className="h-4 w-4" />
-                                    {isSubmitting ? 'Publishing...' : 'Publish Story'}
+                                    {isSubmitting ? t('story.publishing') : t('story.publish')}
                                 </button>
                             </div>
                         </div>
 
                         <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-[#f6f8fb] p-6 shadow-sm dark:border-slate-800 dark:bg-[#131822] lg:col-span-5">
                             <span className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                Live Preview
+                                {t('story.livePreview')}
                             </span>
 
                             <div className="relative flex h-[430px] w-[250px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-900 text-white shadow-2xl dark:border-slate-700">
@@ -477,7 +477,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-slate-800 to-slate-950 p-5 text-center text-slate-400">
                                         <Sparkles className="h-7 w-7 text-[var(--special-purple)]" />
                                         <p className="text-xs font-medium">
-                                            Preview will show here once you select a {storyType}
+                                            {t('story.previewSelect')} {storyType}
                                         </p>
                                     </div>
                                 )}
@@ -500,7 +500,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                         <p className="truncate text-xs font-semibold">
                                             {user.name}
                                         </p>
-                                        <p className="text-[10px] text-white/75">Just now</p>
+                                        <p className="text-[10px] text-white/75">{t('story.justNow')}</p>
                                     </div>
                                 </div>
 

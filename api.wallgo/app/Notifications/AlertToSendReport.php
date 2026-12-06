@@ -39,7 +39,7 @@ class AlertToSendReport extends Notification
         return [
             'user_id' => rand(),
             'user_name' => 'WallGo',
-            'user_avatar' => 'https://res.cloudinary.com/dhysaozog/image/upload/v1795207271/logo_dzjtvr.webp',
+            'user_avatar' => 'https://res.cloudinary.com/dhysaozog/image/upload/v1796568449/logo_gdxfrp.webp',
             'type' => 'report',
             'message' => 'Your report has been submitted successfully, we will work on processing it promptly.'
         ];

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Flag, MoreVertical, Pause, Play, Send, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Flag, MoreVertical, Pause, Play, Send, Trash2, X } from 'lucide-react';
 import { api } from '../../services/api';
 import type { Story } from '../../types';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
@@ -78,6 +78,17 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     }
   }, [currentStory]);
 
+  const { show, openModal, closeModal } = useModal()!;
+  const reportModalKey = currentStory?.id ? `report-${currentStory.id}-story` : '';
+  const isReportOpen = Boolean(reportModalKey && show === reportModalKey);
+
+  const effectivePaused = isPaused || isReportOpen;
+
+  const handleCloseModalAndResume = useCallback(() => {
+    closeModal();
+    setIsPaused(false);
+  }, [closeModal]);
+
   const handleClose = useCallback(() => {
     navigate(-1);
   }, [navigate]);
@@ -115,7 +126,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   }, [currentStory?.id]);
 
   useEffect(() => {
-    if (!currentStory || isPaused || currentStory.type === 'video') return;
+    if (!currentStory || effectivePaused || currentStory.type === 'video') return;
 
     const tickMs = 50;
     const step = (tickMs / DEFAULT_DURATION_MS) * 100;
@@ -132,22 +143,38 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     }, tickMs);
 
     return () => window.clearInterval(timer);
-  }, [currentStory, isPaused, handleNext]);
+  }, [currentStory, effectivePaused, handleNext]);
 
   useEffect(() => {
     const videoEl = videoRef.current;
     if (!videoEl || currentStory?.type !== 'video') return;
 
-    if (isPaused) {
+    if (effectivePaused) {
       videoEl.pause();
     } else {
       videoEl.play().catch(() => { });
     }
-  }, [isPaused, currentStory?.id, currentStory?.type]);
+  }, [effectivePaused, currentStory?.id, currentStory?.type]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable;
+
+      if (e.key === 'Escape') {
+        if (isReportOpen) {
+          handleCloseModalAndResume();
+          return;
+        }
+        handleClose();
+        return;
+      }
+
+      if (isReportOpen || isTyping) return;
+
       if (e.key === 'ArrowRight') handleNext();
       if (e.key === 'ArrowLeft') handlePrev();
       if (e.key === ' ') {
@@ -157,7 +184,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleClose, handleNext, handlePrev]);
+  }, [handleClose, handleNext, handlePrev, isReportOpen, handleCloseModalAndResume]);
 
   const handleToggleReaction = () => {
     if (!currentStory?.id) return;
@@ -202,24 +229,28 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     currentStory.gradient_class ||
     'bg-gradient-to-br from-[#0078ff] via-blue-600 to-indigo-700';
 
-  const { show, openModal, closeModal } = useModal()!;
+
   const storyOptions = [
     {
       label: t('story.reportStory'),
       icon: <Flag className="w-4 h-4 text-[var(--special-purple)]" />,
       onClick: () => {
         setIsPaused(true);
-        openModal(`report-${currentStory?.id}-story`)
+        if (currentStory?.id) {
+          openModal(`report-${currentStory.id}-story`);
+        }
       },
     },
-    {
-      label: t('story.deleteStory'),
-      icon: <Trash2 className="w-4 h-4 text-[var(--special-purple)]" />,
-      onClick: () => {
-        setIsPaused(true);
-        handleDeleteStory();
+    ...(currentStory?.user_id === user?.id ? [
+      {
+        label: t('story.deleteStory'),
+        icon: <Trash2 className="w-4 h-4 text-[var(--special-purple)]" />,
+        onClick: () => {
+          setIsPaused(true);
+          handleDeleteStory();
+        },
       },
-    },
+    ] : [])
   ]
 
   const handleDeleteStory = async () => {
@@ -264,8 +295,8 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2 sm:p-4">
       {
-        show === `report-${currentStory?.id}-story` && (
-          <ModalTemplate show={show} closeModal={closeModal}>
+        isReportOpen && (
+          <ModalTemplate show={show!} closeModal={handleCloseModalAndResume}>
             <Report id={currentStory?.id} type='story' />
           </ModalTemplate>
         )
@@ -428,54 +459,66 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
           )}
 
           <div className="flex items-center gap-2">
-            <form onSubmit={handleSendReply} className="flex flex-1 items-center gap-2">
-              <input
-                type="text"
-                value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
-                onFocus={() => setIsPaused(true)}
-                onBlur={() => setIsPaused(false)}
-                placeholder={`${t('story.replyTo')} ${authorName}...`}
-                className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white placeholder:text-white/60 backdrop-blur-md focus:border-[#0078ff] focus:outline-none"
-              />
-              {replyText.trim() && (
-                <button
-                  type="submit"
-                  aria-label="Send reply"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0078ff] text-white transition hover:opacity-90"
-                >
-                  <Send className="h-4 w-4" />
-                </button>
-              )}
-            </form>
-
-            <button
-              type="button"
-              onClick={handleToggleReaction}
-              aria-label="React to story"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${isReacted
-                ? 'border-[#0078ff] bg-[#0078ff]/25 text-[#3898ff] scale-105'
-                : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
-                }`}
-            >
-              <WallPulseIcon />
-            </button>
             {
-              currentStory?.user_id === user?.id && (
-                <DropdownMenu
-                  trigger={
-                    <button
-                      type="button"
-                      aria-label="React to story"
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition border-white/20 bg-white/10 text-white hover:bg-white/20`}
-                    >
-                      <MoreVertical />
-                    </button>
-                  }
-                  items={storyOptions}
-                />
+              currentStory?.user_id !== user?.id ? (
+                <>
+                  <form onSubmit={handleSendReply} className="flex flex-1 items-center gap-2">
+                    <input
+                      type="text"
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      onFocus={() => setIsPaused(true)}
+                      onBlur={() => setIsPaused(false)}
+                      placeholder={`${t('story.replyTo')} ${authorName}...`}
+                      className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white placeholder:text-white/60 backdrop-blur-md focus:border-[#0078ff] focus:outline-none"
+                    />
+                    {replyText.trim() && (
+                      <button
+                        type="submit"
+                        aria-label="Send reply"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0078ff] text-white transition hover:opacity-90"
+                      >
+                        <Send className="h-4 w-4" />
+                      </button>
+                    )}
+                  </form>
+                  <button
+                    type="button"
+                    onClick={handleToggleReaction}
+                    aria-label="React to story"
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${isReacted
+                      ? 'border-[#0078ff] bg-[#0078ff]/25 text-[#3898ff] scale-105'
+                      : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                      }`}
+                  >
+                    <WallPulseIcon />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  aria-label="Story views"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 text-white backdrop-blur-md transition hover:bg-black/60 active:scale-95"
+                >
+                  <Eye className="h-4 w-4 shrink-0 text-white/90" />
+                  <span className="text-xs font-medium tabular-nums">
+                    {currentStory?.views_count ?? 0}
+                  </span>
+                </button>
               )
             }
+            <DropdownMenu
+              trigger={
+                <button
+                  type="button"
+                  aria-label="React to story"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition border-white/20 bg-white/10 text-white hover:bg-white/20`}
+                >
+                  <MoreVertical />
+                </button>
+              }
+              items={storyOptions}
+            />
           </div>
         </div>
       </div>

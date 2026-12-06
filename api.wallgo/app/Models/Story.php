@@ -25,4 +25,9 @@ class Story extends Model
     {
         return $this->hasMany(StoryView::class);
     }
+
+    public function reports()
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
 }

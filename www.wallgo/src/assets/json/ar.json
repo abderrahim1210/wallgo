@@ -524,7 +524,7 @@
       "reel": "الريل",
       "conversation": "المحادثة",
       "message": "الرسالة",
-      "story":"القصة"
+      "story": "القصة"
     }
   },
   "postDetails": {
@@ -1057,9 +1057,30 @@
   },
   "story": {
     "notFoundOrExpired": "القصة غير موجودة أو انتهت صلاحيتها.",
-    "reportStory":"الابلاغ عن القصة",
-    "deleteStory":"حذف القصة",
-    "replyTo":"الرد على",
-    "confirmDelete":"هل أنت متأكد لحذف هذه القصة ؟"
+    "reportStory": "الابلاغ عن القصة",
+    "deleteStory": "حذف القصة",
+    "replyTo": "الرد على",
+    "confirmDelete": "هل أنت متأكد لحذف هذه القصة ؟",
+    "createStory": "إنشاء قصة",
+    "visible": "يظهر لمدة 24 ساعة على WallGo",
+    "cancel": "إلغاء",
+    "storyType": "نوع القصة",
+    "photo": "صورة",
+    "video": "فيديو",
+    "text": "نص",
+    "shareMoment":"شارك فكرة سريعة أو لحظة ما...",
+    "yourMessage": "رسالتك",
+    "backgroundTheme": "سمة الخلفية",
+    "selectFromDevice": "اختر {{type}} من جهازك",
+    "replace":"استبدال",
+    "imageExtensions":"يُوصى باستخدام صيغ PNG أو JPG أو WEBP",
+    "videoExtensions":"يُوصى باستخدام مقطع قصير بصيغة MP4 أو WEBM",
+    "mb": "ميغابايت",
+    "caption": "تعليق (اختياري)",
+    "publishing": "يتم النشر ...",
+    "publish": "نشر القصة",
+    "livePreview": "معاينة مباشرة",
+    "previewSelect": "ستظهر المعاينة هنا بمجرد تحديد",
+    "justNow": "الان"
   }
 }

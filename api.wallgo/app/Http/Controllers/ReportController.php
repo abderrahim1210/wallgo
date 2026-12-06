@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Reel;
 use App\Models\Report;
+use App\Models\Story;
 use App\Models\User;
 use App\Notifications\AlertToSendReport;
 use Illuminate\Http\Request;
@@ -59,6 +60,10 @@ class ReportController extends Controller
                 case 'message':
                     $reportable = Message::select('id')->find($request->reportable_id);
                     if (!$reportable) return response()->json(['success' => false, 'message' => "Message by id $request->reportable_id not found"]);
+                    break;
+                case 'story':
+                    $reportable = Story::select('id')->find($request->reportable_id);
+                    if (!$reportable) return response()->json(['success' => false, 'message' => "Story by id $request->reportable_id not found"]);
                     break;
             }
 

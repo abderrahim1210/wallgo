@@ -110,7 +110,7 @@ class StoryController extends Controller
     {
         if (!$user_id) return;
         $user = User::findOrFail($user_id);
-        $stories = Story::with(['user:id,username,avatar_url'])->withExists([
+        $stories = Story::with(['user:id,username,avatar_url'])->withCount('views')->withExists([
             'views as is_seen' => function ($q) {
                 $q->where('viewer_id', Auth::id());
             }
