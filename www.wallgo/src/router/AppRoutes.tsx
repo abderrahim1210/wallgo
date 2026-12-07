@@ -30,7 +30,6 @@ import Privacy from '../pages/Privacy'
 import Terms from '../pages/Terms'
 import Support from '../pages/Support'
 import { CreateStory } from '../pages/Stories/CreateStory'
-import StoryCard from '../pages/Stories/StoryCard'
 import StoryViewer from '../pages/Stories/StoryViewer'
 
 export const AppRoutes = () => {
@@ -72,7 +71,7 @@ export const AppRoutes = () => {
             <Route path='/wallgo/privacy' element={<Privacy />} />
             <Route path='/wallgo/terms' element={<Terms />} />
             <Route path='/wallgo/support' element={<Support />} />
-            <Route path='/stories/:user_id' element={<StoryViewer />} />
+            <Route path='/story/:user_id' element={<StoryViewer />} />
         </Routes>
     )
 }

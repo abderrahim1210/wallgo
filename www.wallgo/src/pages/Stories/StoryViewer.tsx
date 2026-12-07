@@ -76,7 +76,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     if (currentStory) {
       setIsReacted(Boolean(currentStory.is_liked));
     }
-  }, [currentStory?.id,currentStory?.is_liked]);
+  }, [currentStory?.id, currentStory?.is_liked]);
 
   const { show, openModal, closeModal } = useModal()!;
   const reportModalKey = currentStory?.id ? `report-${currentStory.id}-story` : '';
@@ -502,7 +502,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
             </p>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className={`flex items-center gap-2 ${currentStory?.user_id === user?.id ? 'justify-start' : 'justify-between'}`}>
             {
               currentStory?.user_id !== user?.id ? (
                 <>
@@ -546,16 +546,18 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                   </button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  aria-label="Story views"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 text-white backdrop-blur-md transition hover:bg-black/60 active:scale-95"
-                >
-                  <Eye className="h-4 w-4 shrink-0 text-white/90" />
-                  <span className="text-xs font-medium tabular-nums">
-                    {currentStory?.views_count ?? 0}
-                  </span>
-                </button>
+                <div className="flex w-full items-center justify-start gap-2">
+                  <button
+                    type="button"
+                    aria-label="Story views"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 text-white backdrop-blur-md transition hover:bg-black/60 active:scale-95"
+                  >
+                    <Eye className="h-4 w-4 shrink-0 text-white/90" />
+                    <span className="text-xs font-medium tabular-nums">
+                      {currentStory?.views_count ?? 0}
+                    </span>
+                  </button>
+                </div>
               )
             }
             <DropdownMenu

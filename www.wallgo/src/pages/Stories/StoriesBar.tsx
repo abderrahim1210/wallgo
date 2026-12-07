@@ -5,6 +5,7 @@ import { api } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Play, Plus, Type } from 'lucide-react';
 import type { Story } from '../../types';
+import { t } from 'i18next';
 
 interface GroupedFriendStories {
   userId: number | string;
@@ -65,7 +66,7 @@ const StoriesBar = () => {
   }, [rawFriendsStories]);
 
   const onSelect = (id: number | string) => {
-    navigate(`/stories/${id}`);
+    navigate(`/story/${id}`);
   };
 
   const onCreateStory = () => {
@@ -144,10 +145,9 @@ const StoriesBar = () => {
           >
             {latestMyStory?.type === 'text' ? (
               <div
-                className={`absolute inset-0 flex items-center justify-center p-3 text-center ${
-                  latestMyStory.gradient_class ??
+                className={`absolute inset-0 flex items-center justify-center p-3 text-center ${latestMyStory.gradient_class ??
                   'bg-gradient-to-br from-[var(--special-purple)] via-blue-600 to-indigo-700'
-                }`}
+                  }`}
               >
                 <p className="line-clamp-4 text-xs font-semibold text-white">
                   {latestMyStory.text_content}
@@ -156,7 +156,7 @@ const StoriesBar = () => {
             ) : latestMyStory?.media_url ? (
               <img
                 src={latestMyStory.media_url}
-                alt={user?.name ?? 'Your story'}
+                alt={user?.name ?? t('story.yourStory')}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             ) : (
@@ -167,7 +167,7 @@ const StoriesBar = () => {
 
             <div className="relative z-10 p-2.5 text-white">
               <p className="line-clamp-1 text-xs font-semibold">
-                {myStories.length > 0 ? 'Your Story' : 'Create Story'}
+                {myStories.length > 0 ? t('story.yourStory') : t('story.createStory')}
               </p>
             </div>
           </button>
@@ -199,10 +199,9 @@ const StoriesBar = () => {
             >
               {firstStory?.type === 'text' ? (
                 <div
-                  className={`flex h-full w-full items-center justify-center p-3 text-center transition-transform duration-500 group-hover:scale-105 ${
-                    firstStory.gradient_class ??
+                  className={`flex h-full w-full items-center justify-center p-3 text-center transition-transform duration-500 group-hover:scale-105 ${firstStory.gradient_class ??
                     'bg-gradient-to-br from-[var(--special-purple)] via-blue-600 to-indigo-700'
-                  }`}
+                    }`}
                 >
                   <p className="line-clamp-4 text-xs font-semibold leading-snug text-white drop-shadow">
                     {firstStory.text_content}
@@ -223,23 +222,16 @@ const StoriesBar = () => {
 
               <div className="relative z-10 flex items-start justify-between p-2">
                 <div
-                  className={`h-11 w-11 overflow-hidden rounded-full p-[2.5px] ${
-                    hasUnseen
+                  className={`h-11 w-11 overflow-hidden rounded-full p-[2.5px] ${hasUnseen
                       ? 'bg-[var(--special-purple)] dark:bg-[#3898ff]'
                       : 'bg-slate-300 dark:bg-slate-700'
-                  }`}
+                    }`}
                 >
-                  {group.avatarUrl ? (
-                    <img
-                      src={group.avatarUrl}
-                      alt={group.userName}
-                      className="h-full w-full rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-white">
-                      {group.userName.slice(0, 2).toUpperCase()}
-                    </div>
-                  )}
+                  <img
+                    src={group.avatarUrl ?? '/icons/avatar1.svg'}
+                    alt={group.userName}
+                    className="h-full w-full rounded-full object-cover"
+                  />
                 </div>
 
                 {(firstStory?.type === 'video' || firstStory?.type === 'text') && (
