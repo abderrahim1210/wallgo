@@ -164,7 +164,7 @@ export const Profile = () => {
         }
     }
 
-    const {isExist} = useHasStories({ user_id: profile?.id });
+    const { isExist, hasUnseen } = useHasStories({ user_id: profile?.id });
 
     return (
         <MainLayout>
@@ -243,12 +243,18 @@ export const Profile = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => {
-                                                        isExist ? navigate(`/story/${profile?.id}`) : openMedia(0);
+                                                        if (isExist && profile?.id) {
+                                                            navigate(`/stories/${profile.id}`);
+                                                        } else {
+                                                            openMedia(0);
+                                                        }
                                                     }}
                                                     aria-label={t('common.avatar')}
-                                                    className={`relative h-28 w-28 shrink-0 cursor-zoom-in overflow-hidden rounded-full md:h-36 md:w-36 ${isExist
-                                                            ? 'bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
-                                                            : 'shadow-md'
+                                                    className={`relative h-28 w-28 shrink-0 overflow-hidden rounded-full md:h-36 md:w-36 ${isExist
+                                                            ? hasUnseen
+                                                                ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                                                                : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
+                                                            : 'cursor-zoom-in shadow-md'
                                                         }`}
                                                 >
                                                     <div

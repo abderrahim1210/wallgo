@@ -23,6 +23,7 @@ import { Tooltip } from '../../templates/Tooltip';
 import { useTranslation } from 'react-i18next';
 import Gallery from '../../templates/Gallery';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
+import useHasStories from '../Stories/useHasStories';
 interface PostCardProps {
     post: Post;
 }
@@ -212,6 +213,9 @@ export const PostCard: React.FC<PostCardProps> = ({
             console.error("Failed to increment view", err);
         }
     };
+
+    const { isExist } = useHasStories({ user_id: post.user?.id });
+
     return (
         <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-sm mb-6 transition-all duration-200 hover:shadow-md" ref={postRef}>
             <div className="flex items-center justify-between p-4 pb-3 transition-all rounded-t-2xl">
@@ -225,12 +229,14 @@ export const PostCard: React.FC<PostCardProps> = ({
                                 className="w-10 h-10 rounded-full object-cover border border-purple-100 dark:border-purple-900/60"
                             />
                         ) : (
-                            <img
-                                src={post?.user?.avatar_url || '/icons/avatar1.svg'}
-                                alt={t('common.profile')}
-                                onContextMenu={(event) => event.preventDefault()}
-                                className="w-10 h-10 rounded-full object-cover border border-purple-100 dark:border-purple-900/60"
-                            />
+                            <button onClick={() => isExist ? navigate(`/story/${post.user?.id}`) : {}} className={`rounded-full ${isExist ? 'bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[2px] shadow-md' : 'shadow-md'}`}>
+                                <img
+                                    src={post?.user?.avatar_url || '/icons/avatar1.svg'}
+                                    alt={t('common.profile')}
+                                    onContextMenu={(event) => event.preventDefault()}
+                                    className="w-10 h-10 rounded-full object-cover border border-purple-100 dark:border-purple-900/60"
+                                />
+                            </button>
                         )
                     }
                     <div>

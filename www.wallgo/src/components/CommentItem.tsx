@@ -15,6 +15,7 @@ import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
 import useMoment from '../hooks/useMoment';
 import WallPulseIcon from '../Icons/WallPulseIcon';
+import useHasStories from '../pages/Stories/useHasStories';
 
 export interface Comment {
     id: number;
@@ -187,14 +188,19 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
             },
         ] : [])
     ];
+
+    const { isExist } = useHasStories({ user_id: comment?.user_id });
+
     return (
         <div key={comment?.id} className="pt-3 first:pt-0 flex items-start gap-3">
-            <img
-                src={comment?.page_info?.logo_url ?? comment?.user.avatar_url ?? "/icons/avatar1.svg"}
-                alt={comment?.user.name}
-                onContextMenu={(event) => event.preventDefault()}
-                className="w-9 h-9 rounded-full object-cover shrink-0"
-            />
+            <button onClick={() => isExist ? navigate(`/story/${comment.user?.id}`) : {}} className={`rounded-full ${isExist ? 'bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[2px] shadow-md' : 'shadow-md'}`}>
+                <img
+                    src={comment?.page_info?.logo_url ?? comment?.user.avatar_url ?? "/icons/avatar1.svg"}
+                    alt={comment?.user.name}
+                    onContextMenu={(event) => event.preventDefault()}
+                    className="w-9 h-9 rounded-full object-cover shrink-0"
+                />
+            </button>
             <div className="flex-1 min-w-0">
                 <div className="bg-gray-200 dark:bg-gray-700 rounded-2xl px-4 py-2.5 border border-gray-100 dark:border-gray-800">
                     <div className="flex items-center justify-between mb-1">

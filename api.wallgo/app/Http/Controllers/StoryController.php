@@ -330,13 +330,6 @@ class StoryController extends Controller
 
     public function hasStory(int $user_id)
     {
-        if (!$user_id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User ID is required',
-            ], 422);
-        }
-
         $user = User::find($user_id);
 
         if (!$user) {
@@ -346,13 +339,23 @@ class StoryController extends Controller
             ], 404);
         }
 
-        $hasStories = Story::where('user_id', $user->id)
-            ->where('expires_at', '>', now())
+        $currentUserId = Auth::id();
+
+        $activeStoriesQuery = Story::where('user_id', $user->id)
+            ->where('expires_at', '>', now());
+
+        $hasStories = (clone $activeStoriesQuery)->exists();
+
+        $hasUnseen = $hasStories && (clone $activeStoriesQuery)
+            ->whereDoesntHave('views', function ($q) use ($currentUserId) {
+                $q->where('viewer_id', $currentUserId);
+            })
             ->exists();
 
         return response()->json([
             'success' => true,
             'has_stories' => $hasStories,
+            'has_unseen' => $hasUnseen,
         ], 200);
     }
 }
