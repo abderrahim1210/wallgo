@@ -306,6 +306,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/{id}/view', [StoryController::class, 'incrementView']);
         Route::post('/reply', [StoryController::class, 'replyStory']);
         Route::get('/views/{story_id}', [StoryController::class, 'viewers']);
+        Route::get('/has_story/{user_id}', [StoryController::class, 'hasStory']);
     });
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);

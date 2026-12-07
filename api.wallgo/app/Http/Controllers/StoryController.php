@@ -327,4 +327,32 @@ class StoryController extends Controller
             'viewers'      => $viewers,
         ], 200);
     }
+
+    public function hasStory(int $user_id)
+    {
+        if (!$user_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User ID is required',
+            ], 422);
+        }
+
+        $user = User::find($user_id);
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not found',
+            ], 404);
+        }
+
+        $hasStories = Story::where('user_id', $user->id)
+            ->where('expires_at', '>', now())
+            ->exists();
+
+        return response()->json([
+            'success' => true,
+            'has_stories' => $hasStories,
+        ], 200);
+    }
 }

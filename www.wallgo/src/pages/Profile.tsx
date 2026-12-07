@@ -24,6 +24,7 @@ import ShareDropdown from '../components/ShareDropdown'
 import { Report } from '../components/Report'
 import { useTranslation } from 'react-i18next'
 import Gallery from '../templates/Gallery'
+import useHasStories from './Stories/useHasStories'
 
 interface User {
     id: number;
@@ -51,8 +52,6 @@ export const Profile = () => {
     const { show, openModal, closeModal } = useModal()!;
     const { user } = useAuth()!;
     const [follow, setFollow] = useState(false);
-
-
 
     useEffect(() => {
         if (id) {
@@ -165,6 +164,8 @@ export const Profile = () => {
         }
     }
 
+    const {isExist} = useHasStories({ user_id: profile?.id });
+
     return (
         <MainLayout>
             <Helmet>
@@ -239,8 +240,28 @@ export const Profile = () => {
                                     <div className="flex items-end gap-4">
                                         <Gallery items={[{ src: profile?.avatar_url ?? '/icons/avatar1.svg', alt: t('common.avatar') }]}>
                                             {(openMedia) => (
-                                                <button type="button" onClick={() => openMedia(0)} className="cursor-zoom-in rounded-full" aria-label={t('common.avatar')}>
-                                                    <img src={profile?.avatar_url ?? '/icons/avatar1.svg'} alt="" className="h-28 w-28 rounded-full border-4 border-white bg-white object-cover shadow-md dark:bg-gray-900 md:h-36 md:w-36" />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        isExist ? navigate(`/story/${profile?.id}`) : openMedia(0);
+                                                    }}
+                                                    aria-label={t('common.avatar')}
+                                                    className={`relative h-28 w-28 shrink-0 cursor-zoom-in overflow-hidden rounded-full md:h-36 md:w-36 ${isExist
+                                                            ? 'bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                                                            : 'shadow-md'
+                                                        }`}
+                                                >
+                                                    <div
+                                                        className={`h-full w-full overflow-hidden rounded-full ${isExist ? 'bg-white p-[2px] dark:bg-gray-900' : ''
+                                                            }`}
+                                                    >
+                                                        <img
+                                                            src={profile?.avatar_url ?? '/icons/avatar1.svg'}
+                                                            alt=""
+                                                            className={`h-full w-full rounded-full object-cover ${isExist ? '' : 'border-4 border-white dark:border-gray-900'
+                                                                }`}
+                                                        />
+                                                    </div>
                                                 </button>
                                             )}
                                         </Gallery>
