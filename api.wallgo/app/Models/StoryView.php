@@ -21,6 +21,14 @@ class StoryView extends Model
 
     public function viewer()
     {
-        return $this->belongsTo(USer::class);
+        return $this->belongsTo(User::class);
+    }
+
+    public function scopeForStoryWithViewers($query, int $storyId)
+    {
+        return $query
+            ->where('story_id', $storyId)
+            ->with('viewer:id,name,username,avatar_url')
+            ->latest('created_at');
     }
 }

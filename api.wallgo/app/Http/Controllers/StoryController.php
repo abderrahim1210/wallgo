@@ -121,7 +121,7 @@ class StoryController extends Controller
                 $q->where('viewer_id', Auth::id());
             }
         ])
-            ->withExists(['likes as is_liked' => function($q){
+            ->withExists(['likes as is_liked' => function ($q) {
                 $q->where('user_id', Auth::id());
             }])
             ->where('user_id', $user->id)
@@ -158,10 +158,14 @@ class StoryController extends Controller
             }
 
             if ((int) $story->user_id !== $viewerId) {
-                StoryView::firstOrCreate([
+                $view = StoryView::firstOrCreate([
                     'story_id' => $story->id,
                     'viewer_id' => $viewerId
                 ]);
+
+                if ($view->wasRecentlyCreated) {
+                    $story->increment('views_count');
+                }
             }
 
             $viewCount = StoryView::where('story_id', $story->id)->count();
@@ -289,5 +293,37 @@ class StoryController extends Controller
                 'message' => 'Failed : ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    public function viewers(Request $request, int $story_id)
+    {
+        $user = $request->user();
+
+        $story = Story::where('id', $story_id)->where('user_id', $user->id)->first();
+
+        if (!$story) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Story by this id not exist'
+            ], 404);
+        }
+
+        $views = StoryView::forStoryWithViewers($story->id)->get();
+
+        $viewers = $views->map(function ($view) {
+            return [
+                'id'        => $view->viewer?->id,
+                'name'      => $view->viewer?->name,
+                'username'  => $view->viewer?->username,
+                'avatar_url' => $view->viewer?->avatar_url,
+                'viewed_at' => $view->viewed_at ?? $view->created_at,
+            ];
+        })->filter(fn($item) => !is_null($item['id']))->values();
+
+        return response()->json([
+            'success'      => true,
+            'views_count'  => $viewers->count(),
+            'viewers'      => $viewers,
+        ], 200);
     }
 }
