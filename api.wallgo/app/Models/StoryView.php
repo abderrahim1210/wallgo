@@ -27,8 +27,16 @@ class StoryView extends Model
     public function scopeForStoryWithViewers($query, int $storyId)
     {
         return $query
-            ->where('story_id', $storyId)
+            ->where('story_views.story_id', $storyId)
             ->with('viewer:id,name,username,avatar_url')
-            ->latest('created_at');
+            ->select('story_views.*')
+            ->selectSub(function ($sub) {
+                $sub->selectRaw('1')
+                    ->from('likes')
+                    ->whereColumn('likes.user_id', 'story_views.viewer_id')
+                    ->whereColumn('likes.liketable_id', 'story_views.story_id')
+                    ->limit(1);
+            }, 'is_liked')
+            ->latest('story_views.created_at');
     }
 }

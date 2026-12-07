@@ -317,6 +317,7 @@ class StoryController extends Controller
                 'username'  => $view->viewer?->username,
                 'avatar_url' => $view->viewer?->avatar_url,
                 'viewed_at' => $view->viewed_at ?? $view->created_at,
+                'is_liked' => $view->is_liked
             ];
         })->filter(fn($item) => !is_null($item['id']))->values();
 

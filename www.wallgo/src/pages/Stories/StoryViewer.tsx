@@ -14,6 +14,9 @@ import ModalTemplate from '../../templates/ModalTemplate';
 import { Report } from '../../components/Report';
 import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
+import Spinner from '../../templates/Spinner';
+import { ErrorPage } from '../../components/ErrorPage';
+import { EmptyContent } from '../../components/EmptyContent';
 
 interface StoryViewerProps {
   storiesList?: Story[];
@@ -82,7 +85,10 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const reportModalKey = currentStory?.id ? `report-${currentStory.id}-story` : '';
   const isReportOpen = Boolean(reportModalKey && show === reportModalKey);
   const [isReplying, setIsReplying] = useState<boolean>(false);
-  const effectivePaused = isPaused || isReportOpen || isReplying;
+  const isViewersOpen = Boolean(
+    currentStory?.id && show === `viewers-${currentStory.id}`
+  );
+  const effectivePaused = isPaused || isReportOpen || isViewersOpen || isReplying;
 
   const handleCloseModalAndResume = useCallback(() => {
     closeModal();
@@ -92,6 +98,22 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const handleClose = useCallback(() => {
     navigate(-1);
   }, [navigate]);
+
+  const fetchViews = async () => {
+    try {
+      const res = await api.get(`/stories/views/${currentStory?.id}`, { withCredentials: true, withXSRFToken: true });
+      if (res.data.success) return res.data.viewers;
+    } catch (err) {
+      console.error(err);
+      throw new Error('Failed to fetch views check console');
+    }
+  }
+
+  const { data: viewers, isLoading: viewersLoading, isError: viewersError } = useQuery({
+    queryKey: [`story-${currentStory?.id}-viewers`, currentStory?.id],
+    queryFn: fetchViews
+  });
+
 
   const handleNext = useCallback(() => {
     if (activeIndex < allStories.length - 1) {
@@ -288,7 +310,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
         },
       },
     ] : [])
-  ]
+  ];
 
   const handleDeleteStory = async () => {
     if (!currentStory?.id) return;
@@ -328,14 +350,78 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       }
     })
   }
-
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2 sm:p-4">
       {
         isReportOpen && (
           <ModalTemplate show={show!} closeModal={handleCloseModalAndResume}>
             <Report id={currentStory?.id} type='story' />
+          </ModalTemplate>
+        )
+      }
+      {
+        show === `viewers-${currentStory?.id}` && (
+          <ModalTemplate show={show} closeModal={closeModal}>
+            {
+              viewersLoading ? (
+                <Spinner type='mini' text='Fetching users ...' />
+              ) : viewersError ? (
+                <ErrorPage codeP='500' />
+              ) : viewers.length === 0 ? (
+                <EmptyContent icon={<Eye />} text='No views yet !' />
+              ) : viewers.map((v: any) => (
+                <div className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="relative h-12 w-12 flex-shrink-0">
+                      <img
+                        src={v?.avatar_url || '/icons/avatar1.svg'}
+                        alt={v?.name || 'User'}
+                        onClick={() => {
+                          closeModal();
+                          navigate(`/profile/${v?.id}/${v?.username}`);
+                        }}
+                        className="h-full w-full cursor-pointer rounded-full object-cover border border-gray-100 dark:border-gray-800"
+                      />
+                      {Boolean(v?.is_liked) && (
+                        <span
+                          title={t('story.liked') || 'Liked'}
+                          className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-red-500 shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:text-red-400 dark:ring-white/15"
+                        >
+                          <span className="scale-75 flex items-center justify-center">
+                            <WallPulseIcon />
+                          </span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col min-w-0">
+                      <h4
+                        onClick={() => {
+                          closeModal();
+                          navigate(`/profile/${v?.id}/${v?.username}`);
+                        }}
+                        className="text-sm font-bold text-gray-900 dark:text-gray-100 truncate hover:underline cursor-pointer"
+                      >
+                        {v?.name}
+                      </h4>
+                      <span className="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">
+                        @{v?.username}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 min-w-0">
+                    {(v?.viewed_at || v?.created_at) && (
+                      <span
+                        title={m(v?.viewed_at || v?.created_at).format('LLLL')}
+                        className="whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:bg-white/5 dark:text-gray-300"
+                      >
+                        {m(v?.viewed_at || v?.created_at).fromNow()}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))
+            }
           </ModalTemplate>
         )
       }
@@ -359,16 +445,14 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       </button>
 
       <div
-        onMouseDown={() => setIsPaused(true)}
         onMouseUp={() => {
-          if (!isReplying && !isReportOpen) setIsPaused(false);
+          if (!isReplying && !isReportOpen && !isViewersOpen) setIsPaused(false);
         }}
         onMouseLeave={() => {
-          if (!isReplying && !isReportOpen) setIsPaused(false);
+          if (!isReplying && !isReportOpen && !isViewersOpen) setIsPaused(false);
         }}
-        onTouchStart={() => setIsPaused(true)}
         onTouchEnd={() => {
-          if (!isReplying && !isReportOpen) setIsPaused(false);
+          if (!isReplying && !isReportOpen && !isViewersOpen) setIsPaused(false);
         }}
         className="relative flex h-[88vh] max-h-[820px] w-full max-w-[420px] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-900 text-white shadow-2xl select-none"
       >
@@ -550,6 +634,11 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                   <button
                     type="button"
                     aria-label="Story views"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsPaused(true);
+                      openModal(`viewers-${currentStory?.id}`);
+                    }}
                     className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 text-white backdrop-blur-md transition hover:bg-black/60 active:scale-95"
                   >
                     <Eye className="h-4 w-4 shrink-0 text-white/90" />
