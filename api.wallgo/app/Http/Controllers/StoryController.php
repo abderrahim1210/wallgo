@@ -179,14 +179,6 @@ class StoryController extends Controller
         $page = Page::findOrFail($page_id);
         $userId = Auth::id();
 
-        if ((int) $page->owner_id !== (int) $userId &&
-            !$page->followers()->where('users.id', $userId)->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'You do not have permission to view this page\'s stories'
-            ], 403);
-        }
-
         $stories = Story::with(['user:id,name,username,avatar_url', 'page:id,owner_id,name,logo_url'])
             ->withCount('views')
             ->withExists([
@@ -421,6 +413,35 @@ class StoryController extends Controller
 
         $hasStories = (clone $activeStoriesQuery)->exists();
 
+        $hasUnseen = $hasStories && (clone $activeStoriesQuery)
+            ->whereDoesntHave('views', function ($q) use ($currentUserId) {
+                $q->where('viewer_id', $currentUserId);
+            })
+            ->exists();
+
+        return response()->json([
+            'success' => true,
+            'has_stories' => $hasStories,
+            'has_unseen' => $hasUnseen,
+        ], 200);
+    }
+
+    public function hasPageStory(int $page_id)
+    {
+        $page = Page::find($page_id);
+
+        if (!$page) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Page not found',
+            ], 404);
+        }
+
+        $currentUserId = Auth::id();
+        $activeStoriesQuery = Story::where('page_id', $page->id)
+            ->where('expires_at', '>', now());
+
+        $hasStories = (clone $activeStoriesQuery)->exists();
         $hasUnseen = $hasStories && (clone $activeStoriesQuery)
             ->whereDoesntHave('views', function ($q) use ($currentUserId) {
                 $q->where('viewer_id', $currentUserId);

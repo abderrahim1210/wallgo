@@ -11,6 +11,7 @@ import { cloudName } from '../CreateReel'
 import { api } from '../../services/api'
 import toast from 'react-hot-toast'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 
 interface CreateStoryPayload {
     type: StoryType;
@@ -69,6 +70,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const location = useLocation();
     const pageId = location.state?.pageId ?? null;
@@ -177,6 +179,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
 
             const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
+                void queryClient.invalidateQueries({ queryKey: ['has-story'] });
                 toast.success(res.data.message || 'Story Created Successfully');
                 setTimeout(() => {
                     return navigate('/');

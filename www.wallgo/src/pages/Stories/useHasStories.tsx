@@ -3,11 +3,15 @@ import { api } from '../../services/api';
 
 interface UseHasStoriesProps {
     user_id?: number | string | null;
+    page_id?: number | string | null;
 }
 
-export const useHasStories = ({ user_id }: UseHasStoriesProps) => {
+export const useHasStories = ({ user_id, page_id }: UseHasStoriesProps) => {
     const fetchStories = async () => {
-        const res = await api.get(`/stories/has_story/${user_id}`, {
+        const url = page_id
+            ? `/stories/has_page_story/${page_id}`
+            : `/stories/has_story/${user_id}`;
+        const res = await api.get(url, {
             withCredentials: true,
             withXSRFToken: true,
         });
@@ -20,9 +24,9 @@ export const useHasStories = ({ user_id }: UseHasStoriesProps) => {
     };
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ['has-story', user_id],
+        queryKey: ['has-story', page_id ? `page-${page_id}` : `user-${user_id}`],
         queryFn: fetchStories,
-        enabled: Boolean(user_id),
+        enabled: Boolean(page_id || user_id),
         staleTime: 1000 * 60 * 5,
     });
 

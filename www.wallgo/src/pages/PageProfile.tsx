@@ -25,12 +25,12 @@ import FollowersPageGroup from '../components/FollowersPageGroup';
 import Gallery from '../templates/Gallery';
 import type { Post, Reel } from '../types';
 import StoryIcon from '../Icons/StoryIcon';
+import useHasStories from './Stories/useHasStories';
 
 export const PageProfile = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { t } = useTranslation();
-    if (!id) return <p>{t('profile.page_not_found')}</p>;
 
     const fetchPage = async () => {
         try {
@@ -62,6 +62,7 @@ export const PageProfile = () => {
     const { data: page, isLoading: pageLoading, isError: pageError, } = useQuery({
         queryKey: ['page', id],
         queryFn: fetchPage,
+        enabled: Boolean(id),
     });
 
     const { data: ps, isLoading: postsLoading, isError: postsErrors, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery({
@@ -73,7 +74,8 @@ export const PageProfile = () => {
             }
             return undefined;
         },
-        initialPageParam: 1
+        initialPageParam: 1,
+        enabled: Boolean(id),
     });
 
     const { data: rls, isLoading: reelsLoading, isError: reelsError, isFetchingNextPage: isFetchingNextPageReels, hasNextPage: hasNextPageReels, fetchNextPage: fetchNextPageReels } = useInfiniteQuery({
@@ -85,7 +87,8 @@ export const PageProfile = () => {
             }
             return undefined;
         },
-        initialPageParam: 1
+        initialPageParam: 1,
+        enabled: Boolean(id),
     });
 
     const posts: Post[] = ps?.pages.flatMap((page: any) => page?.data || []) || [];
@@ -101,6 +104,9 @@ export const PageProfile = () => {
     }, [page?.id]);
 
     const { user } = useAuth()!;
+    const { isExist: pageHasStories, hasUnseen: pageHasUnseen } = useHasStories({
+        page_id: page?.id,
+    });
 
     const { handleFollow } = useFollowPG();
 
@@ -156,8 +162,12 @@ export const PageProfile = () => {
 
     const { data: followersList } = useQuery({
         queryKey: ['pages-followers', page?.id],
-        queryFn: fetchFollowers
+        queryFn: fetchFollowers,
+        enabled: Boolean(page?.id),
     });
+
+    if (!id) return <p>{t('profile.page_not_found')}</p>;
+
     return (
         <MainLayout>
             <Helmet>
@@ -226,10 +236,26 @@ export const PageProfile = () => {
 
                             <div className="px-6 pb-6 relative">
                                 <div className="flex justify-between items-end -mt-12 mb-4">
-                                    <div className="w-24 h-24 rounded-full border-4 border-white overflow-hidden shadow-md bg-white dark:bg-gray-900">
+                                    <div className={`w-24 h-24 rounded-full overflow-hidden shadow-md ${pageHasStories
+                                        ? `p-[3px] ${pageHasUnseen
+                                            ? 'bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500'
+                                            : 'bg-gray-300 dark:bg-gray-700'}`
+                                        : 'border-4 border-white bg-white dark:bg-gray-900'
+                                        }`}>
                                         <Gallery items={[{ src: page?.logo_url ?? '/icons/users.svg', alt: page?.name ?? '' }]}>
                                             {(openMedia) => (
-                                                <button type="button" onClick={() => openMedia(0)} className="h-full w-full cursor-zoom-in" aria-label={page?.name}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        if (pageHasStories && page?.id) {
+                                                            navigate(`/story/page/${page.id}`);
+                                                            return;
+                                                        }
+                                                        openMedia(0);
+                                                    }}
+                                                    className="h-full w-full cursor-pointer overflow-hidden rounded-full"
+                                                    aria-label={page?.name}
+                                                >
                                                     <img src={page?.logo_url ?? '/icons/users.svg'} alt="" className="h-full w-full object-cover" />
                                                 </button>
                                             )}
