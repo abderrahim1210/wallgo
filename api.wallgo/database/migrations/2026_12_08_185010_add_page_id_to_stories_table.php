@@ -22,7 +22,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('stories', function (Blueprint $table) {
-            //
+            $table->dropForeign(['page_id']);
+            $table->dropColumn('page_id');
         });
     }
 };

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\Page;
 use App\Models\Story;
 use App\Models\StoryView;
 use App\Models\User;
@@ -27,10 +28,11 @@ class StoryController extends Controller
             ])
             ->where('user_id', $user->id)
             ->where('expires_at', '>', now())
+            ->whereNull('page_id')
             ->orderBy('created_at', 'asc')
             ->get();
 
-        $friendsStories = Story::with(['user:id,name,avatar_url'])
+        $friendsStories = Story::with(['user:id,name,avatar_url', 'page:id,name,logo_url'])
             ->withExists([
                 'views as is_seen' => function ($q) use ($user) {
                     $q->where('viewer_id', $user->id);
@@ -40,7 +42,28 @@ class StoryController extends Controller
                 $q->where('user_id', $user->id);
             }])
             ->where('user_id', '!=', $user->id)
+            ->whereNull('page_id')
             ->where('expires_at', '>', now())
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        $pagesStories = Story::with(['user:id,name,avatar_url', 'page:id,owner_id,name,logo_url'])
+            ->withExists([
+                'views as is_seen' => function ($q) use ($user) {
+                    $q->where('viewer_id', $user->id);
+                }
+            ])
+            ->withExists(['likes as is_liked' => function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            }])
+            ->whereNotNull('page_id')
+            ->where('expires_at', '>', now())
+            ->whereHas('page', function ($q) use ($user) {
+                $q->where('owner_id', $user->id)
+                    ->orWhereHas('followers', function ($followers) use ($user) {
+                        $followers->where('users.id', $user->id);
+                    });
+            })
             ->orderBy('created_at', 'asc')
             ->get();
 
@@ -48,6 +71,7 @@ class StoryController extends Controller
             'success'         => true,
             'my_stories'      => $myStories,
             'friends_stories' => $friendsStories,
+            'pages_stories'   => $pagesStories,
         ]);
     }
 
@@ -73,6 +97,17 @@ class StoryController extends Controller
         ]);
 
         $data = $request->all();
+        $page = null;
+        if ($request->filled('page_id')) {
+            $page = Page::findOrFail((int) $request->input('page_id'));
+            if ((int) $page->owner_id !== (int) $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You do not have permission to publish stories for this page'
+                ], 403);
+            }
+        }
+
         $hours = (int) ($data['expires_at'] ?? 24);
         try {
             $textContent = null;
@@ -91,7 +126,6 @@ class StoryController extends Controller
             }
 
             $publicId = $request->public_id;
-            $pageId = (int) $request->page_id;
             Story::create([
                 'user_id' => $user->id,
                 'type' => $data['type'],
@@ -101,7 +135,7 @@ class StoryController extends Controller
                 'caption' => $caption,
                 'expires_at' => now()->addHours($hours),
                 'gradient_class' => $data['gradient_class'] ?? null,
-                'page_id' => $pageId ?? null
+                'page_id' => $page?->id
             ]);
 
             return response()->json([
@@ -120,7 +154,7 @@ class StoryController extends Controller
     {
         if (!$user_id) return;
         $user = User::findOrFail($user_id);
-        $stories = Story::with(['user:id,username,avatar_url'])->withCount('views')->withExists([
+        $stories = Story::with(['user:id,username,avatar_url', 'page:id,name,logo_url'])->withCount('views')->withExists([
             'views as is_seen' => function ($q) {
                 $q->where('viewer_id', Auth::id());
             }
@@ -129,6 +163,41 @@ class StoryController extends Controller
                 $q->where('user_id', Auth::id());
             }])
             ->where('user_id', $user->id)
+            ->whereNull('page_id')
+            ->where('expires_at', '>', now())
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'stories' => $stories
+        ], 200);
+    }
+
+    public function showPage(int $page_id)
+    {
+        $page = Page::findOrFail($page_id);
+        $userId = Auth::id();
+
+        if ((int) $page->owner_id !== (int) $userId &&
+            !$page->followers()->where('users.id', $userId)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You do not have permission to view this page\'s stories'
+            ], 403);
+        }
+
+        $stories = Story::with(['user:id,name,username,avatar_url', 'page:id,owner_id,name,logo_url'])
+            ->withCount('views')
+            ->withExists([
+                'views as is_seen' => function ($q) use ($userId) {
+                    $q->where('viewer_id', $userId);
+                }
+            ])
+            ->withExists(['likes as is_liked' => function ($q) use ($userId) {
+                $q->where('user_id', $userId);
+            }])
+            ->where('page_id', $page->id)
             ->where('expires_at', '>', now())
             ->orderBy('created_at', 'asc')
             ->get();
@@ -223,6 +292,7 @@ class StoryController extends Controller
                     'resource_type' => $resourceType
                 ]);
             }
+
             $story->views()->delete();
             $story->delete();
 
@@ -346,6 +416,7 @@ class StoryController extends Controller
         $currentUserId = Auth::id();
 
         $activeStoriesQuery = Story::where('user_id', $user->id)
+            ->whereNull('page_id')
             ->where('expires_at', '>', now());
 
         $hasStories = (clone $activeStoriesQuery)->exists();

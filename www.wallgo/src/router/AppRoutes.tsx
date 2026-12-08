@@ -1,4 +1,3 @@
-import React from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Home } from '../pages/Home'
 import { SignUp } from '../pages/Auth/SignUp'
@@ -71,6 +70,7 @@ export const AppRoutes = () => {
             <Route path='/wallgo/privacy' element={<Privacy />} />
             <Route path='/wallgo/terms' element={<Terms />} />
             <Route path='/wallgo/support' element={<Support />} />
+            <Route path='/story/page/:page_id' element={<StoryViewer />} />
             <Route path='/story/:user_id' element={<StoryViewer />} />
         </Routes>
     )

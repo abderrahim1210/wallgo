@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useAuth } from '../../hooks/AuthProvider';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../services/api';
@@ -7,10 +7,14 @@ import { ChevronLeft, ChevronRight, Play, Plus, Type } from 'lucide-react';
 import type { Story } from '../../types';
 import { t } from 'i18next';
 
-interface GroupedFriendStories {
-  userId: number | string;
+const EMPTY_STORIES: Story[] = [];
+
+interface GroupedStories {
+  key: string;
+  id: number | string;
   userName: string;
   avatarUrl?: string | null;
+  isPage: boolean;
   stories: Story[];
 }
 
@@ -25,7 +29,7 @@ const StoriesBar = () => {
       withXSRFToken: true,
     });
     if (res.data?.success) return res.data;
-    return { my_stories: [], friends_stories: [] };
+    return { my_stories: [], friends_stories: [], pages_stories: [] };
   };
 
   const { data, isLoading, isError } = useQuery({
@@ -35,35 +39,58 @@ const StoriesBar = () => {
   });
 
   const myStories: Story[] = data?.my_stories ?? [];
-  const rawFriendsStories: Story[] = data?.friends_stories ?? [];
+  const rawFriendsStories: Story[] = data?.friends_stories ?? EMPTY_STORIES;
+  const rawPagesStories: Story[] = data?.pages_stories ?? EMPTY_STORIES;
 
-  const groupedFriends = useMemo<GroupedFriendStories[]>(() => {
-    const map = new Map<string | number, GroupedFriendStories>();
+  const groupedFriends = useMemo<GroupedStories[]>(() => {
+    const map = new Map<string, GroupedStories>();
 
     for (const story of rawFriendsStories) {
-      const friendUser = (story as any).user;
-      const friendId = friendUser?.id ?? (story as any).user_id;
+      const friendUser = story.user;
+      const friendId = friendUser?.id ?? story.user_id;
       if (!friendId) continue;
 
-      if (!map.has(friendId)) {
-        map.set(friendId, {
-          userId: friendId,
+      const key = `user:${friendId}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          id: friendId,
           userName: friendUser?.name ?? 'User',
           avatarUrl: friendUser?.avatar_url ?? null,
+          isPage: false,
           stories: [],
         });
       }
 
-      map.get(friendId)!.stories.push(story);
+      map.get(key)!.stories.push(story);
+    }
+
+    for (const story of rawPagesStories) {
+      const page = story.page;
+      if (!page?.id) continue;
+
+      const key = `page:${page.id}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          id: page.id,
+          userName: page.name,
+          avatarUrl: page.logo_url,
+          isPage: true,
+          stories: [],
+        });
+      }
+
+      map.get(key)!.stories.push(story);
     }
 
     return Array.from(map.values()).sort((a, b) => {
-      const aHasUnseen = a.stories.some((s: any) => !s.is_seen);
-      const bHasUnseen = b.stories.some((s: any) => !s.is_seen);
+      const aHasUnseen = a.stories.some((s) => !s.is_seen);
+      const bHasUnseen = b.stories.some((s) => !s.is_seen);
       if (aHasUnseen === bHasUnseen) return 0;
       return aHasUnseen ? -1 : 1;
     });
-  }, [rawFriendsStories]);
+  }, [rawFriendsStories, rawPagesStories]);
 
   const onSelect = (id: number | string) => {
     navigate(`/story/${id}`);
@@ -81,12 +108,10 @@ const StoriesBar = () => {
     });
   };
 
-  const latestMyStory: any = myStories[myStories.length - 1];
+  const latestMyStory = myStories[myStories.length - 1];
 
   const handleMyStoryClick = () => {
     if (myStories.length > 0) {
-      const firstUnseen: any =
-        myStories.find((s: any) => !s.is_seen) ?? myStories[0];
       onSelect(user.id);
       return;
     }
@@ -186,15 +211,15 @@ const StoriesBar = () => {
         </div>
 
         {groupedFriends.map((group) => {
-          const firstStory: any =
-            group.stories.find((s: any) => !s.is_seen) ?? group.stories[0];
-          const hasUnseen = group.stories.some((s: any) => !s.is_seen);
+          const firstStory =
+            group.stories.find((s) => !s.is_seen) ?? group.stories[0];
+          const hasUnseen = group.stories.some((s) => !s.is_seen);
 
           return (
             <button
-              key={group.userId}
+              key={group.key}
               type="button"
-              onClick={() => onSelect(group.userId)}
+              onClick={() => navigate(group.isPage ? `/story/page/${group.id}` : `/story/${group.id}`)}
               className="group relative flex h-52 w-32 shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/85 bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--special-purple)]/50 hover:shadow-lg hover:shadow-[var(--special-purple)]/10 focus:outline-none focus:ring-2 focus:ring-[var(--special-purple)] dark:border-slate-800 dark:bg-[#19202e]"
             >
               {firstStory?.type === 'text' ? (
@@ -248,6 +273,9 @@ const StoriesBar = () => {
                 <p className="line-clamp-1 text-xs font-semibold tracking-tight drop-shadow-sm">
                   {group.userName}
                 </p>
+                {group.isPage && (
+                  <p className="text-[10px] font-medium text-white/75">{t('common.pages')}</p>
+                )}
               </div>
             </button>
           );

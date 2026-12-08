@@ -197,11 +197,13 @@ export interface DocumentAttachment {
 export type Story = {
     id: number;
     user_id: number;
+    page_id?: number | null;
     type: 'text' | 'image' | 'video',
     media_url?: string;
     text_content?: string;
     caption?: string;
     expires_at: string;
+    gradient_class?: string;
     user: {
         id: number;
         name: string;
@@ -212,6 +214,13 @@ export type Story = {
     hasUnseen: boolean;
     created_at: string;
     is_liked: boolean;
+    is_seen: boolean;
+    page?: {
+        id: number;
+        owner_id: number;
+        name: string;
+        logo_url: string;
+    } | null;
 }
 
 export type StoryType = 'video' | 'image' | 'text';

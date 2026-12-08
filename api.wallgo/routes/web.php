@@ -301,6 +301,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('/stories')->group(function () {
         Route::get('/', [StoryController::class, 'index']);
         Route::post('/create', [StoryController::class, 'create']);
+        Route::get('/page/{page_id}', [StoryController::class, 'showPage']);
         Route::get('/{user_id}', [StoryController::class, 'show']);
         Route::delete('/{id}', [StoryController::class, 'destroy']);
         Route::post('/{id}/view', [StoryController::class, 'incrementView']);

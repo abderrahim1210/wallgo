@@ -29,7 +29,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   storiesList,
   onReact,
 }) => {
-  const { user_id } = useParams<{ user_id: string }>();
+  const { user_id, page_id } = useParams<{ user_id: string; page_id: string }>();
   const navigate = useNavigate();
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
@@ -43,12 +43,14 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const m = useMoment();
   const { user } = useAuth()!;
   const queryClient = useQueryClient();
+  const storyQueryKey = ['stories-viewer', page_id ? `page-${page_id}` : user_id] as const;
 
   const { data, isLoading } = useQuery({
-    queryKey: ['stories-viewer', user_id],
-    enabled: Boolean(user_id) && (!storiesList || storiesList.length === 0),
+    queryKey: storyQueryKey,
+    enabled: Boolean(page_id || user_id) && (!storiesList || storiesList.length === 0),
     queryFn: async () => {
-      const res = await api.get(`/stories/${user_id}`, {
+      const url = page_id ? `/stories/page/${page_id}` : `/stories/${user_id}`;
+      const res = await api.get(url, {
         withCredentials: true,
         withXSRFToken: true,
       });
@@ -71,7 +73,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     setActiveIndex(0);
     setProgress(0);
     setIsReacted(false);
-  }, [user_id]);
+  }, [user_id, page_id]);
 
   const currentStory: any = allStories[activeIndex] ?? null;
 
@@ -224,7 +226,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               ? res.data.is_liked
               : nextState;
         setIsReacted(serverLiked);
-        queryClient.setQueryData<Story[]>(['stories-viewer', user_id], (old) => {
+        queryClient.setQueryData<Story[]>(storyQueryKey, (old) => {
           if (!Array.isArray(old)) return old;
           return old.map((s: any) =>
             s.id === currentStory.id ? { ...s, is_liked: serverLiked } : s
@@ -282,8 +284,8 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   }
 
   const authorName =
-    currentStory.user?.name || currentStory.user?.username || 'WallGo User';
-  const avatarUrl = currentStory.user?.avatar_url || '/icons/avatar1.svg';
+    currentStory.page?.name || currentStory.user?.name || currentStory.user?.username || 'WallGo User';
+  const avatarUrl = currentStory.page?.logo_url || currentStory.user?.avatar_url || '/icons/avatar1.svg';
   const gradientClass =
     currentStory.gradient_class ||
     'bg-gradient-to-br from-[#0078ff] via-blue-600 to-indigo-700';
@@ -332,7 +334,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
             setDeletedIds((prev) => new Set(prev).add(idDeleted));
 
             queryClient.invalidateQueries({ queryKey: [`stories-${user?.id}-all`] });
-            queryClient.invalidateQueries({ queryKey: ['stories-viewer', user_id] });
+            queryClient.invalidateQueries({ queryKey: storyQueryKey });
 
             const remainingCount = allStories.length - 1;
             if (remainingCount <= 0) {

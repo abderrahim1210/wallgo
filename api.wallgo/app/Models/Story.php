@@ -14,7 +14,8 @@ class Story extends Model
         'caption',
         'expires_at',
         'public_id',
-        'page_id'
+        'page_id',
+        'gradient_class',
     ];
 
     public function user()
