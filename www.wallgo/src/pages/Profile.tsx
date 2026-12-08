@@ -5,7 +5,7 @@ import { PostGrid } from '../templates/PostGrid'
 import type { Post } from '../types'
 import { Helmet } from 'react-helmet-async'
 import { FiCalendar, FiHeart, FiMapPin } from 'react-icons/fi'
-import { Clapperboard, Edit3, FileText, Flag, Link, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share, Share2, Trash2, Users, VenusAndMars } from 'lucide-react'
+import { Clapperboard, Edit3, FileText, Flag, Image, Link, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share, Share2, Trash2, Users, VenusAndMars } from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import ModalTemplate from '../templates/ModalTemplate'
 import { useModal } from '../hooks/ModalProvider'
@@ -231,6 +231,7 @@ export const Profile = () => {
                     </ModalTemplate>
                 )
             }
+
             {
                 isLoading ? (
                     <Skeleton type='profile' />
@@ -258,35 +259,44 @@ export const Profile = () => {
                                     <div className="flex items-end gap-4">
                                         <Gallery items={[{ src: profile?.avatar_url ?? '/icons/avatar1.svg', alt: t('common.avatar') }]}>
                                             {(openMedia) => (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        if (isExist && profile?.id) {
-                                                            navigate(`/story/${profile.id}`);
-                                                        } else {
-                                                            openMedia(0);
-                                                        }
-                                                    }}
-                                                    aria-label={t('common.avatar')}
-                                                    className={`relative h-28 w-28 shrink-0 overflow-hidden rounded-full md:h-36 md:w-36 ${isExist
-                                                        ? hasUnseen
-                                                            ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
-                                                            : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
-                                                        : 'cursor-zoom-in shadow-md'
-                                                        }`}
-                                                >
-                                                    <div
-                                                        className={`h-full w-full overflow-hidden rounded-full ${isExist ? 'bg-white p-[2px] dark:bg-gray-900' : ''
-                                                            }`}
-                                                    >
-                                                        <img
-                                                            src={profile?.avatar_url ?? '/icons/avatar1.svg'}
-                                                            alt=""
-                                                            className={`h-full w-full rounded-full object-cover ${isExist ? '' : 'border-4 border-white dark:border-gray-900'
+                                                <DropdownMenu
+                                                    trigger={
+                                                        <button
+                                                            type="button"
+                                                            aria-label={t('common.avatar')}
+                                                            className={`relative h-28 w-28 shrink-0 overflow-hidden rounded-full md:h-36 md:w-36 ${isExist
+                                                                ? hasUnseen
+                                                                    ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                                                                    : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
+                                                                : 'cursor-pointer shadow-md'
                                                                 }`}
-                                                        />
-                                                    </div>
-                                                </button>
+                                                        >
+                                                            <div
+                                                                className={`h-full w-full overflow-hidden rounded-full ${isExist ? 'bg-white p-[2px] dark:bg-gray-900' : ''
+                                                                    }`}
+                                                            >
+                                                                <img
+                                                                    src={profile?.avatar_url ?? '/icons/avatar1.svg'}
+                                                                    alt=""
+                                                                    className={`h-full w-full rounded-full object-cover ${isExist ? '' : 'border-4 border-white dark:border-gray-900'
+                                                                        }`}
+                                                                />
+                                                            </div>
+                                                        </button>
+                                                    }
+                                                    items={[
+                                                        {
+                                                            label: t('profile.showPhotoProfile'),
+                                                            icon: <Image className="w-4 h-4 text-[var(--special-purple)]" />,
+                                                            onClick: () => openMedia(0),
+                                                        },
+                                                        ...(isExist && profile?.id ? [{
+                                                            label: t('profile.showStory'),
+                                                            icon: <StoryIcon className="w-4 h-4 text-[var(--special-purple)]" />,
+                                                            onClick: () => navigate(`/story/${profile.id}`),
+                                                        }] : []),
+                                                    ]}
+                                                />
                                             )}
                                         </Gallery>
                                         <div className="">

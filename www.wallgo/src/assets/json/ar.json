@@ -329,7 +329,9 @@
     "all": "الكل",
     "videos": "الفيديوهات",
     "about": "حول",
-    "visitors": "من الزوار"
+    "visitors": "من الزوار",
+    "showPhotoProfile":"اضهار الصورة الشخصية",
+    "showStory":"اضهار القصة"
   },
   "editProfile": {
     "title": "تعديل الملف الشخصي",

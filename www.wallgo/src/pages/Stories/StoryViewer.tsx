@@ -290,6 +290,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     currentStory.gradient_class ||
     'bg-gradient-to-br from-[#0078ff] via-blue-600 to-indigo-700';
 
+  const redirectToProfile = currentStory?.page?.id ? `/pages/${currentStory?.page?.id}` : `/profile/${currentStory?.user?.id}/${currentStory?.user?.username}`;
 
   const storyOptions = [
     {
@@ -481,20 +482,14 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
           <div className="pointer-events-auto flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-[#0078ff]">
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={authorName}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#0078ff] text-xs font-bold">
-                    {authorName.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
+                <img
+                  src={avatarUrl ?? '/icons/avatar1.svg'}
+                  alt={authorName}
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold">{authorName}</p>
+                <p className="truncate text-xs font-semibold cursor-pointer" onClick={() => navigate(redirectToProfile)}>{authorName}</p>
                 <p className="text-[10px] text-white/70">
                   {m(currentStory.created_at).fromNow()}
                 </p>

@@ -329,7 +329,9 @@
     "group_question_label": "Group Question",
     "all": "All",
     "videos": "Videos",
-    "about": "About"
+    "about": "About",
+    "showPhotoProfile":"Show photo profile",
+    "showStory":"Show story"
   },
   "editProfile": {
     "title": "Edit Profile",
