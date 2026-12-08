@@ -32,6 +32,7 @@ import type { Call, CallPeer, CallType, SignalMessage } from '../../types';
 import { IncomingCallModal } from './IncomingCallModal';
 import { ActiveCallModal } from './ActiveCallModal';
 import useRingtone from '../../hooks/useRingtone';
+import useHasStories from '../Stories/useHasStories';
 
 export type StateParams = {
     conversation: Conversation,
@@ -929,6 +930,8 @@ export const Messenger = () => {
         );
     };
 
+    const { isExist, hasUnseen } = useHasStories({ user_id: activeChat?.user?.id });
+
     return (
         <>
             {callState === 'ringing' && activePeer && (
@@ -1041,7 +1044,12 @@ export const Messenger = () => {
                                             <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
                                         </button>
                                         <span className="relative shrink-0">
-                                            <img src={activeChat?.user?.avatar_url ?? '/icons/avatar1.svg'} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" />
+                                            <img src={activeChat?.user?.avatar_url ?? '/icons/avatar1.svg'} alt="" className={`h-11 w-11 rounded-full object-cover ring-2 ring-white dark:ring-gray-800 ${isExist
+                                                ? hasUnseen
+                                                    ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                                                    : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
+                                                : 'cursor-zoom-in shadow-md'
+                                                }`} />
                                             {activeChatPresence?.isOnline && <span className="absolute bottom-0 end-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-gray-900" />}
                                         </span>
                                         <div className="min-w-0">

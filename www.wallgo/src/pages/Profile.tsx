@@ -5,7 +5,7 @@ import { PostGrid } from '../templates/PostGrid'
 import type { Post } from '../types'
 import { Helmet } from 'react-helmet-async'
 import { FiCalendar, FiHeart, FiMapPin } from 'react-icons/fi'
-import { Edit3, FileText, Flag, Link, Lock, MoreHorizontal, Pencil, PlusSquare, Settings, Share, Share2, Trash2, Users, VenusAndMars } from 'lucide-react'
+import { Clapperboard, Edit3, FileText, Flag, Link, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share, Share2, Trash2, Users, VenusAndMars } from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import ModalTemplate from '../templates/ModalTemplate'
 import { useModal } from '../hooks/ModalProvider'
@@ -13,7 +13,6 @@ import axios from 'axios'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { EmptyContent } from '../components/EmptyContent'
 import { useAuth } from '../hooks/AuthProvider'
-import toast from 'react-hot-toast'
 import { FollowUser } from '../components/FollowUser'
 import { useFollow } from '../hooks/useFollow'
 import Spinner from '../templates/Spinner'
@@ -25,6 +24,7 @@ import { Report } from '../components/Report'
 import { useTranslation } from 'react-i18next'
 import Gallery from '../templates/Gallery'
 import useHasStories from './Stories/useHasStories'
+import StoryIcon from '../Icons/StoryIcon'
 
 interface User {
     id: number;
@@ -164,6 +164,24 @@ export const Profile = () => {
         }
     }
 
+    const createOptions = [
+        {
+            label: t('common.createPost'),
+            icon: <PlusIcon className="w-4 h-4 text-[var(--special-purple)]" />,
+            onClick: () => { navigate('/create_post') },
+        },
+        {
+            label: t('common.createStory'),
+            icon: <StoryIcon className="w-4 h-4 text-[var(--special-purple)]" />,
+            onClick: () => { navigate('/create_story') },
+        },
+        {
+            label: t('common.createReel'),
+            icon: <Clapperboard className="w-4 h-4 text-[var(--special-purple)]" />,
+            onClick: () => { navigate('/create_reel') },
+        },
+    ];
+
     const { isExist, hasUnseen } = useHasStories({ user_id: profile?.id });
 
     return (
@@ -244,17 +262,17 @@ export const Profile = () => {
                                                     type="button"
                                                     onClick={() => {
                                                         if (isExist && profile?.id) {
-                                                            navigate(`/stories/${profile.id}`);
+                                                            navigate(`/story/${profile.id}`);
                                                         } else {
                                                             openMedia(0);
                                                         }
                                                     }}
                                                     aria-label={t('common.avatar')}
                                                     className={`relative h-28 w-28 shrink-0 overflow-hidden rounded-full md:h-36 md:w-36 ${isExist
-                                                            ? hasUnseen
-                                                                ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
-                                                                : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
-                                                            : 'cursor-zoom-in shadow-md'
+                                                        ? hasUnseen
+                                                            ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                                                            : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
+                                                        : 'cursor-zoom-in shadow-md'
                                                         }`}
                                                 >
                                                     <div
@@ -288,13 +306,17 @@ export const Profile = () => {
                                                 >
                                                     <Pencil className='w-5 h-5 text-[var(--special-purple)]' />
                                                 </button>
-                                                <button
-                                                    onClick={() => navigate('/create_post')}
-                                                    className="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition shadow-sm cursor-pointer flex items-center justify-center"
-                                                    title={t('profile.create_post_for_profile')}
-                                                >
-                                                    <PlusSquare className='w-5 h-5 text-indigo-600 dark:text-indigo-400' />
-                                                </button>
+                                                <DropdownMenu
+                                                    trigger={
+                                                        <button
+                                                            className="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition shadow-sm cursor-pointer flex items-center justify-center"
+                                                            title={t('profile.create_post_for_profile')}
+                                                        >
+                                                            <PlusSquare className='w-5 h-5 text-indigo-600 dark:text-indigo-400' />
+                                                        </button>
+                                                    }
+                                                    items={createOptions}
+                                                />
                                                 <button
                                                     onClick={() => {
                                                         openModal('pages')

@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
 import WallPulseIcon from '../Icons/WallPulseIcon';
+import useHasStories from '../pages/Stories/useHasStories';
 
 interface ReelCardProps {
     reel: Reel;
@@ -159,6 +160,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
             console.error(err?.response.data);
         }
     }
+
+    const { isExist, hasUnseen } = useHasStories({ user_id: reel.user?.id });
     return (
         <div
             key={reel.id}
@@ -237,7 +240,12 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
 
             <div className="relative z-20 p-4 text-white space-y-2.5 pb-6">
                 <div className="flex items-center space-x-3">
-                    <img src={reel?.reelable?.logo_url || reel?.user?.avatar_url} alt={t('feed.userAvatar')} className="w-9 h-9 rounded-full object-cover border border-white/20" onContextMenu={(e) => e.preventDefault()} />
+                    <img src={reel?.reelable?.logo_url || reel?.user?.avatar_url} alt={t('feed.userAvatar')} className={`w-9 h-9 rounded-full object-cover border border-white/20 ${!reel?.reelable?.id && isExist
+                        ? hasUnseen
+                            ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                            : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
+                        : 'cursor-zoom-in shadow-md'
+                        }`} onContextMenu={(e) => e.preventDefault()} />
                     <div>
                         <h4 className="font-semibold text-sm cursor-pointer hover:underline w-[150px]" onClick={() => navigate(`${reel?.is_owner ? '/account/profile' : `/profile/${reel.user.id}/${reel.user.username}`}`)}>{reel?.reelable?.name ? t('feed.postedInGroup', { username: reel?.user?.name, group: reel?.reelable?.name }) : reel.user.name}</h4>
                         <p className="text-xs text-gray-300 dark:text-gray-400">@{reel.user.username}</p>

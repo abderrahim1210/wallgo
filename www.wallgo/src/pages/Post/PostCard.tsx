@@ -214,7 +214,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         }
     };
 
-    const { isExist } = useHasStories({ user_id: post.user?.id });
+    const { isExist, hasUnseen } = useHasStories({ user_id: post.user?.id });
 
     return (
         <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-sm mb-6 transition-all duration-200 hover:shadow-md" ref={postRef}>
@@ -229,7 +229,12 @@ export const PostCard: React.FC<PostCardProps> = ({
                                 className="w-10 h-10 rounded-full object-cover border border-purple-100 dark:border-purple-900/60"
                             />
                         ) : (
-                            <button onClick={() => isExist ? navigate(`/story/${post.user?.id}`) : {}} className={`rounded-full ${isExist ? 'bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[2px] shadow-md' : 'shadow-md'}`}>
+                            <button onClick={() => isExist ? navigate(`/story/${post.user?.id}`) : {}} className={`rounded-full ${isExist
+                                                            ? hasUnseen
+                                                                ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3px] shadow-md'
+                                                                : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
+                                                            : 'cursor-zoom-in shadow-md'
+                                                        }`}>
                                 <img
                                     src={post?.user?.avatar_url || '/icons/avatar1.svg'}
                                     alt={t('common.profile')}

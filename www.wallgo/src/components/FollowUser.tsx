@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/AuthProvider';
 import { useTranslation } from 'react-i18next';
+import useHasStories from '../pages/Stories/useHasStories';
 
 interface User {
     id: number;
@@ -32,13 +33,20 @@ export const FollowUser: React.FC<FollowUserProps> = ({ user, onFollow, closeMod
         closeModal?.();
         navigate(0);
     }
+
+    const { isExist, hasUnseen } = useHasStories({ user_id: user?.id });
     return (
         <div className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200">
             <div className="flex items-center gap-3 min-w-0">
                 <img
                     src={user?.avatar_url || '/icons/avatar1.svg'}
                     alt={user?.name}
-                    className="w-12 h-12 rounded-full object-cover border border-gray-100 dark:border-gray-800 flex-shrink-0"
+                    className={`w-12 h-12 rounded-full object-cover border border-gray-100 dark:border-gray-800 flex-shrink-0 ${isExist
+                        ? hasUnseen
+                            ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                            : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
+                        : 'cursor-zoom-in shadow-md'
+                        }`}
                 />
                 <div className="flex flex-col min-w-0">
                     <h4 className="text-sm font-bold text-gray-900 dark:text-gray-100 truncate hover:underline cursor-pointer" onClick={() => preview()}>

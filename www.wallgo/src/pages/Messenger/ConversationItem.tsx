@@ -14,6 +14,7 @@ import { Report } from '../../components/Report';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePresence } from '../../hooks/usePresence';
 import type { Call } from '../../types';
+import useHasStories from '../Stories/useHasStories';
 
 
 export type Conversation = {
@@ -159,6 +160,8 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
     };
 
     const callPreviewLabel = getCallPreviewLabel();
+
+    const { isExist, hasUnseen } = useHasStories({ user_id: conversation.user?.id });
     return (
         <div className='relative'>
             {
@@ -179,7 +182,12 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
                     }`}
             >
                 <span className="relative shrink-0">
-                    <img src={conversation?.user?.avatar_url || '/icons/avatar1.svg'} alt="" className="h-12 w-12 rounded-full object-cover ring-2 ring-white/80 dark:ring-gray-800" />
+                    <img src={conversation?.user?.avatar_url || '/icons/avatar1.svg'} alt="avatar" className={`h-12 w-12 rounded-full object-cover ring-2 ring-white/80 dark:ring-gray-800 ${isExist
+                        ? hasUnseen
+                            ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                            : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
+                        : 'cursor-zoom-in shadow-md'
+                        }`} />
                     {isOnline && (
                         <span className="absolute bottom-0 end-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500 dark:border-gray-900" />
                     )}
