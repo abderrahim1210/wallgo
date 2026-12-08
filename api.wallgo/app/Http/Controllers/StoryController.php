@@ -68,7 +68,8 @@ class StoryController extends Controller
             'caption' => ['nullable', 'string', 'max:355'],
             'media_url' => ['nullable', 'required_if:type,image,video', 'max:51200'],
             'expires_at' => ['nullable', 'string', 'in:12,24'],
-            'public_id' => ['nullable', 'string', 'required_with:media_url']
+            'public_id' => ['nullable', 'string', 'required_with:media_url'],
+            'page_id' => ['nullable', 'integer', 'exists:pages,id']
         ]);
 
         $data = $request->all();
@@ -88,7 +89,9 @@ class StoryController extends Controller
             if (!empty(trim($data['media_url']))) {
                 $mediaUrl = (string) trim($data['media_url']);
             }
+
             $publicId = $request->public_id;
+            $pageId = (int) $request->page_id;
             Story::create([
                 'user_id' => $user->id,
                 'type' => $data['type'],
@@ -97,7 +100,8 @@ class StoryController extends Controller
                 'text_content' => $textContent,
                 'caption' => $caption,
                 'expires_at' => now()->addHours($hours),
-                'gradient_class' => $data['gradient_class'] ?? null
+                'gradient_class' => $data['gradient_class'] ?? null,
+                'page_id' => $pageId ?? null
             ]);
 
             return response()->json([

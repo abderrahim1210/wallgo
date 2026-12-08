@@ -24,6 +24,7 @@ import PostsGrid from '../templates/PostsGrid';
 import FollowersPageGroup from '../components/FollowersPageGroup';
 import Gallery from '../templates/Gallery';
 import type { Post, Reel } from '../types';
+import StoryIcon from '../Icons/StoryIcon';
 
 export const PageProfile = () => {
     const { id } = useParams();
@@ -129,6 +130,11 @@ export const PageProfile = () => {
             label: t('profile.create_post_for_page'),
             icon: <PlusIcon className="w-4 h-4 text-[var(--special-purple)]" />,
             onClick: () => { navigate('/create_post', { state: { pageId: page?.id, contentGroup: '', pageName: page?.name } }) },
+        },
+        {
+            label: t('profile.create_story_for_page'),
+            icon: <StoryIcon className="w-4 h-4 text-[var(--special-purple)]" />,
+            onClick: () => { navigate('/create_story', { state: { pageId: page?.id, contentGroup: '', pageName: page?.name } }) },
         },
         {
             label: t('profile.create_reel_for_page'),

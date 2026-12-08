@@ -13,7 +13,7 @@ class Page extends Model
         'description',
         'logo_url',
         'banner_url',
-        'category'
+        'category',
     ];
 
     public function reports()
@@ -34,6 +34,11 @@ class Page extends Model
     public function posts()
     {
         return $this->morphMany(Post::class, 'postable');
+    }
+
+    public function stories()
+    {
+        return $this->hasMany(Story::class);
     }
 
     // #[Override]

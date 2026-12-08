@@ -13,7 +13,8 @@ class Story extends Model
         'text_content',
         'caption',
         'expires_at',
-        'public_id'
+        'public_id',
+        'page_id'
     ];
 
     public function user()
@@ -39,5 +40,10 @@ class Story extends Model
     public function likes()
     {
         return $this->morphMany(Like::class, 'liketable');
+    }
+
+    public function page()
+    {
+        return $this->belongsTo(Page::class);
     }
 }

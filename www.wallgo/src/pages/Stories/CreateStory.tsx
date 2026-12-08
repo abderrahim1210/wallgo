@@ -10,7 +10,7 @@ import axios from 'axios'
 import { cloudName } from '../CreateReel'
 import { api } from '../../services/api'
 import toast from 'react-hot-toast'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 interface CreateStoryPayload {
     type: StoryType;
@@ -69,6 +69,10 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const navigate = useNavigate();
+
+    const location = useLocation();
+    const pageId = location.state?.pageId ?? null;
+    const pageName = location.state?.pageName ?? null;
 
     useEffect(() => {
         return () => {
@@ -169,6 +173,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
             formData.append('gradient_class', String(payload.gradientClass));
             formData.append('media_url', fileUrl);
             formData.append('public_id', publicId);
+            if (pageId) formData.append('page_id', pageId);
 
             const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
@@ -235,7 +240,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                 <StoryIcon className='h-5 w-5' />
                             </span>
                             <div>
-                                <h1 className="text-lg font-bold tracking-tight">Create Story</h1>
+                                <h1 className="text-lg font-bold tracking-tight">{t('common.createStory')} {pageName ? t('common.toPage', { name: pageName }) : ''}</h1>
                                 <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                     <Clock className="h-3.5 w-3.5" />
                                     {t('story.visible')}
@@ -421,7 +426,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                             maxLength={140}
                                             value={caption}
                                             onChange={(e) => setCaption(e.target.value)}
-                                            placeholder="Add a short caption..."
+                                            placeholder={t('story.addShortCaption')}
                                             className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--special-purple)] focus:outline-none focus:ring-2 focus:ring-[var(--special-purple)]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                                         />
                                     </div>
@@ -457,7 +462,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                         className={`flex h-full w-full items-center justify-center p-5 text-center ${selectedGradient}`}
                                     >
                                         <p className="break-words text-base font-bold leading-relaxed drop-shadow">
-                                            {textContent.trim() || 'Your story text will appear here...'}
+                                            {textContent.trim() || t('story.textStory')}
                                         </p>
                                     </div>
                                 ) : storyType === 'video' && previewUrl ? (
