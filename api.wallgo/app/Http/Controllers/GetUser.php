@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Follow;
 use App\Models\Post;
 use App\Models\ProfileView;
+use App\Models\Reel;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -61,16 +62,8 @@ class GetUser extends Controller
         $user_id = empty($id) ? $authenticated_user : $id;
 
         try {
-            $getPosts = false;
+            $getPosts = $this->checkFollow($user_id, $authenticated_user);
             $posts = [];
-            if ($user_id !== Auth::id()) {
-                $existingFollow = Follow::where('following_id', $user_id)->where('follower_id', $authenticated_user)->exists();
-                if ($existingFollow) {
-                    $getPosts = true;
-                }
-            } else {
-                $getPosts = true;
-            }
             if ($getPosts) {
                 $posts = Post::with(['user:id,name,username,avatar_url', 'postable:id,name,logo_url'])->withCount(['likes', 'comments'])
                     ->withExists(['likes as is_liked' => function ($q) use ($authenticated_user) {
@@ -87,7 +80,7 @@ class GetUser extends Controller
             }
             return response()->json([
                 'success' => true,
-                'posts' => $posts
+                'posts' => $posts,
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -95,6 +88,49 @@ class GetUser extends Controller
                 'message' => 'Failed : ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    public function getReels($id = null)
+    {
+        $authenticated_user = Auth::id();
+        $user_id = empty($id) ? $authenticated_user : $id;
+
+        try {
+            $getPosts = $this->checkFollow($user_id, $authenticated_user);
+            $reels = [];
+
+            if ($getPosts) {
+                $reels = Reel::with(['user:id,username,name,avatar_url', 'comments', 'reelable:id,name,owner_id,logo_url'])
+                    ->where('user_id', $user_id)
+                    ->whereNull('reelable_id')
+                    ->latest()
+                    ->paginate(10);
+            }
+            return response()->json([
+                'success' => true,
+                'reels' => $reels
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed : ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    private function checkFollow(int $userId, ?int $authId): bool
+    {
+        if (!$authId) {
+            return false;
+        }
+
+        if ((int) $userId === (int) $authId) {
+            return true;
+        }
+
+        return Follow::where('following_id', $userId)
+            ->where('follower_id', $authId)
+            ->exists();
     }
 
     public function incrementViews(string $id)

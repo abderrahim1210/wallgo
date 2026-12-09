@@ -116,6 +116,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/my_posts', [GetUser::class, 'getPosts']);
 
     Route::get('/get_posts/{id?}', [GetUser::class, 'getPosts']);
+    Route::get('/get_reels/{id?}', [GetUser::class, 'getReels']);
 
     Route::get('/pages', [PageController::class, 'index']);
 

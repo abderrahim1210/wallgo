@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, type FC } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { FaCalendarAlt, FaCamera, FaEnvelope, FaGlobe, FaMapMarkerAlt, FaPhone, FaUserEdit, FaUsers, FaVenusMars } from 'react-icons/fa'
 import { PostGrid } from '../templates/PostGrid'
-import type { Post } from '../types'
+import type { Post, Reel } from '../types'
 import { Helmet } from 'react-helmet-async'
 import { FiCalendar, FiHeart, FiMapPin } from 'react-icons/fi'
 import { Clapperboard, Edit3, FileText, Flag, Image, Link, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share, Share2, Trash2, Users, VenusAndMars } from 'lucide-react'
@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next'
 import Gallery from '../templates/Gallery'
 import useHasStories from './Stories/useHasStories'
 import StoryIcon from '../Icons/StoryIcon'
+import PostsGrid from '../templates/PostsGrid'
 
 interface User {
     id: number;
@@ -71,11 +72,21 @@ export const Profile = () => {
         }
     }
 
-    const fetchPosts = async () => {
+    const fetchPosts = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
             const url = id ? `${api_url}/get_posts/${id}` : `${api_url}/get_posts`;
-            const res = await axios.get(url, { withCredentials: true, withXSRFToken: true });
+            const res = await axios.get(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.posts;
+        } catch (err: any) {
+            console.error(err?.response.data);
+            throw err;
+        }
+    }
+    const fetchReels = async ({ pageParam = 1 }: { pageParam?: number }) => {
+        try {
+            const url = id ? `${api_url}/get_reels/${id}` : `${api_url}/get_reels`;
+            const res = await axios.get(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            if (res.data.success) return res.data.reels;
         } catch (err: any) {
             console.error(err?.response.data);
             throw err;
@@ -88,7 +99,7 @@ export const Profile = () => {
     });
 
     const { data: ps, isLoading: postsLoading, isError: postsError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-        queryKey: ['posts'],
+        queryKey: ['posts', id ?? 'self'],
         queryFn: fetchPosts,
         getNextPageParam: (lastPage: any) => {
             if (lastPage.current_page < lastPage.last_page) {
@@ -98,9 +109,20 @@ export const Profile = () => {
         },
         initialPageParam: 1
     });
+    const { data: rls, isLoading: reelsLoading, isError: reelsError, isFetchingNextPage: isFetchingNextPageReels, hasNextPage: hasNextPageReels, fetchNextPage: fetchNextPageReels } = useInfiniteQuery({
+        queryKey: ['personal_reels', id ?? 'self'],
+        queryFn: fetchReels,
+        getNextPageParam: (lastPage: any) => {
+            if (lastPage?.current_page < lastPage?.last_page) {
+                return lastPage.current_page + 1;
+            }
+            return undefined;
+        },
+        initialPageParam: 1,
+    });
     const posts_list: Post[] = ps?.pages.flatMap((page: any) => page?.data || []) || [];
-
-
+    const reels: Reel[] = rls?.pages.flatMap((reel: any) => reel?.data || []) || [];
+    const videos = posts_list.filter(post => post?.media_url?.includes('video'));
 
     const profile: User = data?.user;
     const stats = data?.stats || [];
@@ -184,6 +206,8 @@ export const Profile = () => {
     ];
 
     const { isExist, hasUnseen } = useHasStories({ user_id: profile?.id });
+
+    const [activeTab, setActiveTab] = useState<'posts' | 'videos' | 'reels'>('posts');
 
     return (
         <MainLayout>
@@ -418,18 +442,61 @@ export const Profile = () => {
                                 </div>
                             </div>
                         </div>
+                        <div className='flex space-x-2 border-b border-gray-100 dark:border-gray-800 pb-3 mb-3 mt-3'>
+                            <button
+                                onClick={() => setActiveTab('posts')}
+                                className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'posts' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                            >
+                                {t('profile.posts')}
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('reels')}
+                                className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'reels' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                            >
+                                {t('profile.reels')}
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('videos')}
+                                className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'videos' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                            >
+                                {t('profile.videos')}
+                            </button>
+                        </div>
                         <div className='mt-3'>
                             {
-                                !posts_list ? (
-                                    <Spinner text={t('profile.wait_for_posts')} type='mini' />
-                                ) : (
-                                    posts_list?.length > 0 ? (
-                                        <PostGrid isLoading={postsLoading} posts={posts_list} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} />
-                                    ) : (profile?.visibility === 'private' && user?.id !== profile?.id) ? (
-                                        <EmptyContent icon={<Lock />} text={t('auth.account_private')} />
-                                    ) : (
-                                        <EmptyContent icon={<FileText />} text={t('feed.noPostsYet')} />
-                                    )
+                                activeTab === 'posts' && (
+                                    <div className="space-y-6">
+                                        {posts_list?.length > 0 && (
+                                            <div>
+                                                <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.posts')}</h3>
+                                                <PostGrid posts={posts_list} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
+                                            </div>
+                                        )}
+                                    </div>
+                                )
+                            }
+
+                            {
+                                activeTab === 'reels' && (
+                                    <div className='space-y-6'>
+                                        {reels?.length > 0 && (
+                                            <div>
+                                                <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.reels')}</h3>
+                                                <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} isLoading={reelsLoading} />
+                                            </div>
+                                        )}
+                                    </div>
+                                )
+                            }
+
+                            {
+                                activeTab === 'videos' && (
+                                    <div className='space-y-6'>
+                                        <div>
+                                            <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.videos')}</h3>
+                                            <PostGrid posts={videos} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
+                                        </div>
+                                    </div>
                                 )
                             }
                         </div>
