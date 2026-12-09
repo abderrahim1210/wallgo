@@ -15,7 +15,7 @@ class AlertDeletePostFromOwner extends Notification
     /**
      * Create a new notification instance.
      */
-    public function __construct($group,$content)
+    public function __construct($group, $content)
     {
         $this->group = $group;
         $this->content = $content;
@@ -43,6 +43,11 @@ class AlertDeletePostFromOwner extends Notification
             'user_name' => $this->group->name,
             'user_avatar' => $this->group->logo_url,
             'type' => 'rejected',
+            'message_key' => 'notifications.group_post_deleted',
+            'message_params' => [
+                'content' => $this->content,
+                'group' => $this->group->name,
+            ],
             'message' => "Your post '$this->content' was deleted from {$this->group->name}"
         ];
     }

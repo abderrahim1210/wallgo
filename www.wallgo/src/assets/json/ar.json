@@ -44,7 +44,7 @@
     "previousMedia": "العنصر السابق",
     "nextMedia": "العنصر التالي",
     "wait": "انتظر بضع ثوانٍ...",
-    "toPage":"لصفحة {{name}}"
+    "toPage": "لصفحة {{name}}"
   },
   "auth": {
     "back": "رجوع",
@@ -330,8 +330,8 @@
     "videos": "الفيديوهات",
     "about": "حول",
     "visitors": "من الزوار",
-    "showPhotoProfile":"اضهار الصورة الشخصية",
-    "showStory":"اضهار القصة"
+    "showPhotoProfile": "اضهار الصورة الشخصية",
+    "showStory": "اضهار القصة"
   },
   "editProfile": {
     "title": "تعديل الملف الشخصي",
@@ -378,7 +378,16 @@
     "markAllRead": "تحديد الكل كمقروء",
     "empty": "لا توجد إشعارات بعد",
     "viewAll": "عرض كل الإشعارات",
-    "fetching": "جارٍ تحميل الإشعارات ..."
+    "fetching": "جارٍ تحميل الإشعارات ...",
+    "group_post_deleted": "تم حذف منشورك '{{content}}' من مجموعة {{group}}",
+    "likedPost": {
+      "post": "أعجب بمنشورك",
+      "reel": "أعجب بالريل الخاص بك",
+      "story": "أعجب بقصتك",
+      "comment": "أعجب بتعليقك"
+    },
+    "commented": "أضاف تعليقًا",
+    "followedPageOrGroup": "تابع {{type}}"
   },
   "share": {
     "title": "مشاركة المنشور",
@@ -646,7 +655,7 @@
     "play": "تشغيل",
     "voice": "ملف صوتي",
     "replyToCall": "رد على مكالمة",
-    "repliedToStory":"رد على قصة"
+    "repliedToStory": "رد على قصة"
   },
   "calls": {
     "videoCall": "مكالمة فيديو",
@@ -1073,13 +1082,13 @@
     "photo": "صورة",
     "video": "فيديو",
     "text": "نص",
-    "shareMoment":"شارك فكرة سريعة أو لحظة ما...",
+    "shareMoment": "شارك فكرة سريعة أو لحظة ما...",
     "yourMessage": "رسالتك",
     "backgroundTheme": "سمة الخلفية",
     "selectFromDevice": "اختر {{type}} من جهازك",
-    "replace":"استبدال",
-    "imageExtensions":"يُوصى باستخدام صيغ PNG أو JPG أو WEBP",
-    "videoExtensions":"يُوصى باستخدام مقطع قصير بصيغة MP4 أو WEBM",
+    "replace": "استبدال",
+    "imageExtensions": "يُوصى باستخدام صيغ PNG أو JPG أو WEBP",
+    "videoExtensions": "يُوصى باستخدام مقطع قصير بصيغة MP4 أو WEBM",
     "mb": "ميغابايت",
     "caption": "تعليق (اختياري)",
     "publishing": "يتم النشر ...",
@@ -1087,11 +1096,11 @@
     "livePreview": "معاينة مباشرة",
     "previewSelect": "ستظهر المعاينة هنا بمجرد تحديد",
     "justNow": "الان",
-    "noMedia":"لا توجد وسائط متاحة",
-    "playStory":"تشغيل القصة",
-    "pauseStory":"ايقاف القصة",
-    "yourStory":"قصتك",
-    "addShortCaption":"اضافة تعليق قصير ...",
-    "textStory":"سيظهر نص قصتك هنا..."
+    "noMedia": "لا توجد وسائط متاحة",
+    "playStory": "تشغيل القصة",
+    "pauseStory": "ايقاف القصة",
+    "yourStory": "قصتك",
+    "addShortCaption": "اضافة تعليق قصير ...",
+    "textStory": "سيظهر نص قصتك هنا..."
   }
 }

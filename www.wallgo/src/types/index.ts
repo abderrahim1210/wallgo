@@ -134,6 +134,8 @@ export interface Notification {
         link: string;
         followig_id?: number;
         comment_content?: string;
+        message_key?: string;
+        message_params?: Record<string, unknown>
     };
     created_at: string;
 }

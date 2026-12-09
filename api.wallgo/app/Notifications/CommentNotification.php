@@ -47,6 +47,7 @@ class CommentNotification extends Notification
             'user_avatar' => $this->user->avatar_url,
             'type' => 'comment',
             'message' => 'added comment.',
+            'message_key' => 'notifications.commented',
             'comment_id' => $this->comment->id,
             'comment_content' => $this->comment->content,
             'post_id' => $this->post->id,

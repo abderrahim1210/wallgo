@@ -1,18 +1,20 @@
 import React from 'react'
 import type { Notification } from '../types';
-import { FiHeart, FiMessageSquare, FiUserPlus } from 'react-icons/fi'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { api_url } from '../services/api'
 import moment from 'moment'
 import { Check, Heart, MessageSquare, UserCheck, UserPlus, X } from 'lucide-react'
 import i18n from '../config/i18n'
+import { formatNotificationMessage } from '../helpers/formatNotyf';
+import { useTranslation } from 'react-i18next';
 
 interface NotificationCardProps {
     notif: Notification
 }
 
 export const NotificationCard: React.FC<NotificationCardProps> = ({ notif }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const handleRead = async (id: string) => {
         if (!id) return null;
@@ -25,6 +27,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({ notif }) => 
     const currentLang = i18n.language?.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 
     const m = (date?: string | Date | null) => moment.utc(date).local().locale(currentLang);
+
     return (
         <div
             key={notif.id}
@@ -56,7 +59,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({ notif }) => 
 
             <div className="flex-1 min-w-0">
                 <p className="text-xs sm:text-sm text-gray-800 dark:text-gray-200 leading-snug">
-                    <span className="font-semibold">{notif.data.user_name}</span> {notif.data.message} {notif?.data?.comment_content && `"${notif.data.comment_content}"`}
+                    <span className="font-semibold">{notif.data.user_name}</span> {formatNotificationMessage(t, notif.data)} {notif?.data?.comment_content && `"${notif.data.comment_content}"`}
                 </p>
                 <span className="text-[11px] text-gray-400 dark:text-gray-500 mt-1 block">{m(notif.created_at).fromNow()}</span>
             </div>

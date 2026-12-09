@@ -44,7 +44,7 @@
     "previousMedia": "Previous item",
     "nextMedia": "Next item",
     "wait": "Wait a few seconds...",
-    "toPage":"to {{name}}"
+    "toPage": "to {{name}}"
   },
   "auth": {
     "back": "Back",
@@ -330,8 +330,8 @@
     "all": "All",
     "videos": "Videos",
     "about": "About",
-    "showPhotoProfile":"Show photo profile",
-    "showStory":"Show story"
+    "showPhotoProfile": "Show photo profile",
+    "showStory": "Show story"
   },
   "editProfile": {
     "title": "Edit Profile",
@@ -378,7 +378,16 @@
     "markAllRead": "Mark all as read",
     "empty": "No notifications yet",
     "viewAll": "View All Notifications",
-    "fetching": "Fetching notifications ..."
+    "fetching": "Fetching notifications ...",
+    "group_post_deleted": "Your post '{{content}}' was deleted from {{group}}",
+    "likedPost": {
+      "post": "Liked your post",
+      "reel": "Liked your reel",
+      "story": "Liked your story",
+      "comment": "Liked your comment"
+    },
+    "commented": "Added a comment",
+    "followedPageOrGroup": "Followed your {{type}}"
   },
   "share": {
     "title": "Share Post",
@@ -529,7 +538,7 @@
       "reel": "Reel",
       "conversation": "Conversation",
       "message": "Message",
-      "story":"Story"
+      "story": "Story"
     }
   },
   "postDetails": {
@@ -641,7 +650,7 @@
     "play": "Play",
     "voice": "Voice",
     "replyToCall": "Reply To Call",
-    "repliedToStory":"Replied to story"
+    "repliedToStory": "Replied to story"
   },
   "calls": {
     "videoCall": "Video Call",
@@ -1056,37 +1065,37 @@
     "author": "Socrates"
   },
   "story": {
-    "notFoundOrExpired":"Story not found or expired.",
-    "reportStory":"Report story",
-    "deleteStory":"Delete story",
-    "replyTo":"Reply to",
-    "confirmDelete":"Are you sure to delete this story ?",
-    "createStory":"Create story",
-    "visible":"Visible for 24 hours on WallGo",
-    "cancel":"Cancel",
-    "storyType":"Story Type",
-    "photo":"Photo",
-    "video":"Video",
-    "text":"Text",
-    "shareMoment":"Share a quick thought or moment...",
-    "yourMessage":"Your Message",
-    "backgroundTheme":"Background Theme",
-    "selectFromDevice":"Select a {{type}} from your device",
-    "replace":"Replace",
-    "mb":"MB",
-    "imageExtensions":"PNG, JPG, or WEBP recommended",
-    "videoExtensions":"MP4 or WEBM short clip recommended",
-    "caption":"Caption (optional)",
-    "publishing":"Publishing ...",
-    "publish":"Publish Story",
-    "livePreview":"Live Preview",
-    "previewSelect":"Preview will show here once you select a",
-    "justNow":"Just Now",
-    "noMedia":"No media available",
-    "playStory":"Play Story",
-    "pauseStory":"Pause Story",
-    "yourStory":"Your story",
-    "addShortCaption":"Add a short caption...",
-    "textStory":"Your story text will appear here..."
+    "notFoundOrExpired": "Story not found or expired.",
+    "reportStory": "Report story",
+    "deleteStory": "Delete story",
+    "replyTo": "Reply to",
+    "confirmDelete": "Are you sure to delete this story ?",
+    "createStory": "Create story",
+    "visible": "Visible for 24 hours on WallGo",
+    "cancel": "Cancel",
+    "storyType": "Story Type",
+    "photo": "Photo",
+    "video": "Video",
+    "text": "Text",
+    "shareMoment": "Share a quick thought or moment...",
+    "yourMessage": "Your Message",
+    "backgroundTheme": "Background Theme",
+    "selectFromDevice": "Select a {{type}} from your device",
+    "replace": "Replace",
+    "mb": "MB",
+    "imageExtensions": "PNG, JPG, or WEBP recommended",
+    "videoExtensions": "MP4 or WEBM short clip recommended",
+    "caption": "Caption (optional)",
+    "publishing": "Publishing ...",
+    "publish": "Publish Story",
+    "livePreview": "Live Preview",
+    "previewSelect": "Preview will show here once you select a",
+    "justNow": "Just Now",
+    "noMedia": "No media available",
+    "playStory": "Play Story",
+    "pauseStory": "Pause Story",
+    "yourStory": "Your story",
+    "addShortCaption": "Add a short caption...",
+    "textStory": "Your story text will appear here..."
   }
 }

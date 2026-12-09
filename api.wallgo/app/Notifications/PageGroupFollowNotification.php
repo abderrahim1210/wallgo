@@ -47,6 +47,10 @@ class PageGroupFollowNotification extends Notification
             'user_avatar' => $this->user->avatar_url,
             'type' => $this->type,
             'message' => 'followed your ' . $this->type,
+            'message_key' => 'notifications.followedPageOrGroup',
+            'message_params' => [
+                'type' => $this->type,
+            ],
             'object_id' => $this->object->id
         ];
     }

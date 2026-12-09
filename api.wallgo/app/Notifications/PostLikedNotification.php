@@ -49,6 +49,10 @@ class PostLikedNotification extends Notification
             'type' => 'like',
             'message' => "liked your $this->type.",
             'post_id' => $this->post->id,
+            'message_key' => 'notifications.likedPost.' . $this->type,
+            'message_params' => [
+                'type' => $this->type,
+            ],
             'link' => "/" . $this->type . "/" . $id
         ];
     }
