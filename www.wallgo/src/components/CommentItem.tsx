@@ -34,6 +34,7 @@ export interface Comment {
         avatar_url: string;
     };
     is_page_author: boolean;
+    is_page_owner: boolean;
     can_delete: boolean;
     page_info: {
         id: number;
@@ -133,7 +134,9 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    const url = comment?.can_delete ? `${api_url}/pages/delete_comment/${comment?.page_id}/${comment?.id}` : `${api_url}/comments/${comment?.id}`;
+                    const url = comment?.is_page_owner && comment?.page_id
+                        ? `${api_url}/pages/delete_comment/${comment.page_id}/${comment.id}`
+                        : `${api_url}/comments/${comment?.id}`;
                     const res = await axios.delete(url, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
                         toast.success(res.data.message || t('feed.commentDeleted'));

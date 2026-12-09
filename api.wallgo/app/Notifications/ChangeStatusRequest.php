@@ -44,6 +44,10 @@ class ChangeStatusRequest extends Notification
             'user_name' => $this->group->name,
             'user_avatar' => $this->group->logo_url,
             'type' => 'status',
+            'message_key' => 'notifications.group_request_status.' . $this->status,
+            'message_params' => [
+                'group' => $this->group->name,
+            ],
             'message' => "Your request to join {$this->group->name} was {$this->status}",
             'link' => "/groups/{$this->group->id}"
         ];

@@ -115,11 +115,14 @@ class CommentController extends Controller
 
             $authId = (int) Auth::id();
             $pageOwnerId = $postPage ? (int) $postPage->owner_id : null;
+            $postOwnerId = $obj instanceof Post ? (int) $obj->user_id : null;
 
-            $decorate = function ($comment) use ($postPage, $authId, $pageOwnerId) {
+            $decorate = function ($comment) use ($postPage, $authId, $pageOwnerId, $postOwnerId) {
                 $isPageAuthor = $postPage && (int) $comment->user_id === $pageOwnerId;
+                $isPageOwner = $pageOwnerId !== null && $pageOwnerId === $authId;
 
                 $comment->is_page_author = $isPageAuthor;
+                $comment->is_page_owner = $isPageOwner;
                 $comment->page_id = $postPage?->id;
                 $comment->page_info = $isPageAuthor ? [
                     'id' => $postPage->id,
@@ -130,7 +133,8 @@ class CommentController extends Controller
 
                 $comment->can_delete =
                     (int) $comment->user_id === $authId ||
-                    ($pageOwnerId !== null && $pageOwnerId === $authId);
+                    $isPageOwner ||
+                    ($postOwnerId !== null && $postOwnerId === $authId);
             };
 
             $comments->getCollection()->transform(function ($comment) use ($decorate) {
@@ -149,12 +153,17 @@ class CommentController extends Controller
 
     public function destroy(string $id)
     {
-        $user_id = Auth::id();
-        if (!$user_id) return response()->json(['success' => false, 'message' => 'User not found'], 401);
+        $userId = (int) Auth::id();
+        if (!$userId) return response()->json(['success' => false, 'message' => 'User not found'], 401);
         if (!$id) return response()->json(['success' => false, 'message' => 'Id required'], 404);
         $comment = Comment::find($id);
         if (!$comment) return response()->json(['success' => false, 'message' => 'Comment not found'], 404);
-        if ($user_id !== $comment->user_id) return response()->json(['success' => false, 'message' => "You don't have a permession for delete this comment"]);
+        $commentable = $comment->commentable;
+        $canDelete = (int) $comment->user_id === $userId
+            || ($commentable instanceof Post && (int) $commentable->user_id === $userId);
+        if (!$canDelete) {
+            return response()->json(['success' => false, 'message' => "You don't have permission to delete this comment"], 403);
+        }
         try {
             $comment->delete();
             return response()->json([

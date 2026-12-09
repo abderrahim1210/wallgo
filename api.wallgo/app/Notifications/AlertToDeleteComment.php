@@ -44,6 +44,11 @@ class AlertToDeleteComment extends Notification
             'user_name' => $this->page->name,
             'user_avatar' => $this->page->logo_url,
             'type' => 'deleted',
+            'message_key' => 'notifications.deleteComment',
+            'message_params' => [
+                'content' => $this->content,
+                'page' => $this->page->name
+            ],
             'message' => "Your comment '$this->content' was deleted from {$this->page->name}"
         ];
     }

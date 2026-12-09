@@ -41,6 +41,8 @@ class AlertToSendReport extends Notification
             'user_name' => 'WallGo',
             'user_avatar' => 'https://res.cloudinary.com/dhysaozog/image/upload/v1796568449/logo_gdxfrp.webp',
             'type' => 'report',
+            'message_key' => 'notifications.reportSubmitted',
+            'message_params' => [],
             'message' => 'Your report has been submitted successfully, we will work on processing it promptly.'
         ];
     }

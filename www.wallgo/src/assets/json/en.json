@@ -386,6 +386,14 @@
       "story": "Liked your story",
       "comment": "Liked your comment"
     },
+    "followed":"Followed you !",
+    "deleteComment":"Your comment '{{content}}' was deleted from {{page}}",
+    "reportSubmitted": "Your report has been submitted successfully, we will work on processing it promptly.",
+    "group_request_status":{
+      "accepted": "Your request to join {{group}} has been accepted.",
+      "rejected": "Your request to join {{group}} has been rejected."
+    },
+    "joinGroupRequest": "{{username}} Requested to join your group {{group}}",
     "commented": "Added a comment",
     "followedPageOrGroup": "Followed your {{type}}"
   },

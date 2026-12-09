@@ -386,6 +386,14 @@
       "story": "أعجب بقصتك",
       "comment": "أعجب بتعليقك"
     },
+    "followed":"بدأ بمتابعتك !",
+    "deleteComment":"تم حذف تعليقك '{{content}}' من {{page}}",
+    "reportSubmitted": "تم إرسال تقريرك بنجاح، سنعمل على معالجته في أقرب وقت.",
+    "group_request_status":{
+      "accepted": "تم قبول طلب الانضمام إلى {{group}}.",
+      "rejected": "تم رفض طلب الانضمام إلى {{group}}."
+    },
+    "joinGroupRequest": "{{username}} طلب الانضمام إلى مجموعتك {{group}}",
     "commented": "أضاف تعليقًا",
     "followedPageOrGroup": "تابع {{type}}"
   },

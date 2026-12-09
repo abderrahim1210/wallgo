@@ -44,6 +44,11 @@ class FollowPageGroup extends Notification
             'user_name' => $this->user->username,
             'user_avatar' => $this->user->avatar_url,
             'type' => 'request',
+            'message_key' => 'notifications.joinGroupRequest',
+            'message_params' => [
+                'username' => $this->user->name,
+                'group' => $this->group->name,
+            ],
             'message' => "{$this->user->name} has requested to join your group {$this->group->name}.",
             'group_id' => $this->group->id,
             'link' => "/groups_requests"

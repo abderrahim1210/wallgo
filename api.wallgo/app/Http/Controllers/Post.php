@@ -24,7 +24,7 @@ class Post extends Controller
             'unlock_time' => ['nullable', 'date'],
             'capsule_status' => ['nullable', 'string', 'in:published,active'],
             'media_url' => ['nullable', 'string'],
-            'postable_id' => ['nullable', 'integer'],
+            'postable_id' => ['nullable'],
             'postable_type' => ['nullable', 'string', 'in:page,group'],
             'visibility' => ['nullable', 'string', 'in:public,private'],
             'media_type' => ['nullable', 'string', 'in:video,image']
@@ -44,14 +44,15 @@ class Post extends Controller
 
             $postable = null;
             $type = $request->postable_type;
-            if ($request->postable_id && $type) {
+            $postable_id = (int) $request->postable_id;
+            if ($postable_id && $type) {
                 switch ($type) {
                     case 'page':
-                        $postable = Page::find((int) $request->postable_id);
+                        $postable = Page::find($postable_id);
                         if (!$postable) return response()->json(['success' => false, 'message' => 'Page by this id not found']);
                         break;
                     case 'group':
-                        $postable = Group::find((int) $request->postable_id);
+                        $postable = Group::find($postable_id);
                         if (!$postable) return response()->json(['success' => false, 'message' => 'Group by this id not found']);
                         break;
                 }
@@ -69,7 +70,7 @@ class Post extends Controller
                 'post_type' => $data['post_type'] ?? 'regular',
                 'postable_id' => $postable->id ?? null,
                 'postable_type' => $postable ? get_class($postable) : null,
-                'media_type' => $data['media_type']
+                'media_type' => $data['media_type'] ?? null
             ]);
 
             return response()->json([

@@ -25,7 +25,7 @@ interface Post {
     postable_type?: string,
     visibility: string;
     media_type: string;
-    
+
 }
 
 
@@ -50,6 +50,7 @@ const CreatePost = () => {
     const { user } = useAuth()!;
     const [loading, setLoading] = useState(false);
     const [visibility, setVisibility] = useState<'private' | 'public'>('public');
+    const [type, setType] = useState<'normal' | 'page' | 'group'>('normal');
     const [post, setPost] = useState<Post>({
         content: '',
         post_type: privacy,
@@ -58,6 +59,8 @@ const CreatePost = () => {
         unlock_time: '',
         capsule_status: '',
         media_url: '',
+        postable_id: groupId ?? pageId,
+        postable_type: groupId ? 'group' : pageId ? 'page' : undefined,
         visibility: visibility,
         media_type: '',
     });
@@ -157,16 +160,10 @@ const CreatePost = () => {
 
     useEffect(() => {
         if (groupId && contentGroup) {
-            setPost(prev => ({ ...prev, content: contentGroup, postable_id: groupId, postable_type: 'group' }));
+            setPost(prev => ({ ...prev, content: contentGroup }));
             setContent(contentGroup);
         }
     }, [groupId, contentGroup]);
-
-    useEffect(() => {
-        if (pageId) {
-            setPost(prev => ({ ...prev, postable_id: pageId, postable_type: 'page' }));
-        }
-    }, [pageId]);
 
     useEffect(() => {
         setPost(prev => ({ ...prev, visibility: visibility }));
@@ -200,6 +197,12 @@ const CreatePost = () => {
         e.preventDefault();
         if (!post.content.trim() && !selectedImage) {
             showNotify(t('feed.invalidPostContent'));
+            return;
+        }
+        const postableType = groupId ? 'group' : pageId ? 'page' : type === 'normal' ? undefined : type;
+        const postableId = groupId ?? pageId ?? post.postable_id;
+        if (postableType && !postableId) {
+            showNotify(postableType === 'group' ? t('feed.selectGroup') : t('feed.selectPage'));
             return;
         }
         setLoading(true);
@@ -243,8 +246,10 @@ const CreatePost = () => {
             if (videoVideoFile) {
                 formData.append('media_type', 'video');
             }
-            formData.append('postable_id', String(post?.postable_id));
-            formData.append('postable_type', post?.postable_type!);
+            if (postableId && postableType) {
+                formData.append('postable_id', String(postableId));
+                formData.append('postable_type', postableType);
+            }
 
             if (selectedImage) {
                 formData.append('media_type', 'image');
@@ -296,14 +301,6 @@ const CreatePost = () => {
             });
         }
     }, [id]);
-    const [type, setType] = useState<'normal' | 'page' | 'group'>('normal');
-
-    useEffect(() => {
-        if (!groupId && !pageId) {
-            setPost(prev => ({ ...prev, postable_type: type === 'page' ? 'page' : type === 'group' ? 'group' : '' }));
-        }
-    }, [type]);
-
     return (
         <>
             <Helmet>
@@ -322,7 +319,7 @@ const CreatePost = () => {
                     <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
                         <h2 className="text-gray-900 dark:text-gray-100 font-bold text-base flex items-center space-x-2">
                             <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                            <span>{groupId ? t('feed.createNewPostForGroup', {groupName}) : pageName ? t('feed.createNewPostForPage', {pageName}) : isEditMode ? t('feed.editPost') : t('feed.createNewPost')}</span>
+                            <span>{groupId ? t('feed.createNewPostForGroup', { groupName }) : pageName ? t('feed.createNewPostForPage', { pageName }) : isEditMode ? t('feed.editPost') : t('feed.createNewPost')}</span>
                         </h2>
                         <button
                             onClick={() => navigate(-1)}
@@ -380,7 +377,15 @@ const CreatePost = () => {
                                         (!groupId && !pageId) && (
                                             <button
                                                 type="button"
-                                                onClick={() => setType(type === 'normal' ? 'page' : type === 'page' ? 'group' : 'normal')}
+                                                onClick={() => {
+                                                    const nextType = type === 'normal' ? 'page' : type === 'page' ? 'group' : 'normal';
+                                                    setType(nextType);
+                                                    setPost(prev => ({
+                                                        ...prev,
+                                                        postable_id: undefined,
+                                                        postable_type: nextType === 'normal' ? undefined : nextType,
+                                                    }));
+                                                }}
                                                 className="flex items-center space-x-1 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 text-[10px] font-medium px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                                             >
                                                 {type === 'normal' ? (

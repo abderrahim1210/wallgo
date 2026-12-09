@@ -45,6 +45,8 @@ class FollowUserNotification extends Notification
             'user_avatar' => $this->follower->avatar_url,
             'type' => 'follow',
             'message' => 'followed you.',
+            'message_key' => 'notifications.followed',
+            'message_params' => [],
             'following_id' => $this->following->id,
             'link' => "/profile/" . $this->follower->id . "/" . $this->follower->username
         ];
