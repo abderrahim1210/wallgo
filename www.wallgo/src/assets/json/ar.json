@@ -395,7 +395,10 @@
     },
     "joinGroupRequest": "{{username}} طلب الانضمام إلى مجموعتك {{group}}",
     "commented": "أضاف تعليقًا",
-    "followedPageOrGroup": "تابع {{type}}"
+    "followedPageOrGroup": {
+      "page": "بدأ بمتابعة صفحتك {{object}}",
+      "group": "بدأ بمتابعة مجموعتك {{object}}"
+    }
   },
   "share": {
     "title": "مشاركة المنشور",

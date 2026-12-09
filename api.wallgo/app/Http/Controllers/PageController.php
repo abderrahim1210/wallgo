@@ -14,6 +14,7 @@ use App\Notifications\FollowPageGroup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Notifications\AlertToDeleteComment;
+use App\Notifications\PageGroupFollowNotification;
 
 class PageController extends Controller
 {
@@ -344,6 +345,10 @@ class PageController extends Controller
                     'followable_id' => $followable->id,
                     'followable_type' => get_class($followable)
                 ]);
+
+                if ($type === 'page'){
+                    $followable->owner->notify(new PageGroupFollowNotification($type, $user, $followable));
+                }
 
                 return response()->json([
                     'success' => true,

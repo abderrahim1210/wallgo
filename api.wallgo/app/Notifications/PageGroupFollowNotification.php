@@ -17,7 +17,7 @@ class PageGroupFollowNotification extends Notification
     /**
      * Create a new notification instance.
      */
-    public function __construct($type,$user,$object)
+    public function __construct($type,$user, $object)
     {
         $this->type = $type;
         $this->user = $user;
@@ -47,11 +47,11 @@ class PageGroupFollowNotification extends Notification
             'user_avatar' => $this->user->avatar_url,
             'type' => $this->type,
             'message' => 'followed your ' . $this->type,
-            'message_key' => 'notifications.followedPageOrGroup',
+            'message_key' => 'notifications.followedPageOrGroup.' . $this->type,
             'message_params' => [
                 'type' => $this->type,
+                'object' => $this->object->name ?? $this->object->title,
             ],
-            'object_id' => $this->object->id
         ];
     }
 }

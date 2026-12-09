@@ -395,7 +395,10 @@
     },
     "joinGroupRequest": "{{username}} Requested to join your group {{group}}",
     "commented": "Added a comment",
-    "followedPageOrGroup": "Followed your {{type}}"
+    "followedPageOrGroup": {
+      "page":"Followed your page {{object}}",
+      "group":"Followed your group {{object}}"
+    }
   },
   "share": {
     "title": "Share Post",
