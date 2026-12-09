@@ -20,10 +20,11 @@ const ReelPreview = () => {
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
-    const { data, isLoading, isError } = useQuery({
+    const { data, isLoading, isError, error } = useQuery({
         queryKey: ['reel', id],
         queryFn: fetchReel
     });
@@ -41,7 +42,7 @@ const ReelPreview = () => {
                 isLoading ? (
                     <Spinner type='large' text={t('reelGrid.fetchingSingle')} />
                 ) : isError ? (
-                    <ErrorPage codeP='500' />
+                    <ErrorPage error={error} />
                 ) : (
                     <div className='h-[calc(100vh-55px)] w-full bg-black overflow-y-scroll snap-y snap-mandatory scrollbar-none flex flex-col items-center'>
                         <ReelCard reel={reel} />

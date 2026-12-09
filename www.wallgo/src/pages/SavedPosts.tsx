@@ -27,10 +27,11 @@ const SavedPosts = () => {
             }
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
-    const { data: ps, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    const { data: ps, isLoading, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
         queryKey: ['posts_saved', activeTab],
         queryFn: fetchPosts,
         getNextPageParam: (lastPage: any) => {
@@ -55,7 +56,7 @@ const SavedPosts = () => {
                     <Skeleton type='bookmark' />
                 ) : isError ? (
                     <div className='mt-10'>
-                        <ErrorPage codeP='500' />
+                        <ErrorPage error={error} />
                     </div>
                 ) : (
                     <div className='max-w-2xl mx-auto px-4 py-6'>

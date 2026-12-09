@@ -107,11 +107,11 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       if (res.data.success) return res.data.viewers;
     } catch (err) {
       console.error(err);
-      throw new Error('Failed to fetch views check console');
+      throw err;
     }
   }
 
-  const { data: viewers, isLoading: viewersLoading, isError: viewersError } = useQuery({
+  const { data: viewers, isLoading: viewersLoading, isError: viewersError, error: viewersQueryError } = useQuery({
     queryKey: [`story-${currentStory?.id}-viewers`, currentStory?.id],
     queryFn: fetchViews
   });
@@ -369,7 +369,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               viewersLoading ? (
                 <Spinner type='mini' text='Fetching users ...' />
               ) : viewersError ? (
-                <ErrorPage codeP='500' />
+                <ErrorPage error={viewersQueryError} />
               ) : viewers.length === 0 ? (
                 <EmptyContent icon={<Eye />} text='No views yet !' />
               ) : viewers.map((v: any) => (

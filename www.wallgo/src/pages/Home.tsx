@@ -27,11 +27,11 @@ export const Home = () => {
       return res.data.success ? res.data.posts : [];
     } catch (err: any) {
       console.log(err?.response?.data?.message);
-      return [];
+      throw err;
     }
   }
 
-  const { data: ps, isLoading: postsLoading, isError: postsError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+  const { data: ps, isLoading: postsLoading, isError: postsError, error: postsQueryError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['posts'],
     queryFn: fetchPosts,
     getNextPageParam: (lastPage: any) => {
@@ -323,7 +323,7 @@ export const Home = () => {
                 postsLoading ? (
                   <Spinner text={t('feed.fetchingPosts')} type='mini' />
                 ) : postsError ? (
-                  <ErrorPage codeP='500' />
+                  <ErrorPage error={postsQueryError} />
                 ) : (
                   <PostGrid posts={posts} isLoading={postsLoading} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} suggested_follow={users} />
                 )

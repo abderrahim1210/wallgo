@@ -31,10 +31,11 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId, type, se
             if (res.data.success) return res.data.comments || null;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
-    const { data: cs, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    const { data: cs, isLoading, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
         queryKey: ['comments', postId],
         queryFn: fetchComments,
         getNextPageParam: (lastPage: any) => {
@@ -102,7 +103,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId, type, se
             </div>
 
             <div className="overflow-y-auto p-4 space-y-4 divide-y divide-gray-50 dark:divide-gray-800">
-                {isLoading ? (<Spinner text={t('common.loading')} type='mini' />) : isError ? (<ErrorPage codeP='500' />) : comments?.length > 0 ? (
+                {isLoading ? (<Spinner text={t('common.loading')} type='mini' />) : isError ? (<ErrorPage error={error} />) : comments?.length > 0 ? (
                     comments.map((comment: Comment, index: number) => (
                         <CommentItem comment={comment} type={type} postId={postId} key={index} openReport={setOpenModal} setCommentId={setCommentId} />
                     ))

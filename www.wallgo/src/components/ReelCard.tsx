@@ -120,6 +120,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
 
     const { user } = useAuth()!;
     const isAuthorGroup = user?.id === reel?.reelable?.owner_id;
+    const isPageReel = reel?.reelable_type?.includes('Page') && Boolean(reel?.reelable?.id);
 
     const handleDelete = async () => {
         if (!reel?.id) return null;
@@ -247,8 +248,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
                         : 'cursor-zoom-in shadow-md'
                         }`} onContextMenu={(e) => e.preventDefault()} />
                     <div>
-                        <h4 className="font-semibold text-sm cursor-pointer hover:underline w-[150px]" onClick={() => navigate(`${reel?.is_owner ? '/account/profile' : `/profile/${reel.user.id}/${reel.user.username}`}`)}>{(reel?.reelable?.name && reel?.reelable_type?.includes('Group')) ? t('feed.postedInGroup', { username: reel?.user?.name, group: reel?.reelable?.name }) : reel?.reelable_type?.includes('Page') ? reel?.reelable?.name : reel.user.name}</h4>
-                        <p className="text-xs text-gray-300 dark:text-gray-400">@{reel.user.username}</p>
+                        <h4 className="font-semibold text-sm cursor-pointer hover:underline w-[150px]" onClick={() => navigate(isPageReel ? `/pages/${reel.reelable.id}` : `${reel?.is_owner ? '/account/profile' : `/profile/${reel.user.id}/${reel.user.username}`}`)}>{(reel?.reelable?.name && reel?.reelable_type?.includes('Group')) ? t('feed.postedInGroup', { username: reel?.user?.name, group: reel?.reelable?.name }) : isPageReel ? reel?.reelable?.name : reel.user.name}</h4>
+                        {!isPageReel && <p className="text-xs text-gray-300 dark:text-gray-400">@{reel.user.username}</p>}
                     </div>
                     {
                         !reel.is_owner && (

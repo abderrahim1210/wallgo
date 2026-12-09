@@ -272,7 +272,7 @@ export const Messenger = () => {
         return res.data.conversation;
     };
 
-    const { data: conv, isLoading: convLoading, isError: convError } = useQuery({
+    const { data: conv, isLoading: convLoading, isError: convError, error: conversationQueryError } = useQuery({
         queryKey: [`conversation-${id}`, id],
         queryFn: fetchConversation,
         enabled: Boolean(id),
@@ -1030,7 +1030,7 @@ export const Messenger = () => {
                         convLoading ? (
                             <Spinner type='mini' text={t('messenger.fetchingConversation')} />
                         ) : convError ? (
-                            <ErrorPage codeP='500' />
+                            <ErrorPage error={conversationQueryError} />
                         ) : activeChat ? (
                             <div className={`h-full min-h-0 min-w-0 flex-1 flex flex-col overflow-hidden bg-[#fafaff] dark:bg-gray-900/50 ${showMobileChat ? 'flex' : 'hidden md:flex'} custom-scrollbar`}>
                                 <header className="relative flex shrink-0 items-center justify-between border-b border-gray-200/70 bg-white px-4 py-4 dark:border-white/10 dark:bg-gray-900 sm:px-6">

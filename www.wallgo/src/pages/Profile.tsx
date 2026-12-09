@@ -78,10 +78,11 @@ export const Profile = () => {
             if (res.data.success) return res.data.posts;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
-    const { data, isLoading, isError } = useQuery({
+    const { data, isLoading, isError, error } = useQuery({
         queryKey: ['user_data', id],
         queryFn: fetchInfos,
     });
@@ -237,7 +238,7 @@ export const Profile = () => {
                     <Skeleton type='profile' />
                 ) : isError ? (
                     <div className='mt-10'>
-                        <ErrorPage codeP='500' />
+                        <ErrorPage error={error} />
                     </div>
                 ) : (
                     <div className="max-w-4xl mx-auto px-4 py-8 pb-20" ref={profileRef}>

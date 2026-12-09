@@ -19,10 +19,11 @@ export const Reels = () => {
             if (res.data.success) return res.data.reels || [];
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
-    const { data: rl, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    const { data: rl, isLoading, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
         queryKey: ['reels'],
         queryFn: fetchReels,
         getNextPageParam: (lastPage: any) => {
@@ -47,7 +48,7 @@ export const Reels = () => {
                 isLoading ? (
                     <Spinner type='large' text={t('reelGrid.fetching')} />
                 ) : isError ? (
-                    <ErrorPage codeP='500' />
+                    <ErrorPage error={error} />
                 ) : (
                     <ReelGrid reels={reels} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isLoading={isLoading} isFetchingNextPage={isFetchingNextPage} />
                 )

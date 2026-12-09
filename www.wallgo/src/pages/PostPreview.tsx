@@ -22,10 +22,11 @@ export const PostPreview = () => {
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
-    const { data, isLoading, isError } = useQuery({
+    const { data, isLoading, isError, error } = useQuery({
         queryKey: ['post_preview', id],
         queryFn: fetchInfos,
         staleTime: 1000 * 60 * 5
@@ -45,7 +46,7 @@ export const PostPreview = () => {
                     <Spinner text={t('feed.fetchingPost')} type='large' />
                 ) : isError ? (
                     <div className='mt-10'>
-                        <ErrorPage codeP='500' />
+                        <ErrorPage error={error} />
                     </div>
                 ) : (
                     <div className='max-w-xl mx-auto px-4 py-6'>

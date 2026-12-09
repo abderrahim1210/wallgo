@@ -39,9 +39,10 @@ export const Discover = () => {
             };
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
-    const { data: dt, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    const { data: dt, isLoading, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
         queryKey: ['searchs_posts', activeFilter, searchQuery],
         queryFn: fetchData,
         enabled: activeFilter.trim().length > 0,
@@ -177,7 +178,7 @@ export const Discover = () => {
                     ) : isLoading ? (
                         <Spinner type='mini' text={t('discover.fetching', { type: t(`discover.filters.${activeFilter}`) })} />
                     ) : isError ? (
-                        <ErrorPage codeP='500' />
+                        <ErrorPage error={error} />
                     ) : items.length === 0 ? (
                         <EmptyContent text={t('discover.noFilterResults', { type: t(`discover.filters.${activeFilter}`) })} icon={<Search />} />
                     ) : (

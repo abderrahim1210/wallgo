@@ -166,7 +166,18 @@ Route::middleware('auth:sanctum')->group(function () {
                 $query->where('user_id', $user_id);
             }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
-            }])->find($id);
+            }])
+                ->whereHas('user', function ($q) use ($user_id) {
+                    $q->where('visibility', 'public')
+                        ->orWhere('id', $user_id)
+                        ->orWhere(function ($privateQ) use ($user_id) {
+                            $privateQ->where('visibility', 'private')
+                                ->whereHas('followers', function ($f) use ($user_id) {
+                                    $f->where('follower_id', $user_id);
+                                });
+                        });
+                })
+                ->find($id);
             if (!$post) {
                 return response()->json([
                     'success' => false,

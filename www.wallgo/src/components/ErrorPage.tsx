@@ -43,14 +43,31 @@ const errorMessages: Record<number, { title: string; message: string }> = {
 };
 
 interface ErrorPageProps {
-    codeP?: string;
+    error?: unknown;
 }
 
-export const ErrorPage : React.FC<ErrorPageProps> = ({codeP}) => {
+const getErrorStatus = (error: unknown): number | undefined => {
+    if (!error || typeof error !== 'object') return undefined;
+
+    if ('response' in error) {
+        const response = error.response;
+        if (response && typeof response === 'object' && 'status' in response && typeof response.status === 'number') {
+            return response.status;
+        }
+    }
+
+    if ('status' in error && typeof error.status === 'number') {
+        return error.status;
+    }
+
+    return undefined;
+};
+
+export const ErrorPage: React.FC<ErrorPageProps> = ({ error }) => {
     const { t } = useTranslation();
     const { code } = useParams<{ code?: string }>();
 
-    const errorCode = code ? parseInt(code, 10) : codeP ? parseInt(codeP,10) :  404;
+    const errorCode = code ? parseInt(code, 10) : getErrorStatus(error) ?? (error ? 500 : 404);
 
     const errorInfo = errorMessages[errorCode] || {
         title: 'errors.unexpectedTitle',

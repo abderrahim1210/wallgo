@@ -26,15 +26,26 @@ class ReelController extends Controller
         try {
             $reels = Reel::with(['user:id,username,name,avatar_url', 'reelable:id,name,owner_id,logo_url'])->withCount(['likes', 'comments'])->withExists(['user as is_owner' => function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
-            }])->withExists(['user as is_followed' => function ($q) use ($user_id) {
-                $q->whereHas('followers', function ($query) use ($user_id) {
-                    $query->where('follower_id', $user_id);
-                });
-            }])->withExists(['likes as is_liked' => function ($q) use ($user_id) {
-                $q->where('user_id', $user_id);
-            }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
-                $q->where('user_id', $user_id);
             }])
+                ->whereHas('user', function ($q) use ($user_id) {
+                    $q->where('visibility', 'public')
+                        ->orWhere('id', $user_id)
+                        ->orWhere(function ($privateQ) use ($user_id) {
+                            $privateQ->where('visibility', 'private')
+                                ->whereHas('followers', function ($f) use ($user_id) {
+                                    $f->where('follower_id', $user_id);
+                                });
+                        });
+                })
+                ->withExists(['user as is_followed' => function ($q) use ($user_id) {
+                    $q->whereHas('followers', function ($query) use ($user_id) {
+                        $query->where('follower_id', $user_id);
+                    });
+                }])->withExists(['likes as is_liked' => function ($q) use ($user_id) {
+                    $q->where('user_id', $user_id);
+                }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
+                    $q->where('user_id', $user_id);
+                }])
                 ->orderByRaw('views_count DESC,RANDOM()')->orderBy('is_followed', 'desc')->paginate(10);
             return response()->json([
                 'success' => true,
@@ -124,12 +135,22 @@ class ReelController extends Controller
         }
 
         try {
-            $reel = Reel::find($id);
+            $reel = Reel::with(['user:id,username,name,avatar_url'])
+                ->whereHas('user', function ($q) use ($user_id) {
+                    $q->where('visibility', 'public')
+                        ->orWhere('id', $user_id)
+                        ->orWhere(function ($privateQ) use ($user_id) {
+                            $privateQ->where('visibility', 'private')
+                                ->whereHas('followers', function ($f) use ($user_id) {
+                                    $f->where('follower_id', $user_id);
+                                });
+                        });
+                })->find($id);
             if (!$reel) {
                 return response()->json([
                     'success' => false,
                     'message' =>  'Reel not exist'
-                ]);
+                ], 404);
             }
 
             return response()->json([
@@ -168,11 +189,22 @@ class ReelController extends Controller
                 $q->where('user_id', $user_id);
             }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
-            }])->withExists(['user as is_followed' => function ($q) use ($user_id) {
-                $q->whereHas('followers', function ($query) use ($user_id) {
-                    $query->where('follower_id', $user_id);
-                });
-            }])->where('id', $id)->first();
+            }])
+                ->whereHas('user', function ($q) use ($user_id) {
+                    $q->where('visibility', 'public')
+                        ->orWhere('id', $user_id)
+                        ->orWhere(function ($privateQ) use ($user_id) {
+                            $privateQ->where('visibility', 'private')
+                                ->whereHas('followers', function ($f) use ($user_id) {
+                                    $f->where('follower_id', $user_id);
+                                });
+                        });
+                })
+                ->withExists(['user as is_followed' => function ($q) use ($user_id) {
+                    $q->whereHas('followers', function ($query) use ($user_id) {
+                        $query->where('follower_id', $user_id);
+                    });
+                }])->where('id', $id)->first();
             return response()->json([
                 'success' => true,
                 'reel' => $reel

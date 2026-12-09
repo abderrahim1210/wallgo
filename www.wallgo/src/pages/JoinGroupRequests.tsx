@@ -20,10 +20,11 @@ const JoinGroupRequests = () => {
             if (res.data.success) return res.data.requests;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
-    const { data: rqs, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
+    const { data: rqs, isLoading, isError, error, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
         queryKey: ['groups_requests'],
         queryFn: fetchRequests,
         getNextPageParam: (lastPage: any) => {
@@ -68,7 +69,7 @@ const JoinGroupRequests = () => {
                 isLoading ? (
                     <Spinner type='mini' text={t('requests.fetching')} />
                 ) : isError ? (
-                    <ErrorPage codeP='500' />
+                    <ErrorPage error={error} />
                 ) : (
                     <div className='max-w-2xl mx-auto px-4 py-6'>
                         <div className='flex justify-start items-center mb-3'>

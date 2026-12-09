@@ -20,9 +20,10 @@ const NotificationsView = () => {
             if (res.data.success) return res.data.notifications;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
-    const { data: nts, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
+    const { data: nts, isLoading, isError, error, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
         queryKey: ['notificationas_all'],
         queryFn: fetchNotifications,
         getNextPageParam: (lastPage: any) => {
@@ -79,7 +80,7 @@ const NotificationsView = () => {
                 isLoading ? (
                     <Spinner type='mini' text={t('notifications.fetching')} />
                 ) : isError ? (
-                    <ErrorPage codeP='500' />
+                    <ErrorPage error={error} />
                 ) : (
                     <div className='max-w-2xl mx-auto px-4 py-6'>
                         <div className='flex justify-start items-center'>

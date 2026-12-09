@@ -21,9 +21,10 @@ export const EditProfile = () => {
             if (res.data.success) return res.data.user;
         } catch (err: any) {
             console.log(err?.response?.data);
+            throw err;
         }
     }
-    const { data, isLoading, isError } = useQuery({
+    const { data, isLoading, isError, error } = useQuery({
         queryKey: ['user_edit'],
         queryFn: fetchProfile,
         staleTime: 1000 * 60 * 5,
@@ -119,7 +120,7 @@ export const EditProfile = () => {
                     <Skeleton type='edit_profile' />
                 ) : isError ? (
                     <div className='mt-10'>
-                        <ErrorPage codeP='500' />
+                        <ErrorPage error={error} />
                     </div>
                 ) : (
                     <div className="max-w-3xl mx-auto px-4 py-8 pb-24">

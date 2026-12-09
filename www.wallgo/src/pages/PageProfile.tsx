@@ -38,6 +38,7 @@ export const PageProfile = () => {
             if (res.data.success) return res.data.page;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
@@ -59,7 +60,7 @@ export const PageProfile = () => {
         }
     }
 
-    const { data: page, isLoading: pageLoading, isError: pageError, } = useQuery({
+    const { data: page, isLoading: pageLoading, isError: pageError, error: pageQueryError } = useQuery({
         queryKey: ['page', id],
         queryFn: fetchPage,
         enabled: Boolean(id),
@@ -219,7 +220,7 @@ export const PageProfile = () => {
                     <Skeleton type='profile' />
                 ) : pageError ? (
                     <div className='mt-10'>
-                        <ErrorPage codeP='500' />
+                        <ErrorPage error={pageQueryError} />
                     </div>
                 ) : (
                     <div className="max-w-4xl mx-auto px-4 py-6">

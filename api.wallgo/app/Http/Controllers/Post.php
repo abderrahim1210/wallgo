@@ -92,7 +92,7 @@ class Post extends Controller
         $user_id = $user->id;
         try {
             if ($user) {
-                $posts = ModelsPost::withCount(['likes', 'comments'])->with(['user:id,username,name,avatar_url', 'postable' => function ($morphTo) {
+                $posts = ModelsPost::withCount(['likes', 'comments'])->with(['user:id,username,name,avatar_url,visibility', 'postable' => function ($morphTo) {
                     $morphTo->morphWith([
                         Group::class => [],
                         Page::class  => [],
@@ -103,7 +103,18 @@ class Post extends Controller
                     $q->where('id', $user_id);
                 }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
                     $q->where('user_id', $user_id);
-                }])->where('visibility', 'public')->whereNull('schedule_time')
+                }])
+                    ->whereHas('user', function ($q) use ($user_id) {
+                        $q->where('visibility', 'public')
+                            ->orWhere('id', $user_id)
+                            ->orWhere(function ($privateQ) use ($user_id) {
+                                $privateQ->where('visibility', 'private')
+                                    ->whereHas('followers', function ($f) use ($user_id) {
+                                        $f->where('follower_id', $user_id);
+                                    });
+                            });
+                    })
+                    ->where('visibility', 'public')->whereNull('schedule_time')
                     ->where(function ($query) use ($user_id) {
                         $query
                             ->whereNull('postable_type')

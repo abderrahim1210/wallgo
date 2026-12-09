@@ -38,6 +38,7 @@ export const GroupeProfile = () => {
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
@@ -59,7 +60,7 @@ export const GroupeProfile = () => {
         }
     }
 
-    const { data, isLoading, isError } = useQuery({
+    const { data, isLoading, isError, error } = useQuery({
         queryKey: ['group', id],
         queryFn: fetchGroup
     });
@@ -320,7 +321,7 @@ export const GroupeProfile = () => {
                 isLoading ? (
                     <Skeleton type='profile' />
                 ) : isError ? (
-                    <ErrorPage codeP='500' />
+                    <ErrorPage error={error} />
                 ) : (
                     <div className="max-w-4xl mx-auto px-4 py-6">
                         <div className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">

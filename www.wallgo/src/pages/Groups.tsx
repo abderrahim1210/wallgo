@@ -22,10 +22,11 @@ export const Groups = () => {
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);
+            throw err;
         }
     }
 
-    const { data, isLoading, isError } = useQuery({
+    const { data, isLoading, isError, error } = useQuery({
         queryKey: ['groups_and_suggested_groups'],
         queryFn: fetchGroups,
     });
@@ -39,7 +40,7 @@ export const Groups = () => {
                 isLoading ? (
                     <Skeleton type='pages_groups' />
                 ) : isError ? (
-                    <ErrorPage codeP='500' />
+                    <ErrorPage error={error} />
                 ) : (
                     <>
                         <div className='px-4 py-6'>

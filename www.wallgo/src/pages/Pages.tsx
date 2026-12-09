@@ -24,10 +24,11 @@ export const Pages = () => {
       if (res.data.success) return res.data;
     } catch (err: any) {
       console.error(err?.response.data);
+      throw err;
     }
   }
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ['pages'],
     queryFn: fetchPages,
     staleTime: 1000 * 60 * 5
@@ -44,7 +45,7 @@ export const Pages = () => {
           <Skeleton type='pages_groups' />
         ) : isError ? (
           <div className='mt-10'>
-            <ErrorPage codeP='500' />
+            <ErrorPage error={error} />
           </div>
         ) : (
           <div className='px-4 py-6'>
