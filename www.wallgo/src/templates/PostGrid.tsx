@@ -1,4 +1,4 @@
-import { Album, FileText } from 'lucide-react';
+import { Album } from 'lucide-react';
 import React, { useEffect, useRef } from 'react'
 import { EmptyContent } from '../components/EmptyContent';
 import { PostCard } from '../pages/Post/PostCard';
@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { Post, User } from '../types';
 
 interface PostGridProps {
-    posts: Post[];
+    posts?: Post[];
     isLoading: boolean;
     fetchNextPage: () => void;
     hasNextPage: boolean;
@@ -40,15 +40,17 @@ export const PostGrid: React.FC<PostGridProps> = ({ posts, isLoading, fetchNextP
         };
     }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-    if (posts?.length === 0) {
-        return (
-            <EmptyContent text={t('feed.noPostsFound')} icon={<Album />} />
-        )
+    if (isLoading) {
+        return <>{Array(4).fill(0).map((_, i) => <Skeleton type="post" key={i} />)}</>;
+    }
+
+    if (!posts || posts.length === 0) {
+        return <EmptyContent text={t('feed.noPostsFound')} icon={<Album />} />;
     }
 
     return (
         <div className="gap-1 md:gap-2">
-            {isLoading ? Array(4).fill(0).map((_, i) => <Skeleton type='post' key={i} />) : posts.length > 0 ? posts.map((post, index) => (
+            {posts.map((post, index) => (
                 <React.Fragment key={post.id}>
                     <PostCard key={post.id} post={post} />
                     {(index + 1) % 6 === 0 && suggested_follow && suggested_follow.length > 0 && (
@@ -58,21 +60,19 @@ export const PostGrid: React.FC<PostGridProps> = ({ posts, isLoading, fetchNextP
                             </h3>
 
                             <div className="flex overflow-x-auto space-x-3 pb-2 no-scrollbar snap-x">
-                                {suggested_follow.map((user, index: number) => (
-                                    <FollowUserCard user={user} key={index} />
+                                {suggested_follow.map((user) => (
+                                    <FollowUserCard user={user} key={user.id} />
                                 ))}
                             </div>
                         </div>
                     )}
                 </React.Fragment>
 
-            )) : (
-                <EmptyContent text={t('feed.noPostsYet')} icon={<FileText />} />
-            )}
+            ))}
 
             <div ref={observerRef} className="h-10"></div>
 
-            {!hasNextPage && posts.length > 0 && (
+            {!hasNextPage && (
                 <div className="text-center py-6 text-xs text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wider">
                     {t('feed.endReached')}
                 </div>

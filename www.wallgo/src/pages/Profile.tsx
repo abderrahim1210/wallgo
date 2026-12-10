@@ -517,12 +517,10 @@ export const Profile = () => {
                             {
                                 activeTab === 'posts' && (
                                     <div className="space-y-6">
-                                        {posts_list?.length > 0 && (
-                                            <div>
-                                                <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.posts')}</h3>
-                                                <PostGrid posts={posts_list} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
-                                            </div>
-                                        )}
+                                        <div>
+                                            <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.posts')}</h3>
+                                            <PostGrid posts={posts_list} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
+                                        </div>
                                     </div>
                                 )
                             }
@@ -530,12 +528,10 @@ export const Profile = () => {
                             {
                                 activeTab === 'reels' && (
                                     <div className='space-y-6'>
-                                        {reels?.length > 0 && (
-                                            <div>
-                                                <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.reels')}</h3>
-                                                <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} isLoading={reelsLoading} />
-                                            </div>
-                                        )}
+                                        <div>
+                                            <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.reels')}</h3>
+                                            <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} isLoading={reelsLoading} />
+                                        </div>
                                     </div>
                                 )
                             }
