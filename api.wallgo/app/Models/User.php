@@ -123,6 +123,16 @@ class User extends Authenticatable
         return $this->hasOne(StoryView::class);
     }
 
+    public function blocks()
+    {
+        return $this->hasMany(UserBlock::class, 'blocker_id');
+    }
+
+    public function blockeds()
+    {
+        return $this->hasMany(UserBlock::class, 'blocked_id');
+    }
+
     /**
      * Get the attributes that should be cast.
      *

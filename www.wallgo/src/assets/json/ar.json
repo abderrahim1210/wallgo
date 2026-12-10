@@ -331,7 +331,8 @@
     "about": "حول",
     "visitors": "من الزوار",
     "showPhotoProfile": "اضهار الصورة الشخصية",
-    "showStory": "اضهار القصة"
+    "showStory": "اضهار القصة",
+    "blockUser": "حظر هذا المستخدم"
   },
   "editProfile": {
     "title": "تعديل الملف الشخصي",
@@ -386,10 +387,10 @@
       "story": "أعجب بقصتك",
       "comment": "أعجب بتعليقك"
     },
-    "followed":"بدأ بمتابعتك !",
-    "deleteComment":"تم حذف تعليقك '{{content}}' من {{page}}",
+    "followed": "بدأ بمتابعتك !",
+    "deleteComment": "تم حذف تعليقك '{{content}}' من {{page}}",
     "reportSubmitted": "تم إرسال تقريرك بنجاح، سنعمل على معالجته في أقرب وقت.",
-    "group_request_status":{
+    "group_request_status": {
       "accepted": "تم قبول طلب الانضمام إلى {{group}}.",
       "rejected": "تم رفض طلب الانضمام إلى {{group}}."
     },
@@ -1113,5 +1114,11 @@
     "yourStory": "قصتك",
     "addShortCaption": "اضافة تعليق قصير ...",
     "textStory": "سيظهر نص قصتك هنا..."
+  },
+  "ban": {
+    "title": "حظر المستخدم",
+    "reason": "السبب (اختياري)",
+    "reasonPlaceHolder": "أخبرنا لماذا تريد حظر هذا المستخدم...",
+    "submit": "ارسال"
   }
 }

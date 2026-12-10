@@ -331,7 +331,8 @@
     "videos": "Videos",
     "about": "About",
     "showPhotoProfile": "Show photo profile",
-    "showStory": "Show story"
+    "showStory": "Show story",
+    "blockUser":"Block User"
   },
   "editProfile": {
     "title": "Edit Profile",
@@ -1108,5 +1109,11 @@
     "yourStory": "Your story",
     "addShortCaption": "Add a short caption...",
     "textStory": "Your story text will appear here..."
+  },
+  "ban":{
+    "title":"Ban User",
+    "reason":"Reason (optional)",
+    "reasonPlaceHolder":"Tell us why you're blocking this user...",
+    "submit":"Submit"
   }
 }

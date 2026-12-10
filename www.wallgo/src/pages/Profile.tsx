@@ -5,7 +5,7 @@ import { PostGrid } from '../templates/PostGrid'
 import type { Post, Reel } from '../types'
 import { Helmet } from 'react-helmet-async'
 import { FiCalendar, FiHeart, FiMapPin } from 'react-icons/fi'
-import { Clapperboard, Edit3, FileText, Flag, Image, Link, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share, Share2, Trash2, Users, VenusAndMars } from 'lucide-react'
+import { Ban, Clapperboard, Edit3, FileText, Flag, Image, Link, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share, Share2, Trash2, Users, VenusAndMars } from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import ModalTemplate from '../templates/ModalTemplate'
 import { useModal } from '../hooks/ModalProvider'
@@ -26,6 +26,7 @@ import Gallery from '../templates/Gallery'
 import useHasStories from './Stories/useHasStories'
 import StoryIcon from '../Icons/StoryIcon'
 import PostsGrid from '../templates/PostsGrid'
+import BanUser from '../components/BanUser'
 
 interface User {
     id: number;
@@ -148,6 +149,13 @@ export const Profile = () => {
             danger: true,
             onClick: () => openModal(`report-${profile?.id}`),
         },
+
+        {
+            label: t('profile.blockUser'),
+            icon: <Ban className="w-4 h-4 text-red-500 dark:text-red-400" />,
+            danger: true,
+            onClick: () => openModal(`ban-${profile?.id}-user`),
+        },
     ];
 
     const profileRef = useRef<HTMLDivElement>(null);
@@ -240,6 +248,13 @@ export const Profile = () => {
                 show === `report-${profile?.id}` && (
                     <ModalTemplate show={show} closeModal={closeModal}>
                         <Report id={profile?.id} type='user' />
+                    </ModalTemplate>
+                )
+            }
+            {
+                show === `ban-${profile?.id}-user` && (
+                    <ModalTemplate show={show} closeModal={closeModal}>
+                        <BanUser user_id={profile?.id} />
                     </ModalTemplate>
                 )
             }
