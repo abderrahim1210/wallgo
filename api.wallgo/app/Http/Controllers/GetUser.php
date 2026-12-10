@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\ProfileView;
 use App\Models\Reel;
 use App\Models\User;
+use App\Models\UserBlock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,6 +20,7 @@ class GetUser extends Controller
             $user_id = empty($id) ? $authenticated_user : $id;
             $user = User::withCount(['followers', 'followings'])->findOrFail($user_id);
             $posts = Post::where('user_id', $user_id)->count();
+            $blocked = $this->checkBlock($user_id, $authenticated_user);
             $followers_list = $user->followers()->get()->map(function ($follower) use ($authenticated_user) {
                 return [
                     'id' => $follower->id,
@@ -47,6 +49,7 @@ class GetUser extends Controller
                 ],
                 'followers_list' => $followers_list,
                 'followings_list' => $followings_list,
+                'blocked' => $blocked
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -64,6 +67,16 @@ class GetUser extends Controller
         try {
             $getPosts = $this->checkFollow($user_id, $authenticated_user);
             $posts = [];
+            $blocked = $this->checkBlock($user_id, $authenticated_user);
+            if ($blocked) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'User blocked',
+                    'blocked' => true,
+                    'posts' => []
+                ], 200);
+            }
+
             if ($getPosts) {
                 $posts = Post::with(['user:id,name,username,avatar_url', 'postable:id,name,logo_url'])->withCount(['likes', 'comments'])
                     ->withExists(['likes as is_liked' => function ($q) use ($authenticated_user) {
@@ -98,6 +111,15 @@ class GetUser extends Controller
         try {
             $getPosts = $this->checkFollow($user_id, $authenticated_user);
             $reels = [];
+            $blocked = $this->checkBlock($user_id, $authenticated_user);
+            if ($blocked) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'User blocked',
+                    'blocked' => true,
+                    'reels' => []
+                ], 200);
+            }
 
             if ($getPosts) {
                 $reels = Reel::with(['user:id,username,name,avatar_url', 'comments', 'reelable:id,name,owner_id,logo_url'])
@@ -131,6 +153,19 @@ class GetUser extends Controller
         return Follow::where('following_id', $userId)
             ->where('follower_id', $authId)
             ->exists();
+    }
+
+    private function checkBlock(int $userId, ?int $authId): bool
+    {
+        if (!$authId) {
+            return false;
+        }
+
+        if ((int) $userId === (int) $authId) {
+            return true;
+        }
+
+        return UserBlock::where('blocker_id', $authId)->where('blocked_id', $userId)->exists();
     }
 
     public function incrementViews(string $id)

@@ -8,7 +8,8 @@ class UserBlock extends Model
 {
     protected $fillable = [
         'blocker_id',
-        'blocked_id'
+        'blocked_id',
+        'reason'
     ];
 
     protected $table = 'user_blocks';

@@ -72,4 +72,43 @@ class BanUser extends Controller
             ], 500);
         }
     }
+
+    public function unblock(Request $request)
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User unauthorized'
+            ], 401);
+        }
+
+        $authId = Auth::id();
+        $request->validate([
+            'blocked_id' => ['required', 'numeric', 'exists:users,id']
+        ]);
+
+        $blockedId = (int) $request->blocked_id;
+
+        if ($blockedId === (int) $authId) {
+            return response()->json([
+                'success' => false,
+                'message' => "You cannot unblock yourself"
+            ], 403);
+        }
+
+        try {
+            $blockUser = UserBlock::where('blocked_id', $blockedId)->where('blocker_id', $authId)->firstorFail();
+            $blockUser->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Unblocked successfully'
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed : ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

@@ -332,7 +332,9 @@
     "visitors": "من الزوار",
     "showPhotoProfile": "اضهار الصورة الشخصية",
     "showStory": "اضهار القصة",
-    "blockUser": "حظر هذا المستخدم"
+    "blockUser": "حظر هذا المستخدم",
+    "unblock": "فك الحظر",
+    "unblocking": "يتم فك الحظر ..."
   },
   "editProfile": {
     "title": "تعديل الملف الشخصي",

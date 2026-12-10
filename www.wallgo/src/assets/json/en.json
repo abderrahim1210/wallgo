@@ -332,7 +332,9 @@
     "about": "About",
     "showPhotoProfile": "Show photo profile",
     "showStory": "Show story",
-    "blockUser":"Block User"
+    "blockUser":"Block User",
+    "unblock":"Unblock",
+    "unblocking":"Unblocking ..."
   },
   "editProfile": {
     "title": "Edit Profile",

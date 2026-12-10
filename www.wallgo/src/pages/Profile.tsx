@@ -27,6 +27,8 @@ import useHasStories from './Stories/useHasStories'
 import StoryIcon from '../Icons/StoryIcon'
 import PostsGrid from '../templates/PostsGrid'
 import BanUser from '../components/BanUser'
+import { api } from '../services/api'
+import toast from 'react-hot-toast'
 
 interface User {
     id: number;
@@ -44,6 +46,7 @@ interface User {
     is_following?: boolean;
     visibility: string;
     views_count: number;
+    blocked: boolean;
 }
 
 export const Profile = () => {
@@ -54,6 +57,7 @@ export const Profile = () => {
     const { show, openModal, closeModal } = useModal()!;
     const { user } = useAuth()!;
     const [follow, setFollow] = useState(false);
+    const [loading, setLoading] = useState<boolean>(false);
 
     useEffect(() => {
         if (id) {
@@ -126,6 +130,7 @@ export const Profile = () => {
     const videos = posts_list.filter(post => post?.media_url?.includes('video'));
 
     const profile: User = data?.user;
+    const blocked: boolean = data?.blocked || false;
     const stats = data?.stats || [];
     const followers = data?.followers_list || [];
     const followings = data?.followings_list || [];
@@ -216,6 +221,27 @@ export const Profile = () => {
     const { isExist, hasUnseen } = useHasStories({ user_id: profile?.id });
 
     const [activeTab, setActiveTab] = useState<'posts' | 'videos' | 'reels'>('posts');
+
+    const unblock = async () => {
+        if (!profile?.id) return;
+        setLoading(true);
+        try {
+            const res = await api.delete('/unblock', { data: { blocked_id: profile.id }, withCredentials: true, withXSRFToken: true });
+            if (res.data.success) {
+                setLoading(false);
+                toast.success(res.data.message || 'Unblocked successfully');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            } else {
+                setLoading(false);
+                toast.error(res.data.message || 'Failed to unblock');
+            }
+        } catch (error) {
+            setLoading(false);
+            console.error(error);
+        }
+    }
 
     return (
         <MainLayout>
@@ -380,13 +406,23 @@ export const Profile = () => {
                                             </div>
                                         ) : (
                                             <div className="flex items-center gap-3">
-                                                <button onClick={() => set_follow(Number(id))} className={`flex items-center justify-center gap-2 px-6 py-2.5 ${follow ? 'bg-fuchsia-50 dark:bg-fuchsia-950/40 border border-[var(--special-purple)] text-[var(--special-purple)]' : 'bg-[var(--special-purple)] text-white'} hover:opacity-90  rounded-xl text-sm font-semibold transition shadow-sm cursor-pointer shrink-0`}>
-                                                    <span>{follow ? t('profile.followed') : t('profile.follow')}</span>
-                                                </button>
+                                                {
+                                                    blocked ? (
+                                                        <button onClick={unblock} className="flex items-center justify-center gap-2 px-6 py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-xl text-sm font-semibold transition shadow-sm cursor-pointer shrink-0">
+                                                            <span>{loading ? t('profile.unblocking') : t('profile.unblock')}</span>
+                                                        </button>
+                                                    ) : (
+                                                        <>
+                                                            <button onClick={() => set_follow(Number(id))} className={`flex items-center justify-center gap-2 px-6 py-2.5 ${follow ? 'bg-fuchsia-50 dark:bg-fuchsia-950/40 border border-[var(--special-purple)] text-[var(--special-purple)]' : 'bg-[var(--special-purple)] text-white'} hover:opacity-90  rounded-xl text-sm font-semibold transition shadow-sm cursor-pointer shrink-0`}>
+                                                                <span>{follow ? t('profile.followed') : t('profile.follow')}</span>
+                                                            </button>
 
-                                                <button type="button" onClick={() => profile?.id && navigate(`/messenger/${profile.id}`, { state: { id: profile.id } })} className="flex items-center justify-center gap-2 px-6 py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-xl text-sm font-semibold transition shadow-sm cursor-pointer shrink-0">
-                                                    <span>{t('profile.message')}</span>
-                                                </button>
+                                                            <button type="button" onClick={() => profile?.id && navigate(`/messenger/${profile.id}`, { state: { id: profile.id } })} className="flex items-center justify-center gap-2 px-6 py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-xl text-sm font-semibold transition shadow-sm cursor-pointer shrink-0">
+                                                                <span>{t('profile.message')}</span>
+                                                            </button>
+                                                        </>
+                                                    )
+                                                }
                                                 <DropdownMenu
                                                     trigger={
                                                         <button className="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition shadow-sm cursor-pointer flex items-center justify-center">

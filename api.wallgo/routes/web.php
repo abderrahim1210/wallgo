@@ -325,6 +325,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::post('/ban', [BanUser::class, 'ban']);
+    Route::delete('/unblock', [BanUser::class, 'unblock']);
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
 
