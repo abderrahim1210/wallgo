@@ -254,7 +254,7 @@ export const Profile = () => {
             {
                 show === `ban-${profile?.id}-user` && (
                     <ModalTemplate show={show} closeModal={closeModal}>
-                        <BanUser user_id={profile?.id} />
+                        <BanUser user_id={profile?.id} closeModal={closeModal} />
                     </ModalTemplate>
                 )
             }

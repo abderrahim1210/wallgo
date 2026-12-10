@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\BanUser;
 use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\CallSignalController;
@@ -322,6 +323,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/has_story/{user_id}', [StoryController::class, 'hasStory']);
         Route::get('/has_page_story/{page_id}', [StoryController::class, 'hasPageStory']);
     });
+
+    Route::post('/ban', [BanUser::class, 'ban']);
 });
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
 

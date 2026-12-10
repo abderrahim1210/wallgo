@@ -11,6 +11,8 @@ class UserBlock extends Model
         'blocked_id'
     ];
 
+    protected $table = 'user_blocks';
+
     public function blocker()
     {
         return $this->belongsTo(User::class, 'blocker_id');

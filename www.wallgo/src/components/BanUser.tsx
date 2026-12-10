@@ -1,22 +1,44 @@
 import { Ban } from 'lucide-react';
-import React, { useState } from 'react'
+import React, { useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next';
 import LoadingButton from '../Icons/LoadingButton';
+import { api } from '../services/api';
+import toast from 'react-hot-toast';
 
 interface BanUserProps {
     user_id: number;
+    closeModal: () => void;
 }
 
-const BanUser: React.FC<BanUserProps> = (id) => {
+const BanUser: React.FC<BanUserProps> = ({ user_id, closeModal }) => {
     const { t } = useTranslation();
     const [loading, setLoading] = useState<boolean>(false);
     const [data, setData] = useState({
-        user_id: id,
+        blocked_id: user_id,
         reason: '',
     });
 
-    const send = async () => {
-        //
+    const send = async (e: ChangeEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!user_id) return;
+        setLoading(true);
+        try {
+            const res = await api.post('/ban', data, { withCredentials: true, withXSRFToken: true });
+            if (res.data.success) {
+                setLoading(false);
+                toast.success(res.data.message || 'User banned successfully');
+                closeModal();
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            } else {
+                toast.error(res.data.message || 'Failed to block user');
+                setLoading(false);
+            }
+        } catch (error) {
+            setLoading(false);
+            console.error(error);
+        }
     }
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -40,7 +62,7 @@ const BanUser: React.FC<BanUserProps> = (id) => {
                             {t('ban.reason')}
                         </label>
                         <textarea
-                            name='description'
+                            name='reason'
                             rows={3}
                             value={data.reason}
                             onChange={handleChange}
