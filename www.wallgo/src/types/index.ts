@@ -196,6 +196,34 @@ export interface DocumentAttachment {
     mime_type?: string;
 }
 
+export type Conversation = {
+    id: number;
+    name: string;
+    avatar_url: string;
+    unread: number;
+    latest_message: {
+        id: number;
+        content: string;
+        created_at: string;
+        is_read: boolean;
+        media_url?: string | null;
+        medias_count: number;
+        call: Call
+    } | null;
+    time: string;
+    online: boolean;
+    theme: string;
+    user: {
+        id: number;
+        name: string;
+        avatar_url: string;
+        username: string;
+        online: boolean;
+        last_seen_at: string | null;
+        is_blocked: boolean;
+    }
+};
+
 export type Story = {
     id: number;
     user_id: number;

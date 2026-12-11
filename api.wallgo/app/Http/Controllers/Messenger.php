@@ -6,6 +6,7 @@ use App\Events\MessagesRead;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
+use App\Models\UserBlock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -124,6 +125,7 @@ class Messenger extends Controller
             'avatar_url' => $otherUser->avatar_url,
             'online' => (bool) ($otherUser->online ?? false),
             'last_seen_at' => $otherUser->last_seen_at?->toISOString(),
+            'is_blocked' => UserBlock::where('blocker_id', Auth::id())->where('blocked_id', $otherUser->id)->exists(),
         ] : null;
 
         return [

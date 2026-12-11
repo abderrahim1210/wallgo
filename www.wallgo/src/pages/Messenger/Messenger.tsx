@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, FileIcon, Image, Info, MessageCircle, Mic, Phone, Reply, Search, Send, Square, Trash2, Video, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, FileIcon, Image, Info, MessageCircle, Mic, Phone, Reply, Search, Send, ShieldOff, Square, Trash2, Video, X } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Navbar } from '../../layouts/Navbar';
 import { MobileCellNavbar } from '../../layouts/MobileCellNavbar';
@@ -7,13 +7,14 @@ import axios from 'axios';
 import { api, api_url } from '../../services/api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageBubble, type ChatMessage } from './MessageBubble';
-import type { Conversation } from './ConversationItem';
+import type { Conversation } from './../../types';
 import ConversationItem from './ConversationItem';
 import { EmptyContent } from '../../components/EmptyContent';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Spinner from '../../templates/Spinner';
 import { ErrorPage } from '../../components/ErrorPage';
 import moment from 'moment';
+import Swal from 'sweetalert2';
 import { cloudName } from '../CreateReel';
 import useMoment from '../../hooks/useMoment';
 import { t } from 'i18next';
@@ -172,7 +173,7 @@ export const Messenger = () => {
         finalFiles: File[],
         itemIds: string[]
     ): Promise<number> => {
-        if (!activeChat || isSending || isUploadingImage) return 0;
+        if (!activeChat || isBlocked || isSending || isUploadingImage) return 0;
         if (finalFiles.length === 0) return 0;
 
         try {
@@ -263,6 +264,7 @@ export const Messenger = () => {
     } | null>(null);
     const [messageInput, setMessageInput] = useState('');
     const [term, setTerm] = useState('');
+    const [showBlockedConversations, setShowBlockedConversations] = useState(false);
     const [isSending, setIsSending] = useState(false);
     const [isUploadingImage, setIsUploadingImage] = useState(false);
 
@@ -293,6 +295,7 @@ export const Messenger = () => {
     const activeChat = currentSelection?.conversation ?? linkedConversation;
     const showMobileChat = currentSelection?.showOnMobile ?? Boolean(id);
     const activeChatId = activeChat?.id;
+    const isBlocked = Boolean(activeChat?.user?.is_blocked);
     const activeChatPresence = activeChat
         ? getPresenceInfo(activeChat.user.id, activeChat.user.last_seen_at)
         : null;
@@ -325,7 +328,7 @@ export const Messenger = () => {
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
         const text = messageInput.trim();
-        if (!text || !activeChat || isSending || isUploadingImage) return;
+        if (!text || !activeChat || isBlocked || isSending || isUploadingImage) return;
 
         try {
             setIsSending(true);
@@ -353,6 +356,8 @@ export const Messenger = () => {
     const handleSelectChat = (conversation: Conversation) => {
         clearSelectedMedia();
         clearSelectedDocuments();
+        if (isRecording) cancelRecording();
+        else clearPreview();
         setChatSelection({ locationKey: location.key, conversation, showOnMobile: true });
         setMessageInput('');
         setMessageToReply(null);
@@ -380,7 +385,7 @@ export const Messenger = () => {
     };
 
     const handleSendDocuments = async (caption: string, items: SelectedDocumentItem[]): Promise<boolean> => {
-        if (!items.length || !activeChat || isSending || isUploadingImage) return false;
+        if (!items.length || !activeChat || isBlocked || isSending || isUploadingImage) return false;
         const conversationId = activeChat.id;
         const replyTo = messageToReply?.id;
         try {
@@ -435,6 +440,86 @@ export const Messenger = () => {
         chat?.name?.toLowerCase().includes(term.toLowerCase())
         || chat?.latest_message?.content?.toLowerCase().includes(term.toLowerCase())
     );
+    const activeConversations = filteredConversations.filter((chat) => !chat.user.is_blocked);
+    const blockedConversations = filteredConversations.filter((chat) => chat.user.is_blocked);
+
+    const handleUnblockChat = async () => {
+        if (!activeChat?.user.is_blocked) return;
+
+        try {
+            const res = await axios.delete(`${api_url}/unblock`, {
+                data: { blocked_id: activeChat.user.id },
+                withCredentials: true,
+                withXSRFToken: true,
+            });
+            if (!res.data.success) throw new Error('Failed to unblock user');
+
+            const conversationId = activeChat.id;
+            const otherUserId = activeChat.user.id;
+            setChatSelection((previous) => previous?.conversation.id === conversationId
+                ? {
+                    ...previous,
+                    conversation: {
+                        ...previous.conversation,
+                        user: { ...previous.conversation.user, is_blocked: false },
+                    },
+                }
+                : previous);
+            queryClient.setQueryData<{ conversations: Conversation[] }>(['conversations'], (current) => current
+                ? {
+                    ...current,
+                    conversations: current.conversations.map((conversation) => conversation.id === conversationId
+                        ? { ...conversation, user: { ...conversation.user, is_blocked: false } }
+                        : conversation),
+                }
+                : current);
+            queryClient.setQueryData<Conversation>([`conversation-${otherUserId}`, otherUserId], (current) => current
+                ? { ...current, user: { ...current.user, is_blocked: false } }
+                : current);
+            await queryClient.invalidateQueries({ queryKey: ['conversations'] });
+            await queryClient.invalidateQueries({ queryKey: [`conversation-${otherUserId}`, otherUserId] });
+            toast.success(res.data.message || t('messenger.unblocked'));
+        } catch (err) {
+            console.error(err);
+            toast.error(t('messenger.unblockFailed'));
+        }
+    };
+
+    const handleDeleteBlockedConversation = async () => {
+        if (!activeChat) return;
+
+        const result = await Swal.fire({
+            title: t('messenger.deleteConversation'),
+            text: t('messenger.confirmDeleteConversation'),
+            icon: 'question',
+            showCancelButton: true,
+            input: 'checkbox',
+            inputPlaceholder: t('messenger.deleteForEveryone'),
+            inputValue: 0,
+            confirmButtonText: t('feed.yesDelete'),
+            confirmButtonColor: '#7371FC',
+            cancelButtonText: t('feed.cancel'),
+        });
+        if (!result.isConfirmed) return;
+
+        try {
+            const type = result.value ? 'everyone' : 'to_me';
+            const res = await axios.delete(`${api_url}/conversations/${activeChat.id}/${type}`, {
+                withCredentials: true,
+                withXSRFToken: true,
+            });
+            if (!res.data.success) throw new Error('Failed to delete conversation');
+
+            toast.success(res.data.message || t('messenger.deletedConversation'));
+            setChatSelection(null);
+            await queryClient.invalidateQueries({ queryKey: ['conversations'] });
+            await queryClient.invalidateQueries({ queryKey: [`conversation-${activeChat.user.id}`, activeChat.user.id] });
+            navigate('/messenger', { replace: true });
+        } catch (err) {
+            console.error(err);
+            toast.error(t('messenger.conversationDeleteFailed'));
+        }
+    };
 
     useEffect(() => {
         if (!activeChat?.id) return;
@@ -700,6 +785,12 @@ export const Messenger = () => {
         clearPreview,
     } = useVoiceRecorder();
 
+    useEffect(() => {
+        if (!isBlocked) return;
+        if (isRecording) cancelRecording();
+        else if (audioPreview) clearPreview();
+    }, [audioPreview, cancelRecording, clearPreview, isBlocked, isRecording]);
+
     const { isPerringTyping, isPeerRecording } = useConversationTyping({
         echo: window.Echo,
         conversationId: activeChat?.id ? Number(activeChat.id) : null,
@@ -711,7 +802,7 @@ export const Messenger = () => {
 
     const onSendAudio = async () => {
         const conversationId = activeChat?.id;
-        if (!audioPreview || !conversationId) return;
+        if (!audioPreview || !conversationId || isBlocked) return;
         if (audioError) {
             toast.error(audioError);
             return;
@@ -918,7 +1009,7 @@ export const Messenger = () => {
     }, [user?.id]);
 
     const handleTriggerCall = (type: CallType) => {
-        if (!activeChat?.user || !currentCallPeer || callState !== 'idle') return;
+        if (!activeChat?.user || isBlocked || !currentCallPeer || callState !== 'idle') return;
 
         void startCall(
             {
@@ -1009,20 +1100,55 @@ export const Messenger = () => {
                                 <p role="alert" className="p-4 text-sm text-red-600 dark:text-red-400">{t('messenger.conversationsLoadFailed')}</p>
                             ) : filteredConversations.length === 0 ? (
                                 <p className="p-4 text-center text-sm text-gray-500">{conversations.length ? t('messenger.noSearchResults') : t('messenger.noConversations')}</p>
-                            ) : filteredConversations.map((conversation) => (
-                                <ConversationItem
-                                    key={conversation.id}
-                                    conversation={conversation}
-                                    activity={conversationActivities.get(conversation.id) ?? null}
-                                    active={activeChat?.id === conversation?.id}
-                                    yesterdayLabel={t('messenger.yesterday')}
-                                    startConversationLabel={t('messenger.startConversation')}
-                                    imageMessageLabel={t('messenger.attachments', { count: conversation?.latest_message?.medias_count ?? '' })}
-                                    onSelect={handleSelectChat}
-                                    m={m}
-                                    handleOpenConversationMenu={handleOpenConversationMenu}
-                                />
-                            ))}
+                            ) : (
+                                <>
+                                    {activeConversations.map((conversation) => (
+                                        <ConversationItem
+                                            key={conversation.id}
+                                            conversation={conversation}
+                                            activity={conversationActivities.get(conversation.id) ?? null}
+                                            active={activeChat?.id === conversation?.id}
+                                            yesterdayLabel={t('messenger.yesterday')}
+                                            startConversationLabel={t('messenger.startConversation')}
+                                            imageMessageLabel={t('messenger.attachments', { count: conversation?.latest_message?.medias_count ?? '' })}
+                                            onSelect={handleSelectChat}
+                                            m={m}
+                                            handleOpenConversationMenu={handleOpenConversationMenu}
+                                        />
+                                    ))}
+                                    {blockedConversations.length > 0 && (
+                                        <div className="pt-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowBlockedConversations((visible) => !visible)}
+                                                aria-expanded={showBlockedConversations}
+                                                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs font-semibold text-gray-500 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
+                                            >
+                                                <span>{t('messenger.blockedChats')} ({blockedConversations.length})</span>
+                                                <ChevronDown className={`h-4 w-4 transition-transform ${showBlockedConversations ? 'rotate-180' : ''}`} />
+                                            </button>
+                                            {showBlockedConversations && (
+                                                <div className="mt-1 space-y-1">
+                                                    {blockedConversations.map((conversation) => (
+                                                        <ConversationItem
+                                                            key={conversation.id}
+                                                            conversation={conversation}
+                                                            activity={conversationActivities.get(conversation.id) ?? null}
+                                                            active={activeChat?.id === conversation?.id}
+                                                            yesterdayLabel={t('messenger.yesterday')}
+                                                            startConversationLabel={t('messenger.startConversation')}
+                                                            imageMessageLabel={t('messenger.attachments', { count: conversation?.latest_message?.medias_count ?? '' })}
+                                                            onSelect={handleSelectChat}
+                                                            m={m}
+                                                            handleOpenConversationMenu={handleOpenConversationMenu}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </>
+                            )}
                         </nav>
                     </aside>
 
@@ -1065,27 +1191,31 @@ export const Messenger = () => {
                                     </div>
 
                                     <div className="relative flex shrink-0 items-center gap-1 text-gray-500 dark:text-gray-400 sm:gap-2">
-                                        <button
-                                            type="button"
-                                            disabled={callState !== 'idle'}
-                                            onClick={() => handleTriggerCall('audio')}
-                                            className="rounded-xl p-2.5 transition cursor-pointer hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)]"
-                                            title={t('messenger.voiceCall')}
-                                            aria-label={t('messenger.voiceCall')}
-                                        >
-                                            <Phone className="h-4.5 w-4.5" />
-                                        </button>
+                                        {!isBlocked && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    disabled={callState !== 'idle'}
+                                                    onClick={() => handleTriggerCall('audio')}
+                                                    className="rounded-xl p-2.5 transition cursor-pointer hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)]"
+                                                    title={t('messenger.voiceCall')}
+                                                    aria-label={t('messenger.voiceCall')}
+                                                >
+                                                    <Phone className="h-4.5 w-4.5" />
+                                                </button>
 
-                                        <button
-                                            type="button"
-                                            disabled={callState !== 'idle'}
-                                            onClick={() => handleTriggerCall('video')}
-                                            className="rounded-xl p-2.5 transition cursor-pointer hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)]"
-                                            title={t('messenger.voiceCall')}
-                                            aria-label={t('messenger.voiceCall')}
-                                        >
-                                            <Video className="h-4.5 w-4.5" />
-                                        </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={callState !== 'idle'}
+                                                    onClick={() => handleTriggerCall('video')}
+                                                    className="rounded-xl p-2.5 transition cursor-pointer hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)]"
+                                                    title={t('messenger.videoCall')}
+                                                    aria-label={t('messenger.videoCall')}
+                                                >
+                                                    <Video className="h-4.5 w-4.5" />
+                                                </button>
+                                            </>
+                                        )}
 
                                         <button
                                             type="button"
@@ -1211,6 +1341,30 @@ export const Messenger = () => {
                                 </div>
 
                                 <div className="relative shrink-0 border-t border-gray-200/70 bg-white dark:border-white/10 dark:bg-gray-900">
+                                    {isBlocked ? (
+                                        <div className="flex flex-col items-center gap-3 p-4 sm:flex-row sm:justify-center">
+                                            <p className="text-center text-sm text-gray-500 dark:text-gray-400">{t('messenger.blockedChatNotice')}</p>
+                                            <div className="flex w-full gap-2 sm:w-auto">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void handleUnblockChat()}
+                                                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--special-purple)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 sm:flex-none"
+                                                >
+                                                    <ShieldOff className="h-4 w-4" />
+                                                    {t('messenger.unblock')}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void handleDeleteBlockedConversation()}
+                                                    className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/30 sm:flex-none"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                    {t('messenger.deleteConversation')}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <>
                                     {showAttachmentsMenu && (
                                         <div className="absolute bottom-full start-3 z-20 mb-2 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5 rounded-2xl border border-gray-200/80 bg-white/95 p-2.5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/95">
                                             <button
@@ -1400,6 +1554,8 @@ export const Messenger = () => {
                                             <Send className="h-4 w-4 " />
                                         </button>
                                     </form>
+                                        </>
+                                    )}
                                 </div>
                             </div>
                         ) : (

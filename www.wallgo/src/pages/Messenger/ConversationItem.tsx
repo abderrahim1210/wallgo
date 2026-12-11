@@ -13,36 +13,8 @@ import ModalTemplate from '../../templates/ModalTemplate';
 import { Report } from '../../components/Report';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePresence } from '../../hooks/usePresence';
-import type { Call } from '../../types';
+import type { Conversation } from '../../types';
 import useHasStories from '../Stories/useHasStories';
-
-
-export type Conversation = {
-    id: number;
-    name: string;
-    avatar_url: string;
-    unread: number;
-    latest_message: {
-        id: number;
-        content: string;
-        created_at: string;
-        is_read: boolean;
-        media_url?: string | null;
-        medias_count: number;
-        call: Call
-    } | null;
-    time: string;
-    online: boolean;
-    theme: string;
-    user: {
-        id: number;
-        name: string;
-        avatar_url: string;
-        username: string;
-        online: boolean;
-        last_seen_at: string | null;
-    }
-};
 
 type ConversationItemProps = {
     id?: number;
@@ -120,6 +92,7 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
                     const res = await axios.delete(`${api_url}/conversations/${convId}/${type}`, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
                         toast.success(res.data.message || t('messenger.deletedConversation'));
+                        await queryClient.invalidateQueries({ queryKey: ['conversations'] });
                         queryClient.invalidateQueries({ queryKey: ['notifications'] });
                     }
                 } catch (err) {
