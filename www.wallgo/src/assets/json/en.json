@@ -159,6 +159,8 @@
     "publicPost": "Public post",
     "privatePost": "Private post",
     "postContent": "Post content",
+    "muteVideo": "Mute video",
+    "unmuteVideo": "Turn sound on",
     "adminOf": "Admin of {{name}}",
     "postedInGroup": "{{username}} on {{group}}",
     "unlockAt": "Unlocks {{date}} {{time}}",

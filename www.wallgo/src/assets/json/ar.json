@@ -162,6 +162,8 @@
     "publicPost": "منشور عام",
     "privatePost": "منشور خاص",
     "postContent": "محتوى المنشور",
+    "muteVideo": "كتم صوت الفيديو",
+    "unmuteVideo": "تفعيل صوت الفيديو",
     "adminOf": "مسؤول عن {{name}}",
     "postedInGroup": "{{username}} في {{group}}",
     "unlockAt": "يفتح {{date}} {{time}}",

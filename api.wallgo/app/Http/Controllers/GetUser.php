@@ -162,7 +162,7 @@ class GetUser extends Controller
         }
 
         if ((int) $userId === (int) $authId) {
-            return true;
+            return false;
         }
 
         return UserBlock::where('blocker_id', $authId)->where('blocked_id', $userId)->exists();

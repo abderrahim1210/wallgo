@@ -1,4 +1,4 @@
-import { Bookmark, CalendarClock, Crown, Edit3, EyeIcon, Flag, Globe, Heart, Link, Lock, Maximize, MessageCircle, MoreHorizontal, Play, Share2, Sparkles, Timer, Trash2, X } from 'lucide-react';
+import { Bookmark, CalendarClock, Crown, Edit3, EyeIcon, Flag, Globe, Heart, Link, Lock, Maximize, MessageCircle, MoreHorizontal, Play, Share2, Sparkles, Timer, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react'
 import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { useModal } from '../../hooks/ModalProvider';
@@ -164,20 +164,52 @@ export const PostCard: React.FC<PostCardProps> = ({
     const isLocked = post?.unlock_time && moment(post?.unlock_time).isAfter(moment());
     const [commentId, setCommentId] = useState<number | null>(null);
     const videoRef = useRef<HTMLVideoElement | null>(null);
+    const isVideoFullyVisibleRef = useRef(false);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [isMuted, setIsMuted] = useState(true);
 
     const togglePlay = () => {
-        if (!videoRef.current) return;
-        if (isPlaying) {
-            videoRef.current.pause();
+        const video = videoRef.current;
+        if (!video) return;
+
+        if (!video.paused) {
+            video.pause();
             setIsPlaying(false);
-        } else {
-            videoRef.current.play();
-            setIsPlaying(true);
+        } else if (isVideoFullyVisibleRef.current) {
+            void video.play().catch((error: unknown) => {
+                console.error('Could not play post video:', error);
+            });
         }
     };
 
     const postRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                const isFullyVisible = entry.intersectionRatio >= 1;
+                isVideoFullyVisibleRef.current = isFullyVisible;
+                if (isFullyVisible) {
+                    void video.play().catch((error: unknown) => {
+                        console.error('Could not autoplay post video:', error);
+                    });
+                } else {
+                    video.pause();
+                }
+            },
+            { threshold: [0, 1] }
+        );
+
+        observer.observe(video);
+        return () => {
+            observer.disconnect();
+            isVideoFullyVisibleRef.current = false;
+            video.pause();
+        };
+    }, [post?.media_url]);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -324,8 +356,9 @@ export const PostCard: React.FC<PostCardProps> = ({
                                         <div className="relative flex items-center justify-center overflow-hidden border border-gray-200 bg-black dark:border-gray-700">
                                             <video
                                                 src={post?.media_url}
-                                                autoPlay
+                                                className="max-h-[500px] max-w-full object-contain"
                                                 playsInline
+                                                muted={isMuted}
                                                 onClick={togglePlay}
                                                 onPlay={() => setIsPlaying(true)}
                                                 onPause={() => setIsPlaying(false)}
@@ -335,11 +368,24 @@ export const PostCard: React.FC<PostCardProps> = ({
 
                                             <button
                                                 type="button"
-                                                onClick={() => openMedia(0)}
+                                                onClick={() => {
+                                                    videoRef.current?.pause();
+                                                    openMedia(0);
+                                                }}
                                                 aria-label={t('common.viewMedia')}
                                                 className="absolute right-3 top-3 z-20 rounded-full bg-black/60 p-2 text-white transition hover:bg-black/80"
                                             >
                                                 <Maximize className="h-5 w-5" />
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsMuted((muted) => !muted)}
+                                                aria-label={t(isMuted ? 'feed.unmuteVideo' : 'feed.muteVideo')}
+                                                title={t(isMuted ? 'feed.unmuteVideo' : 'feed.muteVideo')}
+                                                className="absolute right-3 top-14 z-20 rounded-full bg-black/60 p-2 text-white transition hover:bg-black/80"
+                                            >
+                                                {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                                             </button>
 
                                             {!isPlaying && (
