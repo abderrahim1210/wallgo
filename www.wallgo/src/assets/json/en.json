@@ -46,6 +46,16 @@
     "wait": "Wait a few seconds...",
     "toPage": "to {{name}}"
   },
+  "adminStats": {
+    "title": "Admin statistics",
+    "loading": "Loading statistics...",
+    "totalUsers": "Total users",
+    "activeUsers": "Active users",
+    "bannedUsers": "Banned users",
+    "totalPosts": "Total posts",
+    "totalReels": "Total reels",
+    "pendingReports": "Pending reports"
+  },
   "auth": {
     "back": "Back",
     "welcomeBack": "Welcome back. Jump back into the feed.",

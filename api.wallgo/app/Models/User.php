@@ -35,7 +35,12 @@ class User extends Authenticatable
         'avatar_url',
         'banner_url',
         'online',
-        'last_seen_at'
+        'last_seen_at',
+        'status',
+        'account_status',
+        'suspended_until',
+        'role',
+        'ban_reason'
     ];
 
     /**
@@ -131,6 +136,16 @@ class User extends Authenticatable
     public function blockeds()
     {
         return $this->hasMany(UserBlock::class, 'blocked_id');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isModerator(): bool
+    {
+        return in_array($this->role, ['admin', 'moderator'], true);
     }
 
     /**
