@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
-import { Bell, ChevronRight, Info, LogOut, Moon, Settings as SettingsIcon, Shield, Sun, User } from 'lucide-react'
+import { Bell, ChevronRight, Info, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, Sun, User } from 'lucide-react'
 import axios from 'axios'
 import { useAuth } from '../hooks/AuthProvider'
 import toast, { Toaster } from 'react-hot-toast'
@@ -14,6 +14,7 @@ import useDarkMode from '../hooks/useDarkMode'
 
 export const Settings = () => {
   const [activeTab, setActiveTab] = useState('account');
+  const [unblockingUserId, setUnblockingUserId] = useState<number | null>(null);
   const { user } = useAuth()!;
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({
@@ -91,6 +92,37 @@ export const Settings = () => {
   const { i18n, t } = useTranslation();
   const { theme, isDarkMode, setTheme, toggleDarkMode } = useDarkMode();
 
+  const { data: blockedUsers = [], isLoading: blockedUsersLoading, isError: blockedUsersError, refetch: refetchBlockedUsers } = useQuery({
+    queryKey: ['blocked-users'],
+    queryFn: async () => {
+      const res = await axios.get<{ success: boolean; users: { id: number; name: string; username: string; avatar_url: string | null }[] }>(
+        `${api_url}/blocked-users`,
+        { withCredentials: true, withXSRFToken: true }
+      );
+      if (!res.data.success) throw new Error('Failed to fetch blocked users');
+      return res.data.users;
+    },
+    enabled: activeTab === 'blockeds',
+  });
+
+  const handleUnblock = async (blockedId: number) => {
+    setUnblockingUserId(blockedId);
+    try {
+      const res = await axios.delete<{ success: boolean; message?: string }>(
+        `${api_url}/unblock`,
+        { data: { blocked_id: blockedId }, withCredentials: true, withXSRFToken: true }
+      );
+      if (!res.data.success) throw new Error('Failed to unblock user');
+      toast.success(res.data.message || t('settings.userUnblocked'));
+      await refetchBlockedUsers();
+    } catch (err) {
+      console.error(err);
+      toast.error(t('settings.unblockFailed'));
+    } finally {
+      setUnblockingUserId(null);
+    }
+  };
+
   const handleThemeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedTheme = e.target.value;
     if (selectedTheme === 'light' || selectedTheme === 'dark' || selectedTheme === 'system') {
@@ -140,6 +172,14 @@ export const Settings = () => {
                 }`}
             >
               <span className="flex items-center gap-3"><Shield className="w-4 h-4" /> {t('common.security')}</span>
+              <ChevronRight className="w-4 h-4 opacity-60" />
+            </button>
+            <button
+              onClick={() => setActiveTab('blockeds')}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition cursor-pointer ${activeTab === 'blockeds' ? 'bg-[var(--special-purple)] text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                }`}
+            >
+              <span className="flex items-center gap-3"><ShieldOff className="w-4 h-4" /> {t('settings.blockedUsers')}</span>
               <ChevronRight className="w-4 h-4 opacity-60" />
             </button>
 
@@ -228,6 +268,58 @@ export const Settings = () => {
               </div>
             )}
 
+            {activeTab === 'blockeds' && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">{t('settings.blockedUsers')}</h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('settings.blockedUsersDescription')}</p>
+                </div>
+                <hr className="border-gray-100 dark:border-gray-800" />
+                {blockedUsersLoading ? (
+                  <p role="status" className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">{t('settings.loadingBlockedUsers')}</p>
+                ) : blockedUsersError ? (
+                  <div className="py-6 text-center">
+                    <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">{t('settings.blockedUsersLoadFailed')}</p>
+                    <button
+                      type="button"
+                      onClick={() => void refetchBlockedUsers()}
+                      className="rounded-lg px-4 py-2 text-sm font-medium text-[var(--special-purple)] hover:bg-[var(--special-purple)]/10"
+                    >
+                      {t('settings.retry')}
+                    </button>
+                  </div>
+                ) : blockedUsers.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">{t('settings.noBlockedUsers')}</p>
+                ) : (
+                  <ul className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {blockedUsers.map((blockedUser) => (
+                      <li key={blockedUser.id} className="flex items-center justify-between gap-4 py-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <img
+                            src={blockedUser.avatar_url || '/icons/avatar1.svg'}
+                            alt=""
+                            className="h-11 w-11 shrink-0 rounded-full object-cover"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100 cursor-pointer" onClick={() => navigate(`/profile/${blockedUser?.id}/${blockedUser?.username}`)}>{blockedUser.name}</p>
+                            <p className="truncate text-xs text-gray-500 dark:text-gray-400">@{blockedUser.username}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={unblockingUserId !== null}
+                          onClick={() => void handleUnblock(blockedUser.id)}
+                          className="shrink-0 rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800 cursor-pointer"
+                        >
+                          {unblockingUserId === blockedUser.id ? t('settings.unblockingUser') : t('settings.unblockUser')}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
             {activeTab === 'appearance' && (
               <div className="space-y-6">
                 <div>
@@ -246,11 +338,13 @@ export const Settings = () => {
               </div>
             )}
 
-            <div className="mt-8 pt-4 border-t border-gray-100 dark:border-gray-800 flex justify-end">
-              <LoadingButton loading={loading} className="px-6 py-2.5 bg-[var(--special-purple)] text-white text-sm font-medium rounded-xl hover:opacity-90 transition cursor-pointer" onClick={handleSubmit}>
-                {t('settings.saveChanges')}
-              </LoadingButton>
-            </div>
+            {activeTab !== 'blockeds' && (
+              <div className="mt-8 pt-4 border-t border-gray-100 dark:border-gray-800 flex justify-end">
+                <LoadingButton loading={loading} className="px-6 py-2.5 bg-[var(--special-purple)] text-white text-sm font-medium rounded-xl hover:opacity-90 transition cursor-pointer" onClick={handleSubmit}>
+                  {t('settings.saveChanges')}
+                </LoadingButton>
+              </div>
+            )}
 
           </div>
 

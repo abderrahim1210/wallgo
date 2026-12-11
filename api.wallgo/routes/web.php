@@ -324,6 +324,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/has_page_story/{page_id}', [StoryController::class, 'hasPageStory']);
     });
 
+    Route::get('/blocked-users', [BanUser::class, 'blockedUsers']);
     Route::post('/ban', [BanUser::class, 'ban']);
     Route::delete('/unblock', [BanUser::class, 'unblock']);
 });

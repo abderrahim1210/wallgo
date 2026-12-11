@@ -11,6 +11,32 @@ use Illuminate\Support\Facades\DB;
 
 class BanUser extends Controller
 {
+    public function blockedUsers()
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User unauthorized'
+            ], 401);
+        }
+
+        $users = UserBlock::where('blocker_id', Auth::id())
+            ->with('blocked:id,name,username,avatar_url')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (UserBlock $block) => [
+                'id' => $block->blocked->id,
+                'name' => $block->blocked->name,
+                'username' => $block->blocked->username,
+                'avatar_url' => $block->blocked->avatar_url,
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'users' => $users,
+        ]);
+    }
+
     public function ban(Request $request)
     {
         if (!Auth::check()) {
