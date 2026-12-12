@@ -56,6 +56,53 @@
     "totalReels": "إجمالي الريلز",
     "pendingReports": "البلاغات المعلّقة"
   },
+  "adminReports": {
+    "title": "بلاغات المحتوى",
+    "description": "راجع البلاغات التي أرسلها المجتمع.",
+    "loading": "جارٍ تحميل البلاغات...",
+    "statusFilter": "تصفية حسب الحالة",
+    "typeFilter": "تصفية حسب نوع المحتوى",
+    "allTypes": "كل أنواع المحتوى",
+    "status": {
+      "all": "كل الحالات",
+      "pending": "قيد المراجعة",
+      "resolved": "تمت المعالجة",
+      "dismissed": "مرفوض"
+    },
+    "types": {
+      "post": "منشور",
+      "reel": "ريل",
+      "user": "مستخدم",
+      "comment": "تعليق",
+      "conversation": "محادثة",
+      "message": "رسالة",
+      "page": "صفحة",
+      "group": "مجموعة"
+    },
+    "reporter": "مقدّم البلاغ",
+    "unknownReporter": "مستخدم غير معروف",
+    "targetPreview": "المحتوى المُبلّغ عنه",
+    "deletedTarget": "تم حذف هذا المحتوى.",
+    "noPreview": "لا توجد معاينة متاحة.",
+    "reason": "السبب",
+    "noReason": "لم يُذكر سبب",
+    "noDetails": "لم تُضف تفاصيل أخرى.",
+    "unknownDate": "تاريخ غير معروف",
+    "actions": {
+      "dismiss": "رفض",
+      "resolve": "معالجة",
+      "delete_target": "حذف المحتوى"
+    },
+    "confirmDelete": "هل تريد حذف هذا {{type}} نهائيًا (المعرّف {{id}})؟ لا يمكن التراجع عن هذا الإجراء.",
+    "processing": "جارٍ التنفيذ...",
+    "actionError": "فشل تنفيذ الإجراء. حاول مرة أخرى.",
+    "loadError": "تعذّر تحميل البلاغات.",
+    "emptyTitle": "لا توجد بلاغات",
+    "emptyDescription": "لا توجد بلاغات مطابقة لهذه الفلاتر.",
+    "pagination": "الصفحة {{current}} من {{last}} · {{total}} بلاغ",
+    "previous": "السابق",
+    "next": "التالي"
+  },
   "auth": {
     "back": "رجوع",
     "welcomeBack": "مرحبًا بعودتك. عُد إلى الخلاصة.",

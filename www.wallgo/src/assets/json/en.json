@@ -56,6 +56,53 @@
     "totalReels": "Total reels",
     "pendingReports": "Pending reports"
   },
+  "adminReports": {
+    "title": "Content reports",
+    "description": "Review reports submitted by the community.",
+    "loading": "Loading reports...",
+    "statusFilter": "Filter by status",
+    "typeFilter": "Filter by content type",
+    "allTypes": "All content types",
+    "status": {
+      "all": "All statuses",
+      "pending": "Pending",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    },
+    "types": {
+      "post": "Post",
+      "reel": "Reel",
+      "user": "User",
+      "comment": "Comment",
+      "conversation": "Conversation",
+      "message": "Message",
+      "page": "Page",
+      "group": "Group"
+    },
+    "reporter": "Reported by",
+    "unknownReporter": "Unknown reporter",
+    "targetPreview": "Reported content",
+    "deletedTarget": "This content has been deleted.",
+    "noPreview": "No preview is available.",
+    "reason": "Reason",
+    "noReason": "No reason provided",
+    "noDetails": "No additional details provided.",
+    "unknownDate": "Unknown date",
+    "actions": {
+      "dismiss": "Dismiss",
+      "resolve": "Resolve",
+      "delete_target": "Delete content"
+    },
+    "confirmDelete": "Permanently delete this {{type}} (ID {{id}})? This action cannot be undone.",
+    "processing": "Working...",
+    "actionError": "The action failed. Please try again.",
+    "loadError": "Could not load reports.",
+    "emptyTitle": "No reports found",
+    "emptyDescription": "There are no reports matching these filters.",
+    "pagination": "Page {{current}} of {{last}} · {{total}} reports",
+    "previous": "Previous",
+    "next": "Next"
+  },
   "auth": {
     "back": "Back",
     "welcomeBack": "Welcome back. Jump back into the feed.",

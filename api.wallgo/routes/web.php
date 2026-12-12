@@ -331,8 +331,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/unblock', [BanUser::class, 'unblock']);
 });
 
-Route::middleware(['auth:sanctum', 'role:admin,moderator'])->prefix('admin')->group(function(){
+Route::middleware(['auth:sanctum', 'role:admin,moderator'])->prefix('admin')->group(function () {
     Route::get('/stats', [AdminController::class, 'stats']);
+
+    Route::get('/reports', [AdminController::class, 'reports']);
+    Route::post('/reports/{report}/handle', [AdminController::class, 'handleReport']);
 });
 
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);

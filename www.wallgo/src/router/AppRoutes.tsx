@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import { Home } from '../pages/Home'
 import { SignUp } from '../pages/Auth/SignUp'
 import { Login } from '../pages/Auth/Login'
@@ -31,10 +32,11 @@ import Support from '../pages/Support'
 import { CreateStory } from '../pages/Stories/CreateStory'
 import StoryViewer from '../pages/Stories/StoryViewer'
 import { AdminStatsPage } from '../pages/AdminStatsPage'
+import { AdminReportsPage } from '../pages/AdminReportsPage'
 import { useAuth } from '../hooks/AuthProvider'
 import Spinner from '../templates/Spinner'
 
-const AdminOnlyRoute = () => {
+const AdminOnlyRoute = ({ children }: { children: ReactNode }) => {
     const { user, loading } = useAuth()!;
 
     if (loading) {
@@ -49,7 +51,7 @@ const AdminOnlyRoute = () => {
         return <Navigate to="/error/403" replace />;
     }
 
-    return <AdminStatsPage />;
+    return <>{children}</>;
 };
 
 export const AppRoutes = () => {
@@ -93,7 +95,8 @@ export const AppRoutes = () => {
             <Route path='/wallgo/support' element={<Support />} />
             <Route path='/story/page/:page_id' element={<StoryViewer />} />
             <Route path='/story/:user_id' element={<StoryViewer />} />
-            <Route path='/admin/stats' element={<AdminOnlyRoute />} />
+            <Route path='/admin/stats' element={<AdminOnlyRoute><AdminStatsPage /></AdminOnlyRoute>} />
+            <Route path='/admin/reports' element={<AdminOnlyRoute><AdminReportsPage /></AdminOnlyRoute>} />
         </Routes>
     )
 }

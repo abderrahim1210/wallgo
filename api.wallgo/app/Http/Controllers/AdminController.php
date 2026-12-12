@@ -2,8 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Comment;
+use App\Models\Conversation;
+use App\Models\Group;
+use App\Models\Message;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\Reel;
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +18,43 @@ use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
 {
+    private function reportableTypesMap(): array
+    {
+        return [
+            Post::class => Post::class,
+            'post' => Post::class,
+            'posts' => Post::class,
+
+            Reel::class => Reel::class,
+            'reel' => Reel::class,
+            'reels' => Reel::class,
+
+            User::class => User::class,
+            'user' => User::class,
+            'users' => User::class,
+
+            Comment::class => Comment::class,
+            'comment' => Comment::class,
+            'comments' => Comment::class,
+
+            Conversation::class => Conversation::class,
+            'conversation' => Conversation::class,
+            'conversations' => Conversation::class,
+
+            Message::class => Message::class,
+            'message' => Message::class,
+            'messages' => Message::class,
+
+            Page::class => Page::class,
+            'page' => Page::class,
+            'pages' => Page::class,
+
+            Group::class => Group::class,
+            'group' => Group::class,
+            'groups' => Group::class,
+        ];
+    }
+
     public function stats(): JsonResponse
     {
         try {
@@ -47,6 +90,156 @@ class AdminController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load admin stats: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function reports(Request $request): JsonResponse
+    {
+        try {
+            $query = Report::query()->latest();
+
+            if ($request->filled('status') && $request->status !== 'all') {
+                $query->where('status', $request->string('status'));
+            }
+
+            if ($request->filled('type') && $request->type !== 'all') {
+                $typeKey = strtolower((string) $request->type);
+                $map = $this->reportableTypesMap();
+
+                $matchingTypes = collect($map)
+                    ->filter(fn($modelClass, $key) => strtolower((string) $key) === $typeKey || strtolower($modelClass) === $typeKey)
+                    ->map(fn($modelClass) => $modelClass)
+                    ->push($request->string('type')->toString())
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                $query->whereIn('reportable_type', $matchingTypes);
+            }
+
+            $reports = $query->paginate($request->integer('per_page', 15));
+
+            $reports->getCollection()->transform(function (Report $report) {
+                $reporter = null;
+                if ($report->relationLoaded('reporter')) {
+                    $reporter = $report->reporter;
+                } elseif (method_exists($report, 'reporter')) {
+                    $reporter = $report->reporter;
+                } elseif (Schema::hasColumn('reports', 'reporter_id') && $report->reporter_id) {
+                    $reporter = User::select('id', 'name', 'username', 'email')->find($report->reporter_id);
+                } elseif (Schema::hasColumn('reports', 'user_id') && $report->user_id) {
+                    $reporter = User::select('id', 'name', 'username', 'email')->find($report->user_id);
+                }
+
+                $target = null;
+                try {
+                    if (method_exists($report, 'reportable')) {
+                        $target = $report->reportable;
+                    }
+                } catch (\Throwable) {
+                    $target = null;
+                }
+
+                $rawType = (string) $report->reportable_type;
+                $normalizedType = strtolower(class_basename($rawType));
+
+                return [
+                    'id' => $report->id,
+                    'reason' => $report->reason ?? null,
+                    'details' => $report->details ?? $report->description ?? null,
+                    'status' => $report->status ?? 'pending',
+                    'created_at' => $report->created_at,
+                    'reportable_type' => $rawType,
+                    'reportable_kind' => $normalizedType,
+                    'reportable_id' => $report->reportable_id,
+                    'reporter' => $reporter ? [
+                        'id' => $reporter->id,
+                        'name' => $reporter->name ?? null,
+                        'username' => $reporter->username ?? null,
+                    ] : null,
+                    'target_exists' => !is_null($target),
+                    'target' => $target ? [
+                        'id' => $target->id ?? null,
+                        'title' => $target->title ?? $target->name ?? $target->username ?? null,
+                        'body' => $target->body ?? $target->content ?? $target->caption ?? $target->message ?? null,
+                    ] : null,
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'reports' => $reports,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load reports: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function handleReport(Request $request, Report $report): JsonResponse
+    {
+        $validated = $request->validate([
+            'action' => ['required', 'string', 'in:dismiss,delete_target,resolve'],
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $action = $validated['action'];
+
+            if ($action === 'dismiss') {
+                $report->status = 'dismissed';
+            } elseif ($action === 'resolve') {
+                $report->status = 'resolved';
+            } elseif ($action === 'delete_target') {
+                $target = null;
+
+                if (method_exists($report, 'reportable')) {
+                    $target = $report->reportable;
+                }
+
+                if ($target instanceof User && $target->role === 'admin') {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Cannot delete an admin account.',
+                    ], 403);
+                }
+
+                if ($target) {
+                    $target->delete();
+                }
+
+                $report->status = 'resolved';
+            }
+
+            if (Schema::hasColumn('reports', 'reviewed_by')) {
+                $report->reviewed_by = $request->user()?->id;
+            }
+            if (Schema::hasColumn('reports', 'reviewed_at')) {
+                $report->reviewed_at = now();
+            }
+
+            $report->save();
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Report updated successfully.',
+                'report' => [
+                    'id' => $report->id,
+                    'status' => $report->status,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to handle report: ' . $e->getMessage(),
             ], 500);
         }
     }
