@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -50,7 +51,8 @@ Route::get('/user', function () {
         'avatar_url' => $user->avatar_url,
         'visibility' => $user->visibility,
         'emails_likes_notifications' => $user->emails_likes_notifications,
-        'new_follower_alerts' => $user->new_follower_alerts
+        'new_follower_alerts' => $user->new_follower_alerts,
+        'role' => $user->role,
     ]]);
 });
 
@@ -328,6 +330,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ban', [BanUser::class, 'ban']);
     Route::delete('/unblock', [BanUser::class, 'unblock']);
 });
+
+Route::middleware(['auth:sanctum', 'role:admin,moderator'])->prefix('admin')->group(function(){
+    Route::get('/stats', [AdminController::class, 'stats']);
+});
+
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
 
 Route::post('/reset_password', [NewPasswordController::class, 'store']);

@@ -6,10 +6,12 @@ import axios from 'axios';
 import { Helmet } from 'react-helmet-async';
 import LoadingButton from '../../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
 
 export const Login = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [formData, setFormData] = useState({
         email: '',
         password: ''
@@ -30,19 +32,19 @@ export const Login = () => {
         setError('');
         setLoading(true);
         try {
-            await axios.post(`${api_url}/login`, formData, { withCredentials: true, withXSRFToken: true }).then(res => {
-                if (!res.data.success) {
-                    setLoading(false);
-                    setError(res.data.message);
-                } else {
-                    setLoading(false);
-                    navigate('/');
-                }
-            });
+            const response = await axios.post(`${api_url}/login`, formData, { withCredentials: true, withXSRFToken: true });
+            if (!response.data.success) {
+                setError(response.data.message);
+                return;
+            }
+
+            await queryClient.invalidateQueries({ queryKey: ['user'] });
+            navigate('/');
         } catch (err: any) {
-            setLoading(false);
             console.error(err?.response?.data?.message);
             setError(err?.response?.data?.message);
+        } finally {
+            setLoading(false);
         }
     }
     return (

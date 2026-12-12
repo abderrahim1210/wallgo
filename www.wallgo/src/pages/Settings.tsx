@@ -7,12 +7,13 @@ import { useAuth } from '../hooks/AuthProvider'
 import toast, { Toaster } from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
 import { api_url } from '../services/api'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
 
 export const Settings = () => {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('account');
   const [unblockingUserId, setUnblockingUserId] = useState<number | null>(null);
   const { user } = useAuth()!;
@@ -78,6 +79,7 @@ export const Settings = () => {
     try {
       const res = await axios.delete(`${api_url}/logout`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) {
+        queryClient.setQueryData(['user'], null);
         toast.success(res.data.message || t('common.logoutSuccess'));
         setTimeout(() => {
           navigate('/account/login');
