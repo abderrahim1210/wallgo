@@ -263,7 +263,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   if (isLoading) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 text-white">
-        <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#0078ff] border-t-transparent" />
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-[var(--special-purple)] border-t-transparent" />
       </div>
     );
   }
@@ -288,7 +288,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const avatarUrl = currentStory.page?.logo_url || currentStory.user?.avatar_url || '/icons/avatar1.svg';
   const gradientClass =
     currentStory.gradient_class ||
-    'bg-gradient-to-br from-[#0078ff] via-blue-600 to-indigo-700';
+    'bg-gradient-to-br from-[var(--special-purple)] via-blue-600 to-indigo-700';
 
   const redirectToProfile = currentStory?.page?.id ? `/pages/${currentStory?.page?.id}` : `/profile/${currentStory?.user?.id}/${currentStory?.user?.username}`;
 
@@ -481,7 +481,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
           <div className="pointer-events-auto flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-[#0078ff]">
+              <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-[var(--special-purple)]">
                 <img
                   src={avatarUrl ?? '/icons/avatar1.svg'}
                   alt={authorName}

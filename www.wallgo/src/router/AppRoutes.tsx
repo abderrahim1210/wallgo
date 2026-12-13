@@ -33,6 +33,7 @@ import { CreateStory } from '../pages/Stories/CreateStory'
 import StoryViewer from '../pages/Stories/StoryViewer'
 import { AdminStatsPage } from '../pages/AdminStatsPage'
 import { AdminReportsPage } from '../pages/AdminReportsPage'
+import { AdminUsersPage } from '../pages/AdminUsersPage'
 import { useAuth } from '../hooks/AuthProvider'
 import Spinner from '../templates/Spinner'
 
@@ -97,6 +98,7 @@ export const AppRoutes = () => {
             <Route path='/story/:user_id' element={<StoryViewer />} />
             <Route path='/admin/stats' element={<AdminOnlyRoute><AdminStatsPage /></AdminOnlyRoute>} />
             <Route path='/admin/reports' element={<AdminOnlyRoute><AdminReportsPage /></AdminOnlyRoute>} />
+            <Route path='/admin/users' element={<AdminOnlyRoute><AdminUsersPage /></AdminOnlyRoute>} />
         </Routes>
     )
 }

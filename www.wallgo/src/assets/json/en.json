@@ -46,6 +46,54 @@
     "wait": "Wait a few seconds...",
     "toPage": "to {{name}}"
   },
+  "adminNavigation": {
+    "label": "Admin navigation",
+    "stats": "Stats",
+    "reports": "Reports",
+    "users": "Users"
+  },
+  "adminUsers": {
+    "title": "Manage users",
+    "description": "Review accounts and manage user roles and access.",
+    "loading": "Loading users...",
+    "searchLabel": "Search users",
+    "searchPlaceholder": "Search name, username, or email",
+    "roleFilter": "Filter by role",
+    "statusFilter": "Filter by status",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "statusLabel": "Status",
+    "joined": "Joined",
+    "actions": "Actions",
+    "roles": {
+      "all": "All roles",
+      "user": "User",
+      "moderator": "Moderator",
+      "admin": "Admin"
+    },
+    "status": {
+      "all": "All statuses",
+      "active": "Active",
+      "banned": "Banned"
+    },
+    "ban": "Ban",
+    "unban": "Unban",
+    "confirmBan": "Ban {{name}}? They will lose access to their account.",
+    "actionError": "The action failed. Please try again.",
+    "loadError": "Could not load users.",
+    "emptyTitle": "No users found",
+    "emptyDescription": "There are no users matching these filters.",
+    "pagination": "Page {{current}} of {{last}} · {{total}} users",
+    "previous": "Previous",
+    "next": "Next",
+    "unknownDate": "Unknown date",
+    "noName": "Unknown user",
+    "noEmail": "No email address",
+    "avatarAlt": "{{name}}'s avatar",
+    "changeRoleFor": "Change role for {{name}}",
+    "you": "You"
+  },
   "adminStats": {
     "title": "Admin statistics",
     "loading": "Loading statistics...",

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronLeft, ChevronRight, LoaderCircle, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AdminNavigation } from '../components/AdminNavigation';
 import { MainLayout } from '../layouts/MainLayout';
 import { api } from '../services/api';
 
@@ -276,6 +277,7 @@ export const AdminReportsPage = () => {
     return (
         <MainLayout>
             <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+                <AdminNavigation />
                 <div className="mb-6">
                     <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                         {t('adminReports.title')}

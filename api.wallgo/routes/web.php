@@ -336,6 +336,10 @@ Route::middleware(['auth:sanctum', 'role:admin,moderator'])->prefix('admin')->gr
 
     Route::get('/reports', [AdminController::class, 'reports']);
     Route::post('/reports/{report}/handle', [AdminController::class, 'handleReport']);
+
+    Route::get('/users', [AdminController::class, 'users']);
+    Route::patch('/users/{user}/role', [AdminController::class, 'updateUserRole']);
+    Route::post('/users/{user}/toggle-ban', [AdminController::class, 'toggleUserBan']);
 });
 
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);

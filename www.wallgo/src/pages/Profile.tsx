@@ -332,7 +332,7 @@ export const Profile = () => {
                                                             aria-label={t('common.avatar')}
                                                             className={`relative h-28 w-28 shrink-0 overflow-hidden rounded-full md:h-36 md:w-36 ${isExist
                                                                 ? hasUnseen
-                                                                    ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                                                                    ? 'cursor-pointer bg-gradient-to-tr from-[var(--special-purple)] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
                                                                     : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
                                                                 : 'cursor-pointer shadow-md'
                                                                 }`}

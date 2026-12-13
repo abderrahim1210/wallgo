@@ -43,7 +43,7 @@ export const FollowUser: React.FC<FollowUserProps> = ({ user, onFollow, closeMod
                     alt={user?.name}
                     className={`w-12 h-12 rounded-full object-cover border border-gray-100 dark:border-gray-800 flex-shrink-0 ${isExist
                         ? hasUnseen
-                            ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                            ? 'cursor-pointer bg-gradient-to-tr from-[var(--special-purple)] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
                             : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
                         : 'cursor-zoom-in shadow-md'
                         }`}

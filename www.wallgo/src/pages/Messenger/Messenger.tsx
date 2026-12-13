@@ -1172,7 +1172,7 @@ export const Messenger = () => {
                                         <span className="relative shrink-0">
                                             <img src={activeChat?.user?.avatar_url ?? '/icons/avatar1.svg'} alt="" className={`h-11 w-11 rounded-full object-cover ring-2 ring-white dark:ring-gray-800 ${isExist
                                                 ? hasUnseen
-                                                    ? 'cursor-pointer bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
+                                                    ? 'cursor-pointer bg-gradient-to-tr from-[var(--special-purple)] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
                                                     : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
                                                 : 'cursor-zoom-in shadow-md'
                                                 }`} />

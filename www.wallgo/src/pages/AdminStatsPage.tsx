@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AdminStats, type AdminStatsPayload } from '../components/AdminStats';
+import { AdminNavigation } from '../components/AdminNavigation';
 import { MainLayout } from '../layouts/MainLayout';
 import { api } from '../services/api';
 
@@ -29,6 +30,7 @@ export const AdminStatsPage = () => {
     return (
         <MainLayout>
             <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+                <AdminNavigation />
                 <h1 className="mb-6 text-2xl font-bold text-gray-900 dark:text-gray-100">
                     {t('adminStats.title')}
                 </h1>

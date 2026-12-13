@@ -196,7 +196,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
 
     return (
         <div key={comment?.id} className="pt-3 first:pt-0 flex items-start gap-3">
-            <button onClick={() => isExist ? navigate(`/story/${comment.user?.id}`) : {}} className={`rounded-full ${isExist ? 'bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500 p-[2px] shadow-md' : 'shadow-md'}`}>
+            <button onClick={() => isExist ? navigate(`/story/${comment.user?.id}`) : {}} className={`rounded-full ${isExist ? 'bg-gradient-to-tr from-[var(--special-purple)] via-[var(--special-purple)] to-pink-500 p-[2px] shadow-md' : 'shadow-md'}`}>
                 <img
                     src={comment?.page_info?.logo_url ?? comment?.user.avatar_url ?? "/icons/avatar1.svg"}
                     alt={comment?.user.name}

@@ -239,7 +239,7 @@ export const PageProfile = () => {
                                 <div className="flex justify-between items-end -mt-12 mb-4">
                                     <div className={`w-24 h-24 rounded-full overflow-hidden shadow-md ${pageHasStories
                                         ? `p-[3px] ${pageHasUnseen
-                                            ? 'bg-gradient-to-tr from-[#0078ff] via-[var(--special-purple)] to-pink-500'
+                                            ? 'bg-gradient-to-tr from-[var(--special-purple)] via-[var(--special-purple)] to-pink-500'
                                             : 'bg-gray-300 dark:bg-gray-700'}`
                                         : 'border-4 border-white bg-white dark:bg-gray-900'
                                         }`}>

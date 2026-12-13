@@ -243,4 +243,115 @@ class AdminController extends Controller
             ], 500);
         }
     }
+
+    public function users(Request $request): JsonResponse
+    {
+        try {
+            $query = User::query()->latest();
+
+            if ($request->filled('status') && $request->status !== 'all') {
+                $query->where('account_status', $request->string('status'));
+            }
+
+            if ($request->filled('role') && $request->role !== 'all') {
+                $query->where('role', $request->string('role'));
+            }
+
+            if ($request->filled('search')) {
+                $searchTerm = '%' . $request->string('search')->toString() . '%';
+                $query->where(function ($q) use ($searchTerm) {
+                    $q->where('name', 'like', $searchTerm)
+                        ->orWhere('username', 'like', $searchTerm)
+                        ->orWhere('email', 'like', $searchTerm);
+                });
+            }
+
+            $users = $query->paginate($request->integer('per_page', 15));
+
+            return response()->json([
+                'success' => true,
+                'users' => $users,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load users: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function updateUserRole(Request $request, User $user): JsonResponse
+    {
+        $validated = $request->validate([
+            'role' => ['required', 'string', 'in:user,moderator,admin'],
+        ]);
+
+        try {
+            if ($request->user()->role !== 'admin' || $request->user()->is($user)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not allowed to change this user role.',
+                ], 403);
+            }
+
+            if ($user->role === 'admin' && $validated['role'] !== 'admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot change the role of an admin user.',
+                ], 403);
+            }
+
+            $user->role = $validated['role'];
+            $user->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'User role updated successfully.',
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update user role: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function toggleUserBan(Request $request, User $user): JsonResponse
+    {
+        try {
+            if ($user->role === 'admin' || $request->user()->is($user)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot ban an admin user or your own account.',
+                ], 403);
+            }
+
+            $user->account_status = $user->account_status === 'banned' ? 'active' : 'banned';
+            $user->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => $user->account_status === 'banned' ? 'User has been banned.' : 'User has been unbanned.',
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'account_status' => $user->account_status,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to toggle user ban status: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 }
