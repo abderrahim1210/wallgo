@@ -122,11 +122,13 @@ class GetUser extends Controller
             }
 
             if ($getPosts) {
-                $reels = Reel::with(['user:id,username,name,avatar_url', 'comments', 'reelable:id,name,owner_id,logo_url'])
+                $reels = Reel::with(['user:id,username,name,avatar_url', 'comments'])
                     ->where('user_id', $user_id)
                     ->whereNull('reelable_id')
-                    ->latest()
+                    ->latest('created_at')
                     ->paginate(10);
+            }else{
+                $reels = Reel::where('id', 0)->paginate(10);
             }
             return response()->json([
                 'success' => true,

@@ -10,11 +10,14 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Reel;
 use App\Models\Report;
+use App\Models\Story;
 use App\Models\User;
 use App\Notifications\AlertToHandleReport;
+use Cloudinary\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
@@ -180,6 +183,78 @@ class AdminController extends Controller
         }
     }
 
+    private function deleteCloudinaryMedia(object $target): void
+    {
+        $publicId = $target->public_id ?? null;
+
+        if (empty($publicId)) {
+            return;
+        }
+
+        $mediaType = $target->media_type ?? null;
+        $isVideo = ($target instanceof Reel) || ($mediaType === 'video');
+        $resourceType = $isVideo ? 'video' : 'image';
+
+        try {
+            $cloudinary = new Cloudinary([
+                'cloud' => [
+                    'cloud_name' => config('services.cloudinary.cloud_name') ?? env('CLOUDINARY_CLOUD_NAME'),
+                    'api_key'    => config('services.cloudinary.api_key') ?? env('CLOUDINARY_API_KEY'),
+                    'api_secret' => config('services.cloudinary.api_secret') ?? env('CLOUDINARY_API_SECRET'),
+                ],
+                'url' => [
+                    'secure' => true,
+                ],
+            ]);
+
+            $cloudinary->uploadApi()->destroy($publicId, [
+                'resource_type' => $resourceType,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to delete media from Cloudinary: ' . $e->getMessage(), [
+                'public_id' => $publicId,
+                'target_type' => get_class($target),
+            ]);
+        }
+    }
+
+    private function cleanupTargetRelations(object $target): void
+    {
+        if ($target instanceof Reel || $target instanceof Post) {
+            if (method_exists($target, 'likes')) {
+                $target->likes()->delete();
+            }
+            if (method_exists($target, 'comments')) {
+                $target->comments()->delete();
+            }
+            if (method_exists($target, 'bookmarks')) {
+                $target->bookmarks()->delete();
+            }
+            if (method_exists($target, 'reports')) {
+                $target->reports()->delete();
+            }
+        } elseif ($target instanceof Story) {
+            if (method_exists($target, 'views')) {
+                $target->views()->delete();
+            }
+            if (method_exists($target, 'replies')) {
+                $target->replies()->delete();
+            }
+            if (method_exists($target, 'reports')) {
+                $target->reports()->delete();
+            }
+        } elseif ($target instanceof Comment) {
+            if (method_exists($target, 'likes')) {
+                $target->likes()->delete();
+            }
+            Comment::where('reply_to', $target->id)->delete();
+        } elseif ($target instanceof Message) {
+            if (method_exists($target, 'reports')) {
+                $target->reports()->delete();
+            }
+        }
+    }
+
     public function handleReport(Request $request, Report $report): JsonResponse
     {
         $validated = $request->validate([
@@ -211,6 +286,20 @@ class AdminController extends Controller
                 }
 
                 if ($target) {
+                    if ($target instanceof Post || $target instanceof Reel || $target instanceof Story) {
+                        $this->deleteCloudinaryMedia($target);
+                    }
+
+                    if (
+                        $target instanceof Post ||
+                        $target instanceof Reel ||
+                        $target instanceof Story ||
+                        $target instanceof Comment ||
+                        $target instanceof Message
+                    ) {
+                        $this->cleanupTargetRelations($target);
+                    }
+
                     $target->delete();
                 }
 
