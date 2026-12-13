@@ -53,12 +53,13 @@ Route::get('/user', function () {
         'emails_likes_notifications' => $user->emails_likes_notifications,
         'new_follower_alerts' => $user->new_follower_alerts,
         'role' => $user->role,
+        'account_status' => $user->account_status,
     ]]);
 });
 
 Route::get('/get_user/{id?}', [GetUser::class, 'index']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
     Route::post('/edit_profile', [EditProfile::class, 'edit']);
 
     Route::post('/settings', [Settings::class, 'update']);
@@ -331,7 +332,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/unblock', [BanUser::class, 'unblock']);
 });
 
-Route::middleware(['auth:sanctum', 'role:admin,moderator'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status'])->prefix('admin')->group(function () {
     Route::get('/stats', [AdminController::class, 'stats']);
 
     Route::get('/reports', [AdminController::class, 'reports']);

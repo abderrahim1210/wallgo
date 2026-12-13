@@ -20,6 +20,23 @@ class AuthenticatedSessionController extends Controller
         try {
             $request->authenticate();
 
+            $user = $request->user();
+
+            if ($user && $user->account_status === 'banned') {
+                Auth::guard('web')->logout();
+
+                if ($request->hasSession()) {
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                }
+
+                return response()->json([
+                    'success' => false,
+                    'code' => 'ACCOUNT_BANNED',
+                    'message' => 'Your account has been banned. Please contact support for assistance.',
+                ], 403);
+            }
+
             $request->session()->regenerate();
 
             return response()->json([
