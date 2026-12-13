@@ -73,22 +73,25 @@ class ReelController extends Controller
             'audio_name' => ['nullable', 'string'],
             'audio_url' => ['nullable', 'string'],
             'visibility' => ['nullable', 'string', 'in:public,private'],
-            'reelable_id' => ['nullable', 'integer', 'exists:groups,id'],
+            'reelable_id' => ['nullable', 'exists:groups,id'],
             'reelable_type' => ['nullable', 'string', 'in:group'],
             'type' => ['string', 'in:group,page']
         ]);
 
         $type = $request->type;
         $reelable = null;
-        switch ($type) {
-            case 'group':
-                $reelable = Group::find($request->reelable_id);
-                if (!$reelable) return response()->json(['success' => false, 'message' => "Group by id $request->id not found"]);
-                break;
-            case 'page':
-                $reelable = Page::find($request->reelable_id);
-                if (!$reelable) return response()->json(['success' => false, 'message' => "Page by id $request->id not found"]);
-                break;
+        $reelable_id = (int) $request->reelable_id;
+        if ($reelable_id) {
+            switch ($type) {
+                case 'group':
+                    $reelable = Group::find($reelable_id);
+                    if (!$reelable) return response()->json(['success' => false, 'message' => "Group by id $reelable_id not found"]);
+                    break;
+                case 'page':
+                    $reelable = Page::find($reelable_id);
+                    if (!$reelable) return response()->json(['success' => false, 'message' => "Page by id $reelable_id not found"]);
+                    break;
+            }
         }
 
         try {
@@ -100,8 +103,8 @@ class ReelController extends Controller
                 'audio_url' => $request->audio_url ?? null,
                 'visibility' => $request->visibility ?? 'public',
                 'public_id' => $request->public_id,
-                'reelable_id' => $request->reelable_id ?? null,
-                'reelable_type' => get_class($reelable) ?? null
+                'reelable_id' => $reelable_id ?? null,
+                'reelable_type' => $reelable ? get_class($reelable) : null
             ]);
             return response()->json([
                 'success' => true,

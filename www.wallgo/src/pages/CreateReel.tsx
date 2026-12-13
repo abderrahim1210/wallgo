@@ -159,9 +159,11 @@ export const CreateReel = () => {
             formData.append('audio_url', reel.audio_url);
             formData.append('visibility', reel.visibility);
             formData.append('type', groupId ? 'group' : 'page');
-            const rel_id = groupId ?? pageId;
-            formData.append('reelable_id', rel_id);
-            formData.append('reelable_type', 'group');
+            if (groupId || pageId) {
+                const rel_id = groupId ?? pageId;
+                formData.append('reelable_id', String(rel_id));
+                formData.append('reelable_type', 'group');
+            }
             const res = await axios[method](url, formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);

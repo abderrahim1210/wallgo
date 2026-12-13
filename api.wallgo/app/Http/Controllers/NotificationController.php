@@ -20,7 +20,7 @@ class NotificationController extends Controller
         }
         $user_id = Auth::id();
         $user = User::find($user_id);
-        $notifications = $user->notifications()->latest()->get();
+        $notifications = $user->notifications()->latest()->limit(10)->get();
         $new_messages = $user->conversations()->withCount(['messages as unread' => fn($q) => $q->where('sender_id', '!=', $user->id)->where('is_read', false)])->latest()->count();
         return response()->json([
             'success' => true,

@@ -11,6 +11,7 @@ use App\Models\Post;
 use App\Models\Reel;
 use App\Models\Report;
 use App\Models\User;
+use App\Notifications\AlertToHandleReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -224,6 +225,7 @@ class AdminController extends Controller
             }
 
             $report->save();
+            $report->user->notify(new AlertToHandleReport($report));
 
             DB::commit();
 

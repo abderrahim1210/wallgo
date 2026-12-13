@@ -518,6 +518,11 @@
     "followedPageOrGroup": {
       "page": "بدأ بمتابعة صفحتك {{object}}",
       "group": "بدأ بمتابعة مجموعتك {{object}}"
+    },
+    "reportStatusChanged":{
+      "resolved": "تم حل تقريرك المقدم عن {{type}} {{object}}",
+      "dismissed": "تم رفض تقريرك المقدم عن {{type}} {{object}}",
+      "rejected": "تم رفض تقريرك المقدم عن {{type}} {{object}}"
     }
   },
   "share": {

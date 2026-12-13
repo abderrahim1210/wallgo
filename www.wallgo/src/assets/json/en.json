@@ -518,6 +518,11 @@
     "followedPageOrGroup": {
       "page":"Followed your page {{object}}",
       "group":"Followed your group {{object}}"
+    },
+    "reportStatusChanged": {
+      "resolved": "Your report has been resolved for {{type}} {{object}}",
+      "dismissed": "Your report has been dismissed for {{type}} {{object}}",
+      "rejected": "Your report has been rejected for {{type}} {{object}}"
     }
   },
   "share": {
