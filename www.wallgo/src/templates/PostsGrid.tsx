@@ -44,6 +44,7 @@ const PostsGrid: React.FC<PostsGridProps> = ({ data, isLoading, isFetchingNextPa
 
                         <video
                             src={item.video_url}
+                            preload="metadata"
                             className='w-full h-full object-cover'
                             onContextMenu={(e) => e.preventDefault()}
                         />

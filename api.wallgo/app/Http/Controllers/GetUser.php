@@ -124,8 +124,11 @@ class GetUser extends Controller
             if ($getPosts) {
                 $reels = Reel::with(['user:id,username,name,avatar_url', 'comments'])
                     ->where('user_id', $user_id)
-                    ->whereNull('reelable_id')
-                    ->latest('created_at')
+                    ->where(function ($query) {
+                        $query->whereNull('reelable_id')
+                            ->orWhere('reelable_id', 0);
+                    })
+                    ->orderByDesc('id')
                     ->paginate(10);
             }else{
                 $reels = Reel::where('id', 0)->paginate(10);

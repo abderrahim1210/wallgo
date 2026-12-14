@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { ReelIcon } from '../Icons/ReelIcon';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
+import { useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { api_url } from '../services/api';
 import toast from 'react-hot-toast';
@@ -13,6 +14,7 @@ export const cloudName = "dhysaozog";
 
 export const CreateReel = () => {
     const { t } = useTranslation();
+    const queryClient = useQueryClient();
     const { reel_id } = useParams();
     const location = useLocation();
     const groupId = location.state?.groupId;
@@ -166,6 +168,10 @@ export const CreateReel = () => {
             }
             const res = await axios[method](url, formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
+                await Promise.all([
+                    queryClient.invalidateQueries({ queryKey: ['personal_reels'] }),
+                    queryClient.invalidateQueries({ queryKey: ['reels'] }),
+                ]);
                 setLoading(false);
                 toast.success(edit ? t('reelCreation.updated') : t('reelCreation.created'));
                 setTimeout(() => {

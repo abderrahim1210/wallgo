@@ -80,7 +80,7 @@ class ReelController extends Controller
 
         $type = $request->type;
         $reelable = null;
-        $reelable_id = (int) $request->reelable_id;
+        $reelable_id = $request->filled('reelable_id') ? (int) $request->reelable_id : null;
         if ($reelable_id) {
             switch ($type) {
                 case 'group':
