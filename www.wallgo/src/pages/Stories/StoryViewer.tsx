@@ -457,7 +457,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
         onTouchEnd={() => {
           if (!isReplying && !isReportOpen && !isViewersOpen) setIsPaused(false);
         }}
-        className="relative flex h-[88vh] max-h-[820px] w-full max-w-[420px] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-900 text-white shadow-2xl select-none"
+        className="relative flex h-[88dvh] max-h-[820px] w-full max-w-[420px] flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900 text-white shadow-2xl select-none"
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/75 via-black/35 to-transparent px-3 pt-3 pb-6">
           <div className="mb-3 flex items-center gap-1.5">
@@ -541,7 +541,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
           className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-pointer focus:outline-none"
         />
 
-        <div className="flex h-full w-full items-center justify-center">
+        <div className="absolute inset-0 flex items-center justify-center bg-black">
           {currentStory.type === 'text' ? (
             <div
               className={`flex h-full w-full items-center justify-center p-6 text-center ${gradientClass}`}
@@ -563,20 +563,20 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                 setProgress(pct);
               }}
               onEnded={handleNext}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           ) : currentStory.media_url ? (
             <img
               src={currentStory.media_url}
               alt={`${authorName}'s story`}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           ) : (
             <div className="text-xs text-slate-400">{t('story.noMedia')}</div>
           )}
         </div>
 
-        <div className="relative z-20 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pt-8 pb-3.5">
+        <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pt-8 pb-3.5">
           {currentStory.caption && (
             <p className="mb-3 text-center text-xs font-medium text-white/95 drop-shadow">
               {currentStory.caption}

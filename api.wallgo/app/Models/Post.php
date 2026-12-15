@@ -22,7 +22,8 @@ class Post extends Model
         'media_url',
         'postable_id',
         'postable_type',
-        'visibility'
+        'visibility',
+        'media_type'
     ];
 
     protected $appends = ['is_owner', 'is_group_owner'];

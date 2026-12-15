@@ -186,14 +186,18 @@ class AdminController extends Controller
     private function deleteCloudinaryMedia(object $target): void
     {
         $publicId = $target->public_id ?? null;
+        $resourceType = $this->cloudinaryResourceTypeFor($target);
+
+        if ($target instanceof Post || $target instanceof Story) {
+            $mediaUrl = $target->media_url ?? null;
+            if (empty($publicId)) {
+                $publicId = $this->cloudinaryPublicIdFromUrl($mediaUrl, $resourceType);
+            }
+        }
 
         if (empty($publicId)) {
             return;
         }
-
-        $mediaType = $target->media_type ?? null;
-        $isVideo = ($target instanceof Reel) || ($mediaType === 'video');
-        $resourceType = $isVideo ? 'video' : 'image';
 
         try {
             $cloudinary = new Cloudinary([
@@ -218,6 +222,72 @@ class AdminController extends Controller
         }
     }
 
+    protected function cloudinaryResourceTypeFor(object $target): string
+    {
+        $mediaType = $target->media_type ?? $target->type ?? null;
+        $resourceType = ($target instanceof Reel || $mediaType === 'video') ? 'video' : 'image';
+
+        if ($target instanceof Post || $target instanceof Story) {
+            return $this->cloudinaryResourceTypeFromUrl($target->media_url ?? null) ?? $resourceType;
+        }
+
+        return $resourceType;
+    }
+
+    protected function cloudinaryResourceTypeFromUrl(?string $url): ?string
+    {
+        if (empty($url)) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        if (($parts['host'] ?? null) !== 'res.cloudinary.com' || empty($parts['path'])) {
+            return null;
+        }
+
+        return preg_match('~/(image|video)/upload/~', $parts['path'], $matches)
+            ? $matches[1]
+            : null;
+    }
+
+    protected function cloudinaryPublicIdFromUrl(?string $url, string $resourceType): ?string
+    {
+        if (empty($url)) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        if (($parts['host'] ?? null) !== 'res.cloudinary.com' || empty($parts['path'])) {
+            return null;
+        }
+
+        $uploadPath = "/{$resourceType}/upload/";
+        $uploadPosition = strpos($parts['path'], $uploadPath);
+        if ($uploadPosition === false) {
+            return null;
+        }
+
+        $assetPath = substr($parts['path'], $uploadPosition + strlen($uploadPath));
+        $segments = explode('/', $assetPath);
+
+        foreach ($segments as $index => $segment) {
+            if (preg_match('/^v\d+$/', $segment)) {
+                $segments = array_slice($segments, $index + 1);
+                break;
+            }
+        }
+
+        if (empty($segments)) {
+            return null;
+        }
+
+        $lastSegment = count($segments) - 1;
+        $segments[$lastSegment] = preg_replace('/\.[^.]+$/', '', $segments[$lastSegment]);
+
+        $publicId = trim(implode('/', $segments), '/');
+        return $publicId !== '' ? rawurldecode($publicId) : null;
+    }
+
     private function cleanupTargetRelations(object $target): void
     {
         if ($target instanceof Reel || $target instanceof Post) {
@@ -230,9 +300,6 @@ class AdminController extends Controller
             if (method_exists($target, 'bookmarks')) {
                 $target->bookmarks()->delete();
             }
-            if (method_exists($target, 'reports')) {
-                $target->reports()->delete();
-            }
         } elseif ($target instanceof Story) {
             if (method_exists($target, 'views')) {
                 $target->views()->delete();
@@ -240,18 +307,11 @@ class AdminController extends Controller
             if (method_exists($target, 'replies')) {
                 $target->replies()->delete();
             }
-            if (method_exists($target, 'reports')) {
-                $target->reports()->delete();
-            }
         } elseif ($target instanceof Comment) {
             if (method_exists($target, 'likes')) {
                 $target->likes()->delete();
             }
             Comment::where('reply_to', $target->id)->delete();
-        } elseif ($target instanceof Message) {
-            if (method_exists($target, 'reports')) {
-                $target->reports()->delete();
-            }
         }
     }
 

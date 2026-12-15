@@ -18,6 +18,31 @@ interface GroupedStories {
   stories: Story[];
 }
 
+interface StoryMediaPreviewProps {
+  story: Story;
+  alt: string;
+  className: string;
+}
+
+const StoryMediaPreview = ({ story, alt, className }: StoryMediaPreviewProps) => (
+  story.type === 'video' ? (
+    <video
+      src={story.media_url}
+      aria-label={alt}
+      muted
+      preload="metadata"
+      className={className}
+    />
+  ) : (
+    <img
+      src={story.media_url}
+      alt={alt}
+      loading="lazy"
+      className={className}
+    />
+  )
+);
+
 const StoriesBar = () => {
   const { user } = useAuth()!;
   const navigate = useNavigate();
@@ -179,8 +204,8 @@ const StoriesBar = () => {
                 </p>
               </div>
             ) : latestMyStory?.media_url ? (
-              <img
-                src={latestMyStory.media_url}
+              <StoryMediaPreview
+                story={latestMyStory}
                 alt={user?.name ?? t('story.yourStory')}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
@@ -233,10 +258,9 @@ const StoriesBar = () => {
                   </p>
                 </div>
               ) : firstStory?.media_url ? (
-                <img
-                  src={firstStory.media_url}
+                <StoryMediaPreview
+                  story={firstStory}
                   alt={`${group.userName}'s story`}
-                  loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               ) : (
