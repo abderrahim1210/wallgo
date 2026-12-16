@@ -29,6 +29,7 @@ import PostsGrid from '../templates/PostsGrid'
 import BanUser from '../components/BanUser'
 import { api } from '../services/api'
 import toast from 'react-hot-toast'
+import Swal from 'sweetalert2'
 
 interface User {
     id: number;
@@ -47,6 +48,7 @@ interface User {
     visibility: string;
     views_count: number;
     blocked: boolean;
+    account_status?: 'active' | 'banned' | 'suspended';
 }
 
 export const Profile = () => {
@@ -56,6 +58,8 @@ export const Profile = () => {
     const { t } = useTranslation();
     const { show, openModal, closeModal } = useModal()!;
     const { user } = useAuth()!;
+    const queryClient = useQueryClient();
+    const canModerate = user?.role === 'admin' || user?.role === 'moderator';
     const [follow, setFollow] = useState(false);
     const [loading, setLoading] = useState<boolean>(false);
 
@@ -141,6 +145,42 @@ export const Profile = () => {
         setFollow(prev => !prev);
     }
 
+    const moderateAccount = async () => {
+        if (!profile?.id) return;
+        const isBanned = profile.account_status === 'banned';
+        const result = await Swal.fire<string>({
+            title: t(isBanned ? 'adminModeration.accountUnbanTitle' : 'adminModeration.accountBanTitle'),
+            input: 'textarea',
+            inputLabel: t('adminModeration.reason'),
+            inputPlaceholder: t('adminModeration.reasonPlaceholder'),
+            inputAttributes: { maxlength: '355' },
+            inputValidator: (value) => !isBanned && !value?.trim()
+                ? t('adminModeration.reasonRequired')
+                : undefined,
+            showCancelButton: true,
+            confirmButtonText: t(isBanned ? 'adminModeration.confirmUnban' : 'adminModeration.confirmBan'),
+            confirmButtonColor: isBanned ? '#16a34a' : '#dc2626',
+            cancelButtonText: t('common.cancel'),
+        });
+        if (!result.isConfirmed) return;
+
+        try {
+            const response = await api.post(`/admin/users/${profile.id}/toggle-ban`, {
+                reason: result.value?.trim() || undefined,
+            });
+            if (!response.data.success) {
+                throw new Error(response.data.message || t('adminModeration.accountActionFailed'));
+            }
+            toast.success(response.data.message || t(isBanned ? 'adminModeration.accountUnbanned' : 'adminModeration.accountBanned'));
+            await queryClient.invalidateQueries({ queryKey: ['user_data', id] });
+        } catch (error) {
+            const message = axios.isAxiosError<{ message?: string }>(error)
+                ? error.response?.data?.message
+                : error instanceof Error ? error.message : undefined;
+            toast.error(message || t('adminModeration.accountActionFailed'));
+        }
+    };
+
     const postMenuItems: DropdownItem[] = [
         {
             label: t('profile.share_profile'),
@@ -155,12 +195,17 @@ export const Profile = () => {
             onClick: () => openModal(`report-${profile?.id}`),
         },
 
-        {
+        ...(canModerate ? [{
+            label: t(profile?.account_status === 'banned' ? 'adminModeration.unbanAccount' : 'adminModeration.banAccount'),
+            icon: <Ban className="w-4 h-4 text-red-500 dark:text-red-400" />,
+            danger: true,
+            onClick: moderateAccount,
+        }] : [{
             label: t('profile.blockUser'),
             icon: <Ban className="w-4 h-4 text-red-500 dark:text-red-400" />,
             danger: true,
             onClick: () => openModal(`ban-${profile?.id}-user`),
-        },
+        }]),
     ];
 
     const profileRef = useRef<HTMLDivElement>(null);

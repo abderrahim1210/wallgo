@@ -72,11 +72,19 @@ class AdminReportContentDeletionTest extends TestCase
             $table->unsignedBigInteger('booktable_id');
             $table->timestamps();
         });
+
+        Schema::create('posts_views', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('post_id');
+            $table->timestamps();
+        });
     }
 
     protected function tearDown(): void
     {
         Schema::dropIfExists('bookmarks');
+        Schema::dropIfExists('posts_views');
         Schema::dropIfExists('comments');
         Schema::dropIfExists('likes');
         Schema::dropIfExists('reports');

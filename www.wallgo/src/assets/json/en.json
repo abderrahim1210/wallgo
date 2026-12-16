@@ -151,6 +151,30 @@
     "previous": "Previous",
     "next": "Next"
   },
+  "adminModeration": {
+    "types": {
+      "post": "post",
+      "reel": "reel",
+      "story": "story",
+      "comment": "comment"
+    },
+    "deleteTitle": "Remove this {{type}}?",
+    "reason": "Reason",
+    "reasonPlaceholder": "Explain why this content or account is being moderated...",
+    "reasonRequired": "Please provide a reason for this action.",
+    "confirmDelete": "Remove content",
+    "deleteSuccess": "Content removed successfully.",
+    "deleteFailed": "Could not remove this content.",
+    "accountBanTitle": "Ban this account?",
+    "accountUnbanTitle": "Unban this account?",
+    "confirmBan": "Ban account",
+    "confirmUnban": "Unban account",
+    "banAccount": "Ban account",
+    "unbanAccount": "Unban account",
+    "accountBanned": "Account banned successfully.",
+    "accountUnbanned": "Account unbanned successfully.",
+    "accountActionFailed": "Could not update this account."
+  },
   "auth": {
     "back": "Back",
     "welcomeBack": "Welcome back. Jump back into the feed.",
@@ -523,6 +547,11 @@
       "resolved": "Your report has been resolved for {{type}} {{object}}",
       "dismissed": "Your report has been dismissed for {{type}} {{object}}",
       "rejected": "Your report has been rejected for {{type}} {{object}}"
+    },
+    "moderation": {
+      "content_removed": "Your {{contentType}} was removed by the moderation team. Reason: {{reason}}",
+      "account_banned": "Your account was banned by the moderation team. Reason: {{reason}}",
+      "account_unbanned": "The ban on your account has been lifted."
     }
   },
   "share": {

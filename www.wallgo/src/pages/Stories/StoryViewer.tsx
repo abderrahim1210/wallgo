@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import Spinner from '../../templates/Spinner';
 import { ErrorPage } from '../../components/ErrorPage';
 import { EmptyContent } from '../../components/EmptyContent';
+import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
 
 interface StoryViewerProps {
   storiesList?: Story[];
@@ -42,6 +43,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const markedSeenIds = useRef<Set<string | number>>(new Set());
   const m = useMoment();
   const { user } = useAuth()!;
+  const canModerate = user?.role === 'admin' || user?.role === 'moderator';
   const queryClient = useQueryClient();
   const storyQueryKey = ['stories-viewer', page_id ? `page-${page_id}` : user_id] as const;
 
@@ -303,13 +305,32 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
         }
       },
     },
-    ...(currentStory?.user_id === user?.id ? [
+    ...(currentStory?.user_id === user?.id || canModerate ? [
       {
         label: t('story.deleteStory'),
         icon: <Trash2 className="w-4 h-4 text-[var(--special-purple)]" />,
         onClick: () => {
           setIsPaused(true);
-          handleDeleteStory();
+          if (currentStory?.user_id !== user?.id && canModerate) {
+            void requestModeratedContentDeletion('story', Number(currentStory?.id), t).then((deleted) => {
+              if (!deleted) {
+                setIsPaused(false);
+                return;
+              }
+              const idDeleted = currentStory.id;
+              setDeletedIds((prev) => new Set(prev).add(idDeleted));
+              queryClient.invalidateQueries({ queryKey: [`stories-${user?.id}-all`] });
+              queryClient.invalidateQueries({ queryKey: storyQueryKey });
+              if (allStories.length <= 1) {
+                handleClose();
+              } else {
+                setActiveIndex((prev) => Math.min(prev, allStories.length - 2));
+                setProgress(0);
+              }
+            });
+          } else {
+            handleDeleteStory();
+          }
         },
       },
     ] : [])

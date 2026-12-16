@@ -6,6 +6,7 @@ import { AdminNavigation } from '../components/AdminNavigation';
 import { MainLayout } from '../layouts/MainLayout';
 import { api } from '../services/api';
 import { useAuth } from '../hooks/AuthProvider';
+import Swal from 'sweetalert2';
 
 type AdminUserRole = 'user' | 'moderator' | 'admin';
 type AdminUserStatus = 'active' | 'banned';
@@ -38,6 +39,7 @@ interface UsersResponse {
 interface UserMutationVariables {
     action: 'role' | 'toggle-ban';
     role?: AdminUserRole;
+    reason?: string;
 }
 
 const UserAvatar = ({ user }: { user: AdminUser }) => {
@@ -97,7 +99,7 @@ const AdminUserItem = ({ user, currentUserId, canManageRoles, dateFormatter }: A
         mutationFn: async (variables: UserMutationVariables) => {
             const response = variables.action === 'role'
                 ? await api.patch(`/admin/users/${user.id}/role`, { role: variables.role })
-                : await api.post(`/admin/users/${user.id}/toggle-ban`);
+                : await api.post(`/admin/users/${user.id}/toggle-ban`, { reason: variables.reason });
             if (!response.data.success) {
                 throw new Error(response.data.message || t('adminUsers.actionError'));
             }
@@ -138,11 +140,26 @@ const AdminUserItem = ({ user, currentUserId, canManageRoles, dateFormatter }: A
     const renderActions = () => (
         <button
             type="button"
-            onClick={() => {
-                if (user.account_status !== 'banned' && !window.confirm(t('adminUsers.confirmBan', { name: user.name || user.username || user.email }))) {
-                    return;
+            onClick={async () => {
+                const isBanning = user.account_status !== 'banned';
+                const result = await Swal.fire<string>({
+                    title: t(isBanning ? 'adminModeration.accountBanTitle' : 'adminModeration.accountUnbanTitle'),
+                    text: isBanning ? t('adminUsers.confirmBan', { name: user.name || user.username || user.email }) : undefined,
+                    input: 'textarea',
+                    inputLabel: t('adminModeration.reason'),
+                    inputPlaceholder: t('adminModeration.reasonPlaceholder'),
+                    inputAttributes: { maxlength: '355' },
+                    inputValidator: (value) => isBanning && !value?.trim()
+                        ? t('adminModeration.reasonRequired')
+                        : undefined,
+                    showCancelButton: true,
+                    confirmButtonText: t(isBanning ? 'adminModeration.confirmBan' : 'adminModeration.confirmUnban'),
+                    confirmButtonColor: isBanning ? '#dc2626' : '#16a34a',
+                    cancelButtonText: t('common.cancel'),
+                });
+                if (result.isConfirmed) {
+                    mutation.mutate({ action: 'toggle-ban', reason: result.value?.trim() });
                 }
-                mutation.mutate({ action: 'toggle-ban' });
             }}
             disabled={user.role === 'admin' || isCurrentUser || mutation.isPending}
             className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${

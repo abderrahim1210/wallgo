@@ -13,6 +13,7 @@ use App\Models\Report;
 use App\Models\Story;
 use App\Models\User;
 use App\Notifications\AlertToHandleReport;
+use App\Notifications\ModerationActionNotification;
 use Cloudinary\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,10 @@ class AdminController extends Controller
             Reel::class => Reel::class,
             'reel' => Reel::class,
             'reels' => Reel::class,
+
+            Story::class => Story::class,
+            'story' => Story::class,
+            'stories' => Story::class,
 
             User::class => User::class,
             'user' => User::class,
@@ -295,23 +300,101 @@ class AdminController extends Controller
                 $target->likes()->delete();
             }
             if (method_exists($target, 'comments')) {
-                $target->comments()->delete();
+                foreach ($target->comments()->get() as $comment) {
+                    $comment->delete();
+                }
             }
             if (method_exists($target, 'bookmarks')) {
                 $target->bookmarks()->delete();
+            }
+            if (method_exists($target, 'postViews')) {
+                $target->postViews()->delete();
+            }
+            if (method_exists($target, 'reelViews')) {
+                $target->reelViews()->delete();
             }
         } elseif ($target instanceof Story) {
             if (method_exists($target, 'views')) {
                 $target->views()->delete();
             }
-            if (method_exists($target, 'replies')) {
-                $target->replies()->delete();
+            if (method_exists($target, 'likes')) {
+                $target->likes()->delete();
             }
         } elseif ($target instanceof Comment) {
             if (method_exists($target, 'likes')) {
                 $target->likes()->delete();
             }
-            Comment::where('reply_to', $target->id)->delete();
+        }
+    }
+
+    public function deleteModeratedContent(Request $request, string $type, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:355'],
+        ]);
+        $reason = trim($validated['reason']);
+        if ($reason === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'A reason is required to remove content.',
+            ], 422);
+        }
+
+        $contentTypes = [
+            'post' => Post::class,
+            'reel' => Reel::class,
+            'story' => Story::class,
+            'comment' => Comment::class,
+        ];
+        if (!isset($contentTypes[$type])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unsupported content type.',
+            ], 422);
+        }
+
+        $target = $contentTypes[$type]::find($id);
+        if (!$target) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Content not found.',
+            ], 404);
+        }
+
+        try {
+            $owner = $target->user;
+            DB::transaction(function () use ($target, $type, $owner, $reason, $request) {
+                if ($target instanceof Post || $target instanceof Reel || $target instanceof Story) {
+                    $this->deleteCloudinaryMedia($target);
+                }
+
+                $this->cleanupTargetRelations($target);
+                $target->delete();
+
+                if ($owner && !$owner->is($request->user())) {
+                    $owner->notify(new ModerationActionNotification(
+                        'content_removed',
+                        $reason,
+                        $type,
+                        (int) $request->user()->id,
+                    ));
+                }
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Content removed successfully.',
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to remove moderated content: ' . $e->getMessage(), [
+                'content_type' => $type,
+                'content_id' => $id,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to remove content.',
+            ], 500);
         }
     }
 
@@ -332,6 +415,8 @@ class AdminController extends Controller
                 $report->status = 'resolved';
             } elseif ($action === 'delete_target') {
                 $target = null;
+                $contentOwner = null;
+                $contentType = null;
 
                 if (method_exists($report, 'reportable')) {
                     $target = $report->reportable;
@@ -346,6 +431,16 @@ class AdminController extends Controller
                 }
 
                 if ($target) {
+                    if ($target instanceof Post || $target instanceof Reel || $target instanceof Story || $target instanceof Comment) {
+                        $contentOwner = $target->user;
+                        $contentType = match (true) {
+                            $target instanceof Post => 'post',
+                            $target instanceof Reel => 'reel',
+                            $target instanceof Story => 'story',
+                            default => 'comment',
+                        };
+                    }
+
                     if ($target instanceof Post || $target instanceof Reel || $target instanceof Story) {
                         $this->deleteCloudinaryMedia($target);
                     }
@@ -361,6 +456,15 @@ class AdminController extends Controller
                     }
 
                     $target->delete();
+
+                    if ($contentOwner && !$contentOwner->is($request->user())) {
+                        $contentOwner->notify(new ModerationActionNotification(
+                            'content_removed',
+                            (string) ($report->details ?: $report->reason ?: 'Content violated platform policies.'),
+                            $contentType,
+                            (int) $request->user()->id,
+                        ));
+                    }
                 }
 
                 $report->status = 'resolved';
@@ -484,8 +588,28 @@ class AdminController extends Controller
                 ], 403);
             }
 
-            $user->account_status = $user->account_status === 'banned' ? 'active' : 'banned';
+            $isBanned = $user->account_status === 'banned';
+            $validated = $request->validate([
+                'reason' => [$isBanned ? 'nullable' : 'required', 'string', 'max:355'],
+            ]);
+            $reason = trim((string) ($validated['reason'] ?? ''));
+            if (!$isBanned && $reason === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'A reason is required to ban this user.',
+                ], 422);
+            }
+
+            $user->account_status = $isBanned ? 'active' : 'banned';
+            $user->ban_reason = $isBanned ? null : $reason;
             $user->save();
+
+            $user->notify(new ModerationActionNotification(
+                $isBanned ? 'account_unbanned' : 'account_banned',
+                $isBanned ? '' : $reason,
+                null,
+                (int) $request->user()->id,
+            ));
 
             return response()->json([
                 'success' => true,

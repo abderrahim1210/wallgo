@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 import Gallery from '../../templates/Gallery';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
 import useHasStories from '../Stories/useHasStories';
+import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
 interface PostCardProps {
     post: Post;
 }
@@ -75,6 +76,7 @@ export const PostCard: React.FC<PostCardProps> = ({
     }
 
     const isOwner = currentUser?.id === post?.user?.id;
+    const canModerate = currentUser?.role === 'admin' || currentUser?.role === 'moderator';
 
     const navigate = useNavigate();
     const { user } = useAuth()!;
@@ -82,6 +84,11 @@ export const PostCard: React.FC<PostCardProps> = ({
     const isGroupOwner = user?.id === post?.postable?.owner_id;
     const deletePost = async (id: number) => {
         if (!id) return toast.error(t('feed.postIdNotFound'));
+        if (canModerate && !isOwner) {
+            const deleted = await requestModeratedContentDeletion('post', id, t);
+            if (deleted) window.location.reload();
+            return;
+        }
         try {
             Swal.fire({
                 icon: "question",
@@ -129,7 +136,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 onClick: () => navigate(`/post/${post?.id}/edit`, { state: { postToEdit: { content: post?.content, media_url: post?.media_url, created_at: post?.created_at }, id: post?.id } }),
             },
         ] : []),
-        ...((isOwner || post?.is_group_owner) ? [
+        ...((isOwner || post?.is_group_owner || canModerate) ? [
             {
                 label: t('feed.deletePost'),
                 icon: <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />,

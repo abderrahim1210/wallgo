@@ -17,7 +17,7 @@ class Post extends Controller
     public function create(Request $request)
     {
         $request->validate([
-            'content' => ['string', 'max:255', 'required'],
+            'content' => ['nullable','string', 'max:255', 'required_without:media_url'],
             'post_type' => ['string', 'in:regular,time_capsule,schedule_time'],
             'schedule_time' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date'],
@@ -35,7 +35,7 @@ class Post extends Controller
         $user = User::findOrFail(Auth::id());
         if (!$user) return response()->json(['success' => false, 'message' => 'User unauthorized'], 401);
         try {
-            if (empty($data['content'])) {
+            if (empty($data['media_url']) && empty($data['content'])) {
                 return response()->json([
                     'success' => false,
                     'message' => "Content can't be a empty"

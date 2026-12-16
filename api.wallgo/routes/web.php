@@ -341,6 +341,9 @@ Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status
     Route::get('/users', [AdminController::class, 'users']);
     Route::patch('/users/{user}/role', [AdminController::class, 'updateUserRole']);
     Route::post('/users/{user}/toggle-ban', [AdminController::class, 'toggleUserBan']);
+    Route::delete('/content/{type}/{id}', [AdminController::class, 'deleteModeratedContent'])
+        ->whereIn('type', ['post', 'reel', 'story', 'comment'])
+        ->whereNumber('id');
 });
 
 Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);

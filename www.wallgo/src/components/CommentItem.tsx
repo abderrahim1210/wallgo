@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import useMoment from '../hooks/useMoment';
 import WallPulseIcon from '../Icons/WallPulseIcon';
 import useHasStories from '../pages/Stories/useHasStories';
+import { requestModeratedContentDeletion } from '../helpers/moderateContent';
 
 export interface Comment {
     id: number;
@@ -122,7 +123,13 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
     }
 
     const isOwner = Number(user?.id) === Number(comment?.user?.id);
+    const canModerate = user?.role === 'admin' || user?.role === 'moderator';
     const handleDelete = async () => {
+        if (canModerate && !isOwner) {
+            const deleted = await requestModeratedContentDeletion('comment', comment.id, t);
+            if (deleted) queryClient.invalidateQueries({ queryKey: ['comments'] });
+            return;
+        }
         Swal.fire({
             title: t('feed.deleteComment'),
             text: t('feed.confirmDeleteComment'),
@@ -168,7 +175,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
                 onClick: () => { setEdit(prev => !prev) },
             },
         ] : []),
-        ...(comment?.can_delete ? [
+        ...(comment?.can_delete || canModerate ? [
             {
                 label: t('feed.deleteCommentAction'),
                 icon: <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />,

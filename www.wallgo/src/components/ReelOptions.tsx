@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 interface ReelOptionsProps {
     reel_id: number;
     is_owner: boolean;
+    canModerate: boolean;
     is_saved: boolean;
     reel_views: number;
     likes_count: number;
@@ -25,7 +26,7 @@ interface ReelOptionsProps {
     }
 }
 
-export const ReelOptions: React.FC<ReelOptionsProps> = ({ reel_id, setOpenReport, saved, reel_views, likes_count, comments_count, handleSavePost, is_owner, handleDeleteReel, reelable }) => {
+export const ReelOptions: React.FC<ReelOptionsProps> = ({ reel_id, setOpenReport, saved, reel_views, likes_count, comments_count, handleSavePost, is_owner, canModerate, handleDeleteReel, reelable }) => {
     const { closeModal } = useModal()!;
     const navigate = useNavigate();
     const { user } = useAuth()!;
@@ -121,7 +122,7 @@ export const ReelOptions: React.FC<ReelOptionsProps> = ({ reel_id, setOpenReport
                 }
 
                 {
-                    (is_owner || isAuthorGroup) && (
+                    (is_owner || isAuthorGroup || canModerate) && (
                         <button
                             onClick={handleDeleteReel}
                             className="w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-[var(--special-purple)] transition-all cursor-pointer group"

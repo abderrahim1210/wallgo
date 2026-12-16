@@ -151,6 +151,30 @@
     "previous": "السابق",
     "next": "التالي"
   },
+  "adminModeration": {
+    "types": {
+      "post": "منشور",
+      "reel": "ريل",
+      "story": "قصة",
+      "comment": "تعليق"
+    },
+    "deleteTitle": "حذف {{type}}؟",
+    "reason": "السبب",
+    "reasonPlaceholder": "اشرح سبب اتخاذ هذا الإجراء على المحتوى أو الحساب...",
+    "reasonRequired": "يرجى ذكر سبب لهذا الإجراء.",
+    "confirmDelete": "حذف المحتوى",
+    "deleteSuccess": "تم حذف المحتوى بنجاح.",
+    "deleteFailed": "تعذّر حذف هذا المحتوى.",
+    "accountBanTitle": "حظر هذا الحساب؟",
+    "accountUnbanTitle": "إلغاء حظر هذا الحساب؟",
+    "confirmBan": "حظر الحساب",
+    "confirmUnban": "إلغاء الحظر",
+    "banAccount": "حظر الحساب",
+    "unbanAccount": "إلغاء حظر الحساب",
+    "accountBanned": "تم حظر الحساب بنجاح.",
+    "accountUnbanned": "تم إلغاء حظر الحساب بنجاح.",
+    "accountActionFailed": "تعذّر تحديث هذا الحساب."
+  },
   "auth": {
     "back": "رجوع",
     "welcomeBack": "مرحبًا بعودتك. عُد إلى الخلاصة.",
@@ -523,6 +547,11 @@
       "resolved": "تم حل تقريرك المقدم عن {{type}} {{object}}",
       "dismissed": "تم رفض تقريرك المقدم عن {{type}} {{object}}",
       "rejected": "تم رفض تقريرك المقدم عن {{type}} {{object}}"
+    },
+    "moderation": {
+      "content_removed": "تم حذف {{contentType}} الخاص بك بواسطة فريق الإشراف. السبب: {{reason}}",
+      "account_banned": "تم حظر حسابك بواسطة فريق الإشراف. السبب: {{reason}}",
+      "account_unbanned": "تم رفع الحظر عن حسابك."
     }
   },
   "share": {

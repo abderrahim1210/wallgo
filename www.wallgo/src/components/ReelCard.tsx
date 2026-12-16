@@ -18,6 +18,7 @@ import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
 import WallPulseIcon from '../Icons/WallPulseIcon';
 import useHasStories from '../pages/Stories/useHasStories';
+import { requestModeratedContentDeletion } from '../helpers/moderateContent';
 
 interface ReelCardProps {
     reel: Reel;
@@ -119,11 +120,17 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
     }
 
     const { user } = useAuth()!;
+    const canModerate = user?.role === 'admin' || user?.role === 'moderator';
     const isAuthorGroup = user?.id === reel?.reelable?.owner_id;
     const isPageReel = reel?.reelable_type?.includes('Page') && Boolean(reel?.reelable?.id);
 
     const handleDelete = async () => {
         if (!reel?.id) return null;
+        if (canModerate && !reel.is_owner) {
+            const deleted = await requestModeratedContentDeletion('reel', reel.id, t);
+            if (deleted) window.location.reload();
+            return;
+        }
         Swal.fire({
             title: t('reelCard.deleteTitle'),
             text: t('reelCard.deleteConfirmation'),
@@ -306,7 +313,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
             {
                 show === `options-reel-${reel?.id}` && (
                     <ModalTemplate show={show} closeModal={closeModal}>
-                        <ReelOptions setOpenReport={setOpenReportReel} reel_id={reel?.id} is_owner={reel?.is_owner} is_saved={reel?.is_saved} setSaved={setSaved} saved={saved} handleSavePost={handleSavePost} handleDeleteReel={handleDelete} reel_views={reel?.views_count} likes_count={reel?.likes_count} comments_count={reel?.comments_count} reelable={reel?.reelable} />
+                        <ReelOptions setOpenReport={setOpenReportReel} reel_id={reel?.id} is_owner={reel?.is_owner} canModerate={canModerate} is_saved={reel?.is_saved} setSaved={setSaved} saved={saved} handleSavePost={handleSavePost} handleDeleteReel={handleDelete} reel_views={reel?.views_count} likes_count={reel?.likes_count} comments_count={reel?.comments_count} reelable={reel?.reelable} />
                     </ModalTemplate>
                 )
             }
