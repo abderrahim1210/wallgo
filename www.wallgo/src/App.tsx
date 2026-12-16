@@ -1,6 +1,7 @@
 import { AppRoutes } from './router/AppRoutes'
 import { useAuth } from './hooks/AuthProvider'
 import { usePresence } from './hooks/usePresence'
+import { CookieConsent } from './components/CookieConsent'
 
 function App() {
   const { user } = useAuth()!;
@@ -8,6 +9,7 @@ function App() {
   return (
     <>
       <AppRoutes />
+      <CookieConsent />
     </>
   )
 }

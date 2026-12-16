@@ -329,6 +329,14 @@
     "wallProgress": "The wall is {{percent}}% down",
     "insights": "{{views}} Views"
   },
+  "cookies": {
+    "title": "Your cookie choices",
+    "description": "Essential cookies keep WallGo secure and working. Choose whether to allow optional cookies that help us improve your experience.",
+    "acceptAll": "Accept all",
+    "essentialOnly": "Essential only",
+    "learnMore": "Privacy and cookies",
+    "storageError": "Your choice could not be saved in this browser. Please enable local storage and try again."
+  },
   "errors": {
     "badRequestTitle": "Bad request",
     "badRequestMessage": "The request could not be understood by the server due to malformed syntax.",
