@@ -135,6 +135,7 @@ export const Profile = () => {
 
     const profile: User = data?.user;
     const blocked: boolean = data?.blocked || false;
+    const canViewConnections: boolean = data?.can_view_connections || false;
     const stats = data?.stats || [];
     const followers = data?.followers_list || [];
     const followings = data?.followings_list || [];
@@ -295,7 +296,7 @@ export const Profile = () => {
             </Helmet>
 
             {
-                show === 'followers' && (
+                canViewConnections && show === 'followers' && (
                     <ModalTemplate show={show} closeModal={closeModal}>
                         {
                             followers.length > 0 ? (
@@ -330,7 +331,7 @@ export const Profile = () => {
                 )
             }
             {
-                show === 'followings' && (
+                canViewConnections && show === 'followings' && (
                     <ModalTemplate show={show} closeModal={closeModal}>
                         {
                             followings.length > 0 ? (
@@ -490,10 +491,10 @@ export const Profile = () => {
                                         <span className="font-bold text-gray-900 dark:text-gray-100 text-base">{posts_list.length}</span> <span className="text-gray-500 dark:text-gray-400">{t('profile.posts')}</span>
                                     </div>
                                     <div>
-                                        <span className="font-bold text-gray-900 dark:text-gray-100 text-base cursor-pointer" onClick={() => openModal('followers')}>{stats?.followers_count} </span><span className="text-gray-500 dark:text-gray-400">{t('profile.followers')}</span>
+                                        <span className={`font-bold text-gray-900 dark:text-gray-100 text-base ${canViewConnections ? 'cursor-pointer' : ''}`} onClick={canViewConnections ? () => openModal('followers') : undefined}>{stats?.followers_count} </span><span className="text-gray-500 dark:text-gray-400">{t('profile.followers')}</span>
                                     </div>
                                     <div>
-                                        <span className="font-bold text-gray-900 dark:text-gray-100 text-base cursor-pointer" onClick={() => openModal('followings')}>{stats?.followings_count} </span> <span className="text-gray-500 dark:text-gray-400">{t('profile.following')}</span>
+                                        <span className={`font-bold text-gray-900 dark:text-gray-100 text-base ${canViewConnections ? 'cursor-pointer' : ''}`} onClick={canViewConnections ? () => openModal('followings') : undefined}>{stats?.followings_count} </span> <span className="text-gray-500 dark:text-gray-400">{t('profile.following')}</span>
                                     </div>
                                     <div>
                                         <span className="font-bold text-gray-900 dark:text-gray-100 text-base">{profile?.views_count} </span> <span className="text-gray-500 dark:text-gray-400">{t('profile.visitors')}</span>
@@ -539,7 +540,7 @@ export const Profile = () => {
                             </div>
                         </div>
                         {
-                            !follow ? (
+                            (!follow && profile?.visibility === 'private')? (
                                 <EmptyContent icon={<Lock />} text={t('profile.private_profile')} />
                             ) : (
                                 <>

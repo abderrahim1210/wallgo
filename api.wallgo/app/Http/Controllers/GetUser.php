@@ -16,29 +16,35 @@ class GetUser extends Controller
     public function index($id = null)
     {
         try {
-            $authenticated_user = Auth::id();
+            $viewer = Auth::user();
+            $authenticated_user = $viewer?->id;
             $user_id = empty($id) ? $authenticated_user : $id;
             $user = User::withCount(['followers', 'followings'])->findOrFail($user_id);
             $posts = Post::where('user_id', $user_id)->count();
             $blocked = $this->checkBlock($user_id, $authenticated_user);
-            $followers_list = $user->followers()->get()->map(function ($follower) use ($authenticated_user) {
-                return [
-                    'id' => $follower->id,
-                    'name' => $follower->name,
-                    'username' => $follower->username,
-                    'avatar_url' => $follower->avatar_url,
-                    'is_following' => Follow::where('follower_id', $authenticated_user)->where('following_id', $follower->id)->exists()
-                ];
-            });
-            $followings_list = $user->followings()->get()->map(function ($following) use ($authenticated_user) {
-                return [
-                    'id' => $following->id,
-                    'name' => $following->name,
-                    'username' => $following->username,
-                    'avatar_url' => $following->avatar_url,
-                    'is_following' => Follow::where('follower_id', $authenticated_user)->where('following_id', $following->id)->exists()
-                ];
-            });
+            $canViewConnections = $user->canBeViewedBy($viewer);
+            $followers_list = $canViewConnections
+                ? $user->followers()->get()->map(function ($follower) use ($authenticated_user) {
+                    return [
+                        'id' => $follower->id,
+                        'name' => $follower->name,
+                        'username' => $follower->username,
+                        'avatar_url' => $follower->avatar_url,
+                        'is_following' => Follow::where('follower_id', $authenticated_user)->where('following_id', $follower->id)->exists()
+                    ];
+                })
+                : [];
+            $followings_list = $canViewConnections
+                ? $user->followings()->get()->map(function ($following) use ($authenticated_user) {
+                    return [
+                        'id' => $following->id,
+                        'name' => $following->name,
+                        'username' => $following->username,
+                        'avatar_url' => $following->avatar_url,
+                        'is_following' => Follow::where('follower_id', $authenticated_user)->where('following_id', $following->id)->exists()
+                    ];
+                })
+                : [];
             return response()->json([
                 'success' => true,
                 'user' => $user,
@@ -49,6 +55,7 @@ class GetUser extends Controller
                 ],
                 'followers_list' => $followers_list,
                 'followings_list' => $followings_list,
+                'can_view_connections' => $canViewConnections,
                 'blocked' => $blocked
             ]);
         } catch (\Exception $e) {

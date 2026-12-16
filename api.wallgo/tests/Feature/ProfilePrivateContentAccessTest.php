@@ -153,6 +153,54 @@ class ProfilePrivateContentAccessTest extends TestCase
         $this->assertSame($reel->id, $controller->getReels($profile->id)->getData(true)['reels']['data'][0]['id']);
     }
 
+    public function test_private_profile_followers_and_followings_are_hidden_from_non_followers(): void
+    {
+        $profile = $this->createUser('private-connections');
+        $profile->forceFill(['visibility' => 'private'])->save();
+        $follower = $this->createUser('connection-follower');
+        $following = $this->createUser('connection-following');
+        $viewer = $this->createUser('connection-viewer');
+        $moderator = $this->createUser('connection-moderator', 'moderator');
+        DB::table('follows')->insert([
+            [
+                'follower_id' => $follower->id,
+                'following_id' => $profile->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'follower_id' => $profile->id,
+                'following_id' => $following->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+        $controller = new GetUser();
+
+        Auth::login($viewer);
+        $response = $controller->index($profile->id)->getData(true);
+        $this->assertFalse($response['can_view_connections']);
+        $this->assertSame([], $response['followers_list']);
+        $this->assertSame([], $response['followings_list']);
+
+        DB::table('follows')->insert([
+            'follower_id' => $viewer->id,
+            'following_id' => $profile->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $response = $controller->index($profile->id)->getData(true);
+        $this->assertTrue($response['can_view_connections']);
+        $this->assertContains($follower->id, array_column($response['followers_list'], 'id'));
+        $this->assertContains($following->id, array_column($response['followings_list'], 'id'));
+
+        Auth::login($moderator);
+        $response = $controller->index($profile->id)->getData(true);
+        $this->assertTrue($response['can_view_connections']);
+        $this->assertContains($follower->id, array_column($response['followers_list'], 'id'));
+        $this->assertContains($following->id, array_column($response['followings_list'], 'id'));
+    }
+
     public function test_home_feeds_hide_private_posts_and_reels_from_non_followers(): void
     {
         $privateProfile = $this->createUser('private-profile');
