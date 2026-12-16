@@ -351,6 +351,7 @@
     "unexpectedTitle": "Unexpected error",
     "unexpectedMessage": "An unexpected error occurred. Please try again later.",
     "backToHome": "Back to home",
+    "goBack": "Go back",
     "noGroups": "You don't have any group - try to create a first now !"
   },
   "settings": {
