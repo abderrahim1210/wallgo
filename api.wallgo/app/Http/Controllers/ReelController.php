@@ -15,7 +15,8 @@ class ReelController extends Controller
 {
     public function index()
     {
-        $user_id = Auth::id();
+        $user = Auth::user();
+        $user_id = $user?->id;
         if (!$user_id) {
             return response()->json([
                 'success' => false,
@@ -25,7 +26,7 @@ class ReelController extends Controller
 
         try {
             $reels = Reel::with(['user:id,username,name,avatar_url', 'reelable:id,name,owner_id,logo_url'])->withCount(['likes', 'comments'])->withExists(['user as is_owner' => function ($q) use ($user_id) {
-                $q->where('user_id', $user_id);
+                $q->where('id', $user_id);
             }])
                 ->whereHas('user', function ($q) use ($user_id) {
                     $q->where('visibility', 'public')
@@ -129,7 +130,8 @@ class ReelController extends Controller
             ]);
         }
 
-        $user_id = Auth::id();
+        $user = Auth::user();
+        $user_id = $user?->id;
         if (!$user_id) {
             return response()->json([
                 'success' => false,
@@ -138,18 +140,8 @@ class ReelController extends Controller
         }
 
         try {
-            $reel = Reel::with(['user:id,username,name,avatar_url'])
-                ->whereHas('user', function ($q) use ($user_id) {
-                    $q->where('visibility', 'public')
-                        ->orWhere('id', $user_id)
-                        ->orWhere(function ($privateQ) use ($user_id) {
-                            $privateQ->where('visibility', 'private')
-                                ->whereHas('followers', function ($f) use ($user_id) {
-                                    $f->where('follower_id', $user_id);
-                                });
-                        });
-                })->find($id);
-            if (!$reel) {
+            $reel = Reel::with(['user:id,username,name,avatar_url,visibility'])->find($id);
+            if (!$reel || !$reel->user?->canBeViewedBy($user)) {
                 return response()->json([
                     'success' => false,
                     'message' =>  'Reel not exist'
@@ -184,30 +176,27 @@ class ReelController extends Controller
             ], 401);
         }
 
-        $user_id = Auth::id();
+        $user = Auth::user();
+        $user_id = $user?->id;
         try {
-            $reel = Reel::with(['user:id,username,name,avatar_url', 'comments', 'reelable:id,name,owner_id,logo_url'])->withCount(['likes', 'comments'])->withExists(['likes as is_liked' => function ($q) use ($user_id) {
+            $reel = Reel::with(['user:id,username,name,avatar_url,visibility', 'comments', 'reelable:id,name,owner_id,logo_url'])->withCount(['likes', 'comments'])->withExists(['likes as is_liked' => function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
             }])->withExists(['user as is_owner' => function ($q) use ($user_id) {
-                $q->where('user_id', $user_id);
+                $q->where('id', $user_id);
             }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
             }])
-                ->whereHas('user', function ($q) use ($user_id) {
-                    $q->where('visibility', 'public')
-                        ->orWhere('id', $user_id)
-                        ->orWhere(function ($privateQ) use ($user_id) {
-                            $privateQ->where('visibility', 'private')
-                                ->whereHas('followers', function ($f) use ($user_id) {
-                                    $f->where('follower_id', $user_id);
-                                });
-                        });
-                })
                 ->withExists(['user as is_followed' => function ($q) use ($user_id) {
                     $q->whereHas('followers', function ($query) use ($user_id) {
                         $query->where('follower_id', $user_id);
                     });
                 }])->where('id', $id)->first();
+            if (!$reel || !$reel->user?->canBeViewedBy($user)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Reel not found',
+                ], 404);
+            }
             return response()->json([
                 'success' => true,
                 'reel' => $reel

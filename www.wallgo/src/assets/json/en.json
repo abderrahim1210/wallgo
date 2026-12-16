@@ -475,7 +475,8 @@
     "showStory": "Show story",
     "blockUser":"Block User",
     "unblock":"Unblock",
-    "unblocking":"Unblocking ..."
+    "unblocking":"Unblocking ...",
+    "private_profile":"This profile is private"
   },
   "editProfile": {
     "title": "Edit Profile",

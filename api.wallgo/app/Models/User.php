@@ -149,6 +149,18 @@ class User extends Authenticatable
         return in_array($this->role, ['admin', 'moderator'], true);
     }
 
+    public function canBeViewedBy(?User $viewer): bool
+    {
+        if (!$viewer) {
+            return false;
+        }
+
+        return $viewer->is($this)
+            || $viewer->isModerator()
+            || $this->visibility !== 'private'
+            || $this->followers()->whereKey($viewer->getKey())->exists();
+    }
+
     /**
      * Get the attributes that should be cast.
      *

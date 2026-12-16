@@ -475,7 +475,8 @@
     "showStory": "اضهار القصة",
     "blockUser": "حظر هذا المستخدم",
     "unblock": "فك الحظر",
-    "unblocking": "يتم فك الحظر ..."
+    "unblocking": "يتم فك الحظر ...",
+    "private_profile": "هذا الملف الشخصي خاص"
   },
   "editProfile": {
     "title": "تعديل الملف الشخصي",

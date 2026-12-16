@@ -61,13 +61,15 @@ class GetUser extends Controller
 
     public function getPosts($id = null)
     {
-        $authenticated_user = Auth::id();
+        $viewer = Auth::user();
+        $authenticated_user = $viewer?->id;
         $user_id = empty($id) ? $authenticated_user : $id;
 
         try {
-            $getPosts = $this->checkFollow($user_id, $authenticated_user);
+            $profile = User::find($user_id);
+            $canViewPosts = $profile?->canBeViewedBy($viewer) ?? false;
             $posts = [];
-            $blocked = $this->checkBlock($user_id, $authenticated_user);
+            $blocked = !($viewer?->isModerator() ?? false) && $this->checkBlock($user_id, $authenticated_user);
             if ($blocked) {
                 return response()->json([
                     'success' => true,
@@ -77,7 +79,7 @@ class GetUser extends Controller
                 ], 200);
             }
 
-            if ($getPosts) {
+            if ($canViewPosts) {
                 $posts = Post::with(['user:id,name,username,avatar_url', 'postable:id,name,logo_url'])->withCount(['likes', 'comments'])
                     ->withExists(['likes as is_liked' => function ($q) use ($authenticated_user) {
                         $q->where('user_id', $authenticated_user);
@@ -105,13 +107,15 @@ class GetUser extends Controller
 
     public function getReels($id = null)
     {
-        $authenticated_user = Auth::id();
+        $viewer = Auth::user();
+        $authenticated_user = $viewer?->id;
         $user_id = empty($id) ? $authenticated_user : $id;
 
         try {
-            $getPosts = $this->checkFollow($user_id, $authenticated_user);
+            $profile = User::find($user_id);
+            $canViewReels = $profile?->canBeViewedBy($viewer) ?? false;
             $reels = [];
-            $blocked = $this->checkBlock($user_id, $authenticated_user);
+            $blocked = !($viewer?->isModerator() ?? false) && $this->checkBlock($user_id, $authenticated_user);
             if ($blocked) {
                 return response()->json([
                     'success' => true,
@@ -121,7 +125,7 @@ class GetUser extends Controller
                 ], 200);
             }
 
-            if ($getPosts) {
+            if ($canViewReels) {
                 $reels = Reel::with(['user:id,username,name,avatar_url', 'comments'])
                     ->where('user_id', $user_id)
                     ->where(function ($query) {
@@ -143,21 +147,6 @@ class GetUser extends Controller
                 'message' => 'Failed : ' . $e->getMessage()
             ], 500);
         }
-    }
-
-    private function checkFollow(int $userId, ?int $authId): bool
-    {
-        if (!$authId) {
-            return false;
-        }
-
-        if ((int) $userId === (int) $authId) {
-            return true;
-        }
-
-        return Follow::where('following_id', $userId)
-            ->where('follower_id', $authId)
-            ->exists();
     }
 
     private function checkBlock(int $userId, ?int $authId): bool

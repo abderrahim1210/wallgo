@@ -78,7 +78,13 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
             ]);
         }
         try {
-            $post = ModelsPost::findOrFail($id);
+            $post = ModelsPost::with('user')->findOrFail($id);
+            if (!$post->user?->canBeViewedBy(Auth::user())) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Post not found.',
+                ], 404);
+            }
             return response()->json([
                 'success' => true,
                 'post' => $post
@@ -165,25 +171,16 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
             ], 404);
         }
         $user_id = Auth::id();
+        $viewer = Auth::user();
 
         try {
-            $post = ModelsPost::withCount(['likes', 'comments'])->with(['user:id,username,name,avatar_url', 'postable:id,name,logo_url'])->withExists(['likes as is_liked' => function ($query) use ($user_id) {
+            $post = ModelsPost::withCount(['likes', 'comments'])->with(['user:id,username,name,avatar_url,visibility', 'postable:id,name,logo_url'])->withExists(['likes as is_liked' => function ($query) use ($user_id) {
                 $query->where('user_id', $user_id);
             }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
             }])
-                ->whereHas('user', function ($q) use ($user_id) {
-                    $q->where('visibility', 'public')
-                        ->orWhere('id', $user_id)
-                        ->orWhere(function ($privateQ) use ($user_id) {
-                            $privateQ->where('visibility', 'private')
-                                ->whereHas('followers', function ($f) use ($user_id) {
-                                    $f->where('follower_id', $user_id);
-                                });
-                        });
-                })
                 ->find($id);
-            if (!$post) {
+            if (!$post || !$post->user?->canBeViewedBy($viewer)) {
                 return response()->json([
                     'success' => false,
                     'message' => "Post by id $id not found"

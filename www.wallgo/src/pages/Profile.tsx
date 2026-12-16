@@ -538,65 +538,73 @@ export const Profile = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className='flex space-x-2 border-b border-gray-100 dark:border-gray-800 pb-3 mb-3 mt-3'>
-                            <button
-                                onClick={() => setActiveTab('posts')}
-                                className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'posts' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
-                            >
-                                {t('profile.posts')}
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('reels')}
-                                className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'reels' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
-                            >
-                                {t('profile.reels')}
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('videos')}
-                                className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'videos' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
-                            >
-                                {t('profile.videos')}
-                            </button>
-                        </div>
-                        <div className='mt-3'>
-                            {
-                                activeTab === 'posts' && (
-                                    <div className="space-y-6">
-                                        <div>
-                                            <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.posts')}</h3>
-                                            <PostGrid posts={posts_list} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
-                                        </div>
+                        {
+                            !follow ? (
+                                <EmptyContent icon={<Lock />} text={t('profile.private_profile')} />
+                            ) : (
+                                <>
+                                    <div className='flex space-x-2 border-b border-gray-100 dark:border-gray-800 pb-3 mb-3 mt-3'>
+                                        <button
+                                            onClick={() => setActiveTab('posts')}
+                                            className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'posts' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                                        >
+                                            {t('profile.posts')}
+                                        </button>
+                                        <button
+                                            onClick={() => setActiveTab('reels')}
+                                            className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'reels' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                                        >
+                                            {t('profile.reels')}
+                                        </button>
+                                        <button
+                                            onClick={() => setActiveTab('videos')}
+                                            className={`px-4 py-1.5 cursor-pointer rounded-full text-sm font-bold transition ${activeTab === 'videos' ? 'bg-[var(--special-purple)] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                                        >
+                                            {t('profile.videos')}
+                                        </button>
                                     </div>
-                                )
-                            }
+                                    <div className='mt-3'>
+                                        {
+                                            activeTab === 'posts' && (
+                                                <div className="space-y-6">
+                                                    <div>
+                                                        <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.posts')}</h3>
+                                                        <PostGrid posts={posts_list} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
+                                                    </div>
+                                                </div>
+                                            )
+                                        }
 
-                            {
-                                activeTab === 'reels' && (
-                                    <div className='space-y-6'>
-                                        <div>
-                                            <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.reels')}</h3>
-                                            <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} isLoading={reelsLoading} />
-                                        </div>
+                                        {
+                                            activeTab === 'reels' && (
+                                                <div className='space-y-6'>
+                                                    <div>
+                                                        <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.reels')}</h3>
+                                                        <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} isLoading={reelsLoading} />
+                                                    </div>
+                                                </div>
+                                            )
+                                        }
+
+                                        {
+                                            activeTab === 'videos' && (
+                                                <div className='space-y-6'>
+                                                    <div>
+                                                        <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.videos')}</h3>
+                                                        <PostGrid posts={videos} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
+                                                    </div>
+                                                </div>
+                                            )
+                                        }
                                     </div>
-                                )
-                            }
+                                </>
+                            )
+                        }
 
-                            {
-                                activeTab === 'videos' && (
-                                    <div className='space-y-6'>
-                                        <div>
-                                            <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.videos')}</h3>
-                                            <PostGrid posts={videos} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
-                                        </div>
-                                    </div>
-                                )
-                            }
-                        </div>
-
-                    </div>
+                    </div >
 
                 )
             }
-        </MainLayout>
+        </MainLayout >
     )
 }
