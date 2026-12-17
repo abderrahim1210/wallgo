@@ -136,6 +136,7 @@ export const Profile = () => {
     const profile: User = data?.user;
     const blocked: boolean = data?.blocked || false;
     const canViewConnections: boolean = data?.can_view_connections || false;
+    const canViewPrivateProfile = user?.id === profile?.id || canModerate || follow;
     const stats = data?.stats || [];
     const followers = data?.followers_list || [];
     const followings = data?.followings_list || [];
@@ -540,7 +541,7 @@ export const Profile = () => {
                             </div>
                         </div>
                         {
-                            (!follow && profile?.visibility === 'private')? (
+                            (profile?.visibility === 'private' && !canViewPrivateProfile) ? (
                                 <EmptyContent icon={<Lock />} text={t('profile.private_profile')} />
                             ) : (
                                 <>
@@ -570,7 +571,7 @@ export const Profile = () => {
                                                 <div className="space-y-6">
                                                     <div>
                                                         <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.posts')}</h3>
-                                                        <PostGrid posts={posts_list} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} />
+                                                        <PostGrid posts={posts_list} isFetchingNextPage={isFetchingNextPage} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} isLoading={postsLoading} emptyText={t('feed.noPostsYet')} />
                                                     </div>
                                                 </div>
                                             )

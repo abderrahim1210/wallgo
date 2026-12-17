@@ -14,9 +14,10 @@ interface PostGridProps {
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
     suggested_follow?: User[];
+    emptyText?: string;
 };
 
-export const PostGrid: React.FC<PostGridProps> = ({ posts, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, suggested_follow }) => {
+export const PostGrid: React.FC<PostGridProps> = ({ posts, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, suggested_follow, emptyText }) => {
     const { t } = useTranslation();
     const observerRef = useRef<HTMLDivElement>(null);
 
@@ -45,7 +46,7 @@ export const PostGrid: React.FC<PostGridProps> = ({ posts, isLoading, fetchNextP
     }
 
     if (!posts || posts.length === 0) {
-        return <EmptyContent text={t('feed.noPostsFound')} icon={<Album />} />;
+        return <EmptyContent text={emptyText ?? t('feed.noPostsFound')} icon={<Album />} />;
     }
 
     return (
