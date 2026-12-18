@@ -9,6 +9,7 @@ use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\CallSignalController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ContentPerferenceController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\EditProfile;
 use App\Http\Controllers\FollowController;
@@ -327,6 +328,9 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
     Route::get('/blocked-users', [BanUser::class, 'blockedUsers']);
     Route::post('/ban', [BanUser::class, 'ban']);
     Route::delete('/unblock', [BanUser::class, 'unblock']);
+
+    Route::post('/interested', [ContentPerferenceController::class, 'interested']);
+    Route::post('/not_interested', [ContentPerferenceController::class, 'not_interested']);
 });
 
 Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status'])->prefix('admin')->group(function () {

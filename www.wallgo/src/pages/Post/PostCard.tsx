@@ -1,4 +1,4 @@
-import { Bookmark, CalendarClock, Crown, Edit3, EyeIcon, Flag, Globe, Heart, Link, Lock, Maximize, MessageCircle, MoreHorizontal, Play, Share2, Sparkles, Timer, Trash2, Volume2, VolumeX, X } from 'lucide-react';
+import { Ban, Bookmark, CalendarClock, Check, Crown, Edit3, EyeIcon, Flag, Globe, Heart, Link, Lock, Maximize, MessageCircle, MoreHorizontal, Play, Share2, Sparkles, Timer, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react'
 import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { useModal } from '../../hooks/ModalProvider';
@@ -25,6 +25,7 @@ import Gallery from '../../templates/Gallery';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
 import useHasStories from '../Stories/useHasStories';
 import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
+import { interested } from '../../helpers/interestsFunc';
 interface PostCardProps {
     post: Post;
 }
@@ -119,6 +120,15 @@ export const PostCard: React.FC<PostCardProps> = ({
         }
     }
 
+    const interest = async () => {
+        const valide = await interested('posts', 'interested', post?.id);
+        if (Boolean(valide)) {
+            toast.success('Post interested successfully');
+        } else {
+            toast.error('something wrong');
+        }
+    }
+
     const postMenuItems: DropdownItem[] = [
         {
             label: t('feed.copyLink'),
@@ -145,6 +155,18 @@ export const PostCard: React.FC<PostCardProps> = ({
             },
         ] : []),
         ...(!isOwner ? [
+            {
+                label: t('feed.interested'),
+                icon: <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />,
+                danger: false,
+                onClick: () => interest(),
+            },
+            {
+                label: t('feed.notInterested'),
+                icon: <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />,
+                danger: false,
+                onClick: () => { },
+            },
             {
                 label: t('feed.reportPost'),
                 icon: <Flag className="w-4 h-4 text-red-500 dark:text-red-400" />,

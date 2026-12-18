@@ -327,7 +327,9 @@
     "minutesShort": "Min",
     "secondsShort": "Sec",
     "wallProgress": "The wall is {{percent}}% down",
-    "insights": "{{views}} Views"
+    "insights": "{{views}} Views",
+    "interested":"I'm interested",
+    "notInterested":"I'm not interested"
   },
   "cookies": {
     "title": "Your cookie choices",

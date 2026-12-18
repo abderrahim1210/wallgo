@@ -328,7 +328,9 @@
     "minutesShort": "د",
     "secondsShort": "ث",
     "wallProgress": "تم فتح {{percent}}٪ من الجدار",
-    "insights": "{{views}} من المشاهدات"
+    "insights": "{{views}} من المشاهدات",
+    "interested":"مهتم",
+    "notInterested":"غير مهتم"
   },
   "cookies": {
     "title": "خيارات ملفات تعريف الارتباط",
