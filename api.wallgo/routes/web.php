@@ -329,6 +329,7 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
     Route::post('/ban', [BanUser::class, 'ban']);
     Route::delete('/unblock', [BanUser::class, 'unblock']);
 
+    Route::get('/perference/{target}/{targetId}', [ContentPerferenceController::class, 'index'])->whereNumber('targetId');
     Route::post('/perference/{action}', [ContentPerferenceController::class, 'perference']);
 });
 

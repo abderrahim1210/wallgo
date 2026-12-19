@@ -1,10 +1,11 @@
-import { BookmarkPlus, Copy, Edit3, Eye, EyeOff, Flag, Heart, Trash2, MessageCircle } from 'lucide-react';
+import { BookmarkPlus, Check, Copy, Edit3, Eye, EyeOff, Flag, Heart, Trash2, MessageCircle } from 'lucide-react';
 import React, { type Dispatch, type SetStateAction } from 'react'
 import toast from 'react-hot-toast';
 import { useModal } from '../hooks/ModalProvider';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/AuthProvider';
 import { useTranslation } from 'react-i18next';
+import { useContentPreference } from '../hooks/useContentPreference';
 
 interface ReelOptionsProps {
     reel_id: number;
@@ -32,6 +33,17 @@ export const ReelOptions: React.FC<ReelOptionsProps> = ({ reel_id, setOpenReport
     const { user } = useAuth()!;
     const { t } = useTranslation();
     const isAuthorGroup = user?.id === reelable?.owner_id;
+    const { status: contentPreference, setPreference } = useContentPreference('reels', reel_id);
+
+    const interest = async (action: 'interested' | 'not_interested') => {
+        const savedPreference = await setPreference(action);
+        if (!savedPreference) {
+            toast.error(t('errors.badRequestMessage'));
+            return;
+        }
+        toast.success(action === 'not_interested' ? t('reelOptions.lessLikeThis') : t('feed.interested'));
+    };
+
     return (
         <div className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl rounded-3xl p-3 w-full border border-gray-100 dark:border-gray-800 transform transition-all animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 px-3 border-b border-gray-100 dark:border-gray-800">
@@ -92,17 +104,50 @@ export const ReelOptions: React.FC<ReelOptionsProps> = ({ reel_id, setOpenReport
                     <span>{saved ? t('reelOptions.removeSaved') : t('reelOptions.save')} {t('common.reels')}</span>
                 </button>
 
-                <button
-                    onClick={() => {
-                        toast.success(t('reelOptions.lessLikeThis'));
-                    }}
-                    className="w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all cursor-pointer group"
-                >
-                    <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800 group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
-                        <EyeOff className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                    </div>
-                    <span>{t('reelOptions.notInterested')}</span>
-                </button>
+                {!is_owner && (
+                    contentPreference === 'interested' ? (
+                        <button
+                            onClick={() => interest('not_interested')}
+                            className="w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all cursor-pointer group"
+                        >
+                            <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800 group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+                                <EyeOff className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                            </div>
+                            <span>{t('reelOptions.notInterested')}</span>
+                        </button>
+                    ) : contentPreference === 'not_interested' ? (
+                        <button
+                            onClick={() => interest('interested')}
+                            className="w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all cursor-pointer group"
+                        >
+                            <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800 group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+                                <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+                            </div>
+                            <span>{t('feed.interested')}</span>
+                        </button>
+                    ) : (
+                        <>
+                            <button
+                                onClick={() => interest('interested')}
+                                className="w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all cursor-pointer group"
+                            >
+                                <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800 group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+                                    <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+                                </div>
+                                <span>{t('feed.interested')}</span>
+                            </button>
+                            <button
+                                onClick={() => interest('not_interested')}
+                                className="w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all cursor-pointer group"
+                            >
+                                <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800 group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+                                    <EyeOff className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                                </div>
+                                <span>{t('reelOptions.notInterested')}</span>
+                            </button>
+                        </>
+                    )
+                )}
 
                 {
                     !is_owner && (

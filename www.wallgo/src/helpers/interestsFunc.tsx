@@ -2,6 +2,27 @@ import { api } from "../services/api";
 
 type postType = 'posts' | 'reels';
 type action = 'interested' | 'not_interested';
+export type ContentPreferenceStatus = action;
+
+export async function getContentPreference(
+    type: postType,
+    id: number
+): Promise<ContentPreferenceStatus | null> {
+    const res = await api.get(`/perference/${type}/${id}`, { withCredentials: true });
+    if (!res.data.success) {
+        throw new Error('Could not load content preference');
+    }
+
+    const status: unknown = res.data.status;
+    if (status === null) {
+        return null;
+    }
+    if (status === 'interested' || status === 'not_interested') {
+        return status;
+    }
+    throw new Error('Invalid content preference response');
+}
+
 export async function interested(
     type: postType,
     action: action,

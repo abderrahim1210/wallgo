@@ -25,7 +25,7 @@ import Gallery from '../../templates/Gallery';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
 import useHasStories from '../Stories/useHasStories';
 import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
-import { interested } from '../../helpers/interestsFunc';
+import { useContentPreference } from '../../hooks/useContentPreference';
 interface PostCardProps {
     post: Post;
 }
@@ -48,6 +48,8 @@ export const PostCard: React.FC<PostCardProps> = ({
     }, [post?.is_liked, post?.is_saved, post?.likes_count]);
     const { show, openModal, closeModal } = useModal()!;
     const { user: currentUser } = useAuth()!;
+    const [isPostMenuOpen, setIsPostMenuOpen] = useState(false);
+    const { status: contentPreference, setPreference } = useContentPreference('posts', post.id, isPostMenuOpen);
     const handleLike = async () => {
         const previousLiked = liked;
         const previousLikes = likes;
@@ -120,12 +122,12 @@ export const PostCard: React.FC<PostCardProps> = ({
         }
     }
 
-    const interest = async (action:'interested'|'not_interested') => {
-        const valide = await interested('posts', action, post?.id);
-        if (Boolean(valide)) {
-            toast.success('Post interested successfully');
+    const interest = async (action: 'interested' | 'not_interested') => {
+        const saved = await setPreference(action);
+        if (saved) {
+            toast.success(t(action === 'interested' ? 'feed.interested' : 'feed.notInterested'));
         } else {
-            toast.error('something wrong');
+            toast.error(t('errors.badRequestMessage'));
         }
     }
 
@@ -155,18 +157,34 @@ export const PostCard: React.FC<PostCardProps> = ({
             },
         ] : []),
         ...(!isOwner ? [
-            {
-                label: t('feed.interested'),
-                icon: <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />,
-                danger: false,
-                onClick: () => interest('interested'),
-            },
-            {
-                label: t('feed.notInterested'),
-                icon: <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />,
-                danger: false,
-                onClick: () => interest('not_interested'),
-            },
+            ...(contentPreference === 'interested' ? [
+                {
+                    label: t('feed.notInterested'),
+                    icon: <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />,
+                    danger: false,
+                    onClick: () => interest('not_interested'),
+                },
+            ] : contentPreference === 'not_interested' ? [
+                {
+                    label: t('feed.interested'),
+                    icon: <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />,
+                    danger: false,
+                    onClick: () => interest('interested'),
+                },
+            ] : [
+                {
+                    label: t('feed.interested'),
+                    icon: <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />,
+                    danger: false,
+                    onClick: () => interest('interested'),
+                },
+                {
+                    label: t('feed.notInterested'),
+                    icon: <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />,
+                    danger: false,
+                    onClick: () => interest('not_interested'),
+                },
+            ]),
             {
                 label: t('feed.reportPost'),
                 icon: <Flag className="w-4 h-4 text-red-500 dark:text-red-400" />,
@@ -358,6 +376,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                             </button>
                         }
                         items={postMenuItems}
+                        onOpenChange={setIsPostMenuOpen}
                     />
 
                 </Tooltip>

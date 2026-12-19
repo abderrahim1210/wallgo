@@ -51,16 +51,72 @@ class ContentPerferenceController extends Controller
                     'success' => false
                 ]);
             }
-            ContentPerfernce::create([
-                'user_id' => (int) Auth::id(),
-                'postable_id' => $postable->id,
-                'postable_type' => get_class($postable),
-                'status' => (string) $action
-            ]);
+            $preference = ContentPerfernce::where('user_id', Auth::id())
+                ->where('postable_id', $postable->id)
+                ->where('postable_type', get_class($postable))
+                ->latest('id')
+                ->first();
+
+            if (!$preference) {
+                $preference = new ContentPerfernce([
+                    'user_id' => (int) Auth::id(),
+                    'postable_id' => $postable->id,
+                    'postable_type' => get_class($postable),
+                ]);
+            }
+
+            $preference->status = $action;
+            $preference->save();
 
             return response()->json([
                 'success' => true,
             ], 201);
+        } else {
+            return response()->json([
+                'success' => false
+            ]);
+        }
+    }
+
+    public function index(string $target, int $targetId): JsonResponse
+    {
+        if (!$targetId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Id required'
+            ]);
+        }
+
+        $alloweTargets = ['posts', 'reels'];
+        if (empty($target) || !in_array($target, $alloweTargets, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid target'
+            ]);
+        }
+
+        $postable = null;
+        switch ($target) {
+            case 'posts':
+                $postable = Post::where('id', $targetId)->first();
+                if (!$postable) return response()->json(['success' => false, 'message' => 'Post not exist'], 404);
+                break;
+            case 'reels':
+                $postable = Reel::where('id', $targetId)->first();
+                if (!$postable) return response()->json(['success' => false, 'message' => 'Post not exist'], 404);
+                break;
+        }
+
+        if ($postable) {
+            $perference = ContentPerfernce::where('user_id', Auth::id())
+                ->where('postable_id', $postable->id)
+                ->where('postable_type', get_class($postable))
+                ->latest('id')
+                ->value('status');
+            return response()->json([
+                'success' => true,
+                'status' => $perference
+            ], 200);
         } else {
             return response()->json([
                 'success' => false
