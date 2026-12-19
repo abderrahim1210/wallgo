@@ -11,13 +11,19 @@ use Illuminate\Support\Facades\Auth;
 
 class ContentPerferenceController extends Controller
 {
-    public function interested(Request $request): JsonResponse
+    public function perference(string $action, Request $request): JsonResponse
     {
         if (!Auth::check()) {
             return response()->json([
                 'success' => false,
                 'message' => 'User unauthorized'
             ], 401);
+        }
+        $allowedActions = ['interested', 'not_interested'];
+        if (empty($action) || !in_array($action, $allowedActions, true)) {
+            return response()->json([
+                'success' => false
+            ]);
         }
 
         $request->validate([
@@ -40,11 +46,16 @@ class ContentPerferenceController extends Controller
         }
 
         if ($postable) {
+            if ((int) $postable->user_id === (int) Auth::id()) {
+                return response()->json([
+                    'success' => false
+                ]);
+            }
             ContentPerfernce::create([
                 'user_id' => (int) Auth::id(),
                 'postable_id' => $postable->id,
                 'postable_type' => get_class($postable),
-                'status' => 'interested'
+                'status' => (string) $action
             ]);
 
             return response()->json([

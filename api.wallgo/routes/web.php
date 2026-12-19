@@ -329,8 +329,7 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
     Route::post('/ban', [BanUser::class, 'ban']);
     Route::delete('/unblock', [BanUser::class, 'unblock']);
 
-    Route::post('/interested', [ContentPerferenceController::class, 'interested']);
-    Route::post('/not_interested', [ContentPerferenceController::class, 'not_interested']);
+    Route::post('/perference/{action}', [ContentPerferenceController::class, 'perference']);
 });
 
 Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status'])->prefix('admin')->group(function () {

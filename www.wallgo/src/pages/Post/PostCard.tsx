@@ -120,8 +120,8 @@ export const PostCard: React.FC<PostCardProps> = ({
         }
     }
 
-    const interest = async () => {
-        const valide = await interested('posts', 'interested', post?.id);
+    const interest = async (action:'interested'|'not_interested') => {
+        const valide = await interested('posts', action, post?.id);
         if (Boolean(valide)) {
             toast.success('Post interested successfully');
         } else {
@@ -159,13 +159,13 @@ export const PostCard: React.FC<PostCardProps> = ({
                 label: t('feed.interested'),
                 icon: <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />,
                 danger: false,
-                onClick: () => interest(),
+                onClick: () => interest('interested'),
             },
             {
                 label: t('feed.notInterested'),
                 icon: <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />,
                 danger: false,
-                onClick: () => { },
+                onClick: () => interest('not_interested'),
             },
             {
                 label: t('feed.reportPost'),

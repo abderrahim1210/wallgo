@@ -11,7 +11,7 @@ export async function interested(
         const formData = new FormData();
         formData.append('postable_id', String(id));
         formData.append('postable_type', type);
-        const res = await api.post(`${action}`, formData, { withCredentials: true, withXSRFToken: true });
+        const res = await api.post(`/perference/${action}`, formData, { withCredentials: true, withXSRFToken: true });
         if (res.data.success) {
             return true;
         } else {
