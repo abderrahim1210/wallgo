@@ -15,11 +15,10 @@ import { useTranslation } from 'react-i18next';
 interface CommentSectionProps {
     postId: number;
     type: 'post' | 'reel';
-    ownerPageId?: number;
     setOpenModal: (isopen: boolean) => void;
     setCommentId?: (id: number) => void;
 }
-export const CommentSection: React.FC<CommentSectionProps> = ({ postId, type, setCommentId, setOpenModal, ownerPageId }) => {
+export const CommentSection: React.FC<CommentSectionProps> = ({ postId, type, setCommentId, setOpenModal }) => {
     const { t } = useTranslation();
     const fetchComments = async ({ pageParam = 1 }) => {
         try {

@@ -50,6 +50,14 @@ interface User {
     account_status?: 'active' | 'banned' | 'suspended';
 }
 
+type PaginatedResult<T> = {
+    current_page: number;
+    last_page: number;
+    data: T[];
+};
+
+type ProfileContentResult<T> = PaginatedResult<T> | T[];
+
 export const Profile = () => {
     const { id } = useParams();
     const api_url = 'https://api.wallgo.test';
@@ -75,28 +83,28 @@ export const Profile = () => {
             const url = id ? `${api_url}/get_user/${id}` : `${api_url}/get_user`;
             const res = await axios.get(url, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data;
-        } catch (err: any) {
-            console.log(err?.response?.message);
+        } catch (err: unknown) {
+            console.log(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
 
     const fetchPosts = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
             const url = id ? `${api_url}/get_posts/${id}` : `${api_url}/get_posts`;
-            const res = await axios.get(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await axios.get<{ success: boolean; posts: ProfileContentResult<Post> }>(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.posts;
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }
     const fetchReels = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
             const url = id ? `${api_url}/get_reels/${id}` : `${api_url}/get_reels`;
-            const res = await axios.get(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await axios.get<{ success: boolean; reels: ProfileContentResult<Reel> }>(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.reels;
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }
@@ -106,30 +114,30 @@ export const Profile = () => {
         queryFn: fetchInfos,
     });
 
-    const { data: ps, isLoading: postsLoading, isError: postsError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    const { data: ps, isLoading: postsLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
         queryKey: ['posts', id ?? 'self'],
         queryFn: fetchPosts,
-        getNextPageParam: (lastPage: any) => {
-            if (lastPage.current_page < lastPage.last_page) {
+        getNextPageParam: (lastPage) => {
+            if (lastPage && !Array.isArray(lastPage) && lastPage.current_page < lastPage.last_page) {
                 return lastPage.current_page + 1;
             }
             return undefined;
         },
         initialPageParam: 1
     });
-    const { data: rls, isLoading: reelsLoading, isError: reelsError, isFetchingNextPage: isFetchingNextPageReels, hasNextPage: hasNextPageReels, fetchNextPage: fetchNextPageReels } = useInfiniteQuery({
+    const { data: rls, isFetchingNextPage: isFetchingNextPageReels, hasNextPage: hasNextPageReels, fetchNextPage: fetchNextPageReels } = useInfiniteQuery({
         queryKey: ['personal_reels', id ?? 'self'],
         queryFn: fetchReels,
-        getNextPageParam: (lastPage: any) => {
-            if (lastPage?.current_page < lastPage?.last_page) {
+        getNextPageParam: (lastPage) => {
+            if (lastPage && !Array.isArray(lastPage) && lastPage.current_page < lastPage.last_page) {
                 return lastPage.current_page + 1;
             }
             return undefined;
         },
         initialPageParam: 1,
     });
-    const posts_list: Post[] = ps?.pages.flatMap((page: any) => page?.data || []) || [];
-    const reels: Reel[] = rls?.pages.flatMap((reel: any) => reel?.data || []) || [];
+    const posts_list: Post[] = ps?.pages.flatMap((page) => Array.isArray(page) ? [] : page?.data || []) || [];
+    const reels: Reel[] = rls?.pages.flatMap((reel) => Array.isArray(reel) ? [] : reel?.data || []) || [];
     const videos = posts_list.filter(post => post?.media_url?.includes('video'));
 
     const profile: User = data?.user;
@@ -211,6 +219,17 @@ export const Profile = () => {
 
     const profileRef = useRef<HTMLDivElement>(null);
 
+    const incrementView = async (profileId: number) => {
+        try {
+            await axios.post(`${api_url}/profiles/${profileId}/view`, {}, {
+                withCredentials: true,
+                withXSRFToken: true
+            });
+        } catch (err) {
+            console.error("Failed to increment view", err);
+        }
+    }
+
     useEffect(() => {
         const observer = new IntersectionObserver(
             ([entry]) => {
@@ -234,17 +253,6 @@ export const Profile = () => {
             observer.disconnect();
         };
     }, [profile?.id]);
-
-    const incrementView = async (profileId: number) => {
-        try {
-            await axios.post(`${api_url}/profiles/${profileId}/view`, {}, {
-                withCredentials: true,
-                withXSRFToken: true
-            });
-        } catch (err) {
-            console.error("Failed to increment view", err);
-        }
-    }
 
     const createOptions = [
         {
@@ -581,7 +589,7 @@ export const Profile = () => {
                                                 <div className='space-y-6'>
                                                     <div>
                                                         <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.reels')}</h3>
-                                                        <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} isLoading={reelsLoading} />
+                                                        <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} />
                                                     </div>
                                                 </div>
                                             )

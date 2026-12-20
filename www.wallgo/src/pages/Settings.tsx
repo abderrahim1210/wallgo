@@ -92,7 +92,7 @@ export const Settings = () => {
   }
 
   const { i18n, t } = useTranslation();
-  const { theme, isDarkMode, setTheme, toggleDarkMode } = useDarkMode();
+  const { theme, setTheme } = useDarkMode();
 
   const { data: blockedUsers = [], isLoading: blockedUsersLoading, isError: blockedUsersError, refetch: refetchBlockedUsers } = useQuery({
     queryKey: ['blocked-users'],

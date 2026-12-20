@@ -7,12 +7,11 @@ import { useTranslation } from 'react-i18next';
 
 interface PostsGridProps {
     data: Reel[],
-    isLoading: boolean;
     fetchNextPage: () => void;
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
 }
-const PostsGrid: React.FC<PostsGridProps> = ({ data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage }) => {
+const PostsGrid: React.FC<PostsGridProps> = ({ data, isFetchingNextPage, fetchNextPage, hasNextPage }) => {
     const { t } = useTranslation();
     const observerRef = useRef<HTMLDivElement>(null);
 

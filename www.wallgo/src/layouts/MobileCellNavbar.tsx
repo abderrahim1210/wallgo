@@ -1,5 +1,4 @@
 import { Clapperboard, Home, MessageCircle, Search } from 'lucide-react';
-import React from 'react'
 import { Tooltip } from '../templates/Tooltip';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/AuthProvider';

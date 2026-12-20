@@ -21,7 +21,6 @@ export const CreateReel = () => {
     const pageName = location.state?.pageName;
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [selectedTrack, setSelectedTrack] = useState<{ title: string; artist: string; url: string } | null>(null);
-    const [isPlayingPreview, setIsPlayingPreview] = useState(false);
     const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [edit, setEdit] = useState(false);
@@ -323,8 +322,6 @@ export const CreateReel = () => {
                                                 const audio = new Audio(track.url);
                                                 setAudioElement(audio);
                                                 audio.play();
-                                                setIsPlayingPreview(true);
-                                                audio.onended = () => setIsPlayingPreview(false);
                                             }}
                                             className="px-4 py-2.5 hover:bg-purple-50/50 dark:hover:bg-purple-950/35 cursor-pointer flex items-center justify-between text-xs transition"
                                         >
@@ -355,7 +352,6 @@ export const CreateReel = () => {
                                         onClick={() => {
                                             if (audioElement) {
                                                 audioElement.pause();
-                                                setIsPlayingPreview(false);
                                             }
                                             setSelectedTrack(null);
                                             setReel(prev => ({ ...prev, audio_name: '' }));

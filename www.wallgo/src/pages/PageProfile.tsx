@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { MainLayout } from '../layouts/MainLayout';
 import { PostGrid } from '../templates/PostGrid';
@@ -26,6 +26,14 @@ import type { Post, Reel } from '../types';
 import StoryIcon from '../Icons/StoryIcon';
 import useHasStories from './Stories/useHasStories';
 
+type PaginatedResult<T> = {
+    current_page: number;
+    last_page: number;
+    data: T[];
+};
+
+type PageContentResult<T> = PaginatedResult<T> | T[];
+
 export const PageProfile = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -35,27 +43,27 @@ export const PageProfile = () => {
         try {
             const res = await axios.get(`${api_url}/pages/${id}`, { withCredentials: true });
             if (res.data.success) return res.data.page;
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }
 
-    const fetchPosts = async ({ pageParam = 1 }) => {
+    const fetchPosts = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
-            const res = await axios.get(`${api_url}/pages/${id}/posts?page=${pageParam}`, { withCredentials: true });
+            const res = await axios.get<{ success: boolean; posts: PageContentResult<Post> }>(`${api_url}/pages/${id}/posts?page=${pageParam}`, { withCredentials: true });
             if (res.data.success) return res.data.posts;
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
 
-    const fetchReels = async ({ pageParam = 1 }) => {
+    const fetchReels = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
-            const res = await axios.get(`${api_url}/pages/${id}/reels?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await axios.get<{ success: boolean; reels: PageContentResult<Reel> }>(`${api_url}/pages/${id}/reels?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.reels;
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -65,11 +73,11 @@ export const PageProfile = () => {
         enabled: Boolean(id),
     });
 
-    const { data: ps, isLoading: postsLoading, isError: postsErrors, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery({
+    const { data: ps, isLoading: postsLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery({
         queryKey: ['posts_pages', id],
         queryFn: fetchPosts,
-        getNextPageParam: (lastPage: any) => {
-            if (lastPage?.current_page < lastPage?.last_page) {
+        getNextPageParam: (lastPage) => {
+            if (lastPage && !Array.isArray(lastPage) && lastPage.current_page < lastPage.last_page) {
                 return lastPage.current_page + 1;
             }
             return undefined;
@@ -78,11 +86,11 @@ export const PageProfile = () => {
         enabled: Boolean(id),
     });
 
-    const { data: rls, isLoading: reelsLoading, isError: reelsError, isFetchingNextPage: isFetchingNextPageReels, hasNextPage: hasNextPageReels, fetchNextPage: fetchNextPageReels } = useInfiniteQuery({
+    const { data: rls, isFetchingNextPage: isFetchingNextPageReels, hasNextPage: hasNextPageReels, fetchNextPage: fetchNextPageReels } = useInfiniteQuery({
         queryKey: ['reels_pages', id],
         queryFn: fetchReels,
-        getNextPageParam: (lastPage: any) => {
-            if (lastPage?.current_page < lastPage?.last_page) {
+        getNextPageParam: (lastPage) => {
+            if (lastPage && !Array.isArray(lastPage) && lastPage.current_page < lastPage.last_page) {
                 return lastPage.current_page + 1;
             }
             return undefined;
@@ -91,17 +99,15 @@ export const PageProfile = () => {
         enabled: Boolean(id),
     });
 
-    const posts: Post[] = ps?.pages.flatMap((page: any) => page?.data || []) || [];
-    const reels: Reel[] = rls?.pages.flatMap((page: any) => page?.data || []) || [];
+    const posts: Post[] = ps?.pages.flatMap((page) => Array.isArray(page) ? [] : page?.data || []) || [];
+    const reels: Reel[] = rls?.pages.flatMap((page) => Array.isArray(page) ? [] : page?.data || []) || [];
     const videos = posts?.filter(p => p?.media_url?.includes('video')) || [];
 
-    const [followed, setFollowed] = useState<boolean>(false);
-
-    useEffect(() => {
-        if (page?.is_followed) {
-            setFollowed(page.is_followed);
-        }
-    }, [page?.id]);
+    const [followOverride, setFollowOverride] = useState<{ pageId: number; source: boolean; value: boolean } | null>(null);
+    const sourceFollowed = Boolean(page?.is_followed);
+    const followed = followOverride && followOverride.pageId === page?.id && followOverride.source === sourceFollowed
+        ? followOverride.value
+        : sourceFollowed;
 
     const { user } = useAuth()!;
     const { isExist: pageHasStories, hasUnseen: pageHasUnseen } = useHasStories({
@@ -112,7 +118,9 @@ export const PageProfile = () => {
 
     const follow = () => {
         handleFollow(page?.id, 'page');
-        setFollowed(prev => !prev);
+        if (page) {
+            setFollowOverride({ pageId: page.id, source: sourceFollowed, value: !followed });
+        }
     }
 
     const { show, openModal, closeModal } = useModal()!;
@@ -155,8 +163,8 @@ export const PageProfile = () => {
         try {
             const res = await axios.get(`${api_url}/pages/${page?.id}/followers`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.followers;
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -372,7 +380,7 @@ export const PageProfile = () => {
                                             {reels?.length > 0 && (
                                                 <div>
                                                     <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3">{t('discover.filters.reels')}</h3>
-                                                    <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} isLoading={reelsLoading} />
+                                                    <PostsGrid data={reels} isFetchingNextPage={isFetchingNextPageReels} hasNextPage={hasNextPageReels} fetchNextPage={fetchNextPageReels} />
                                                 </div>
                                             )}
                                         </div>

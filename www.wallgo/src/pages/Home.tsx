@@ -340,7 +340,7 @@ export const Home = () => {
                     </div>
                     <div className="space-y-3">
                       {
-                        searches?.map((item: any, index: number) => (
+                        searches?.map((item: any) => (
                           <div className="cursor-pointer group">
                             <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-[var(--special-purple)] transition-colors">#{item.term}</h4>
                             <p className="text-xs text-gray-500 dark:text-gray-400">{t('feed.searchCount', { count: item.searchs_count })}</p>

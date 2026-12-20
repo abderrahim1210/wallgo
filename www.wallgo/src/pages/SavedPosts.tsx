@@ -82,7 +82,7 @@ const SavedPosts = () => {
                                 activeTab === 'posts' ? (
                                     <PostGrid posts={posts} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} isLoading={isLoading} />
                                 ) : (
-                                    <PostsGrid data={posts} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} isLoading={isLoading} />
+                                    <PostsGrid data={posts} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} />
                                 )
                             }
                         </div>

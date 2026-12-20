@@ -12,29 +12,35 @@ import { NotificationCard } from '../components/NotificationCard'
 import { FiCheck } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next';
 
+type PaginatedResult<T> = {
+    current_page: number;
+    last_page: number;
+    data: T[];
+};
+
 const NotificationsView = () => {
     const { t } = useTranslation();
-    const fetchNotifications = async ({ pageParam = 1 }) => {
+    const fetchNotifications = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
-            const res = await axios.get(`${api_url}/notifications/all?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await axios.get<{ success: boolean; notifications: PaginatedResult<Notification> }>(`${api_url}/notifications/all?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.notifications;
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }
     const { data: nts, isLoading, isError, error, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
         queryKey: ['notificationas_all'],
         queryFn: fetchNotifications,
-        getNextPageParam: (lastPage: any) => {
-            if (lastPage.current_page < lastPage.last_page) {
+        getNextPageParam: (lastPage) => {
+            if (lastPage && lastPage.current_page < lastPage.last_page) {
                 return lastPage.current_page + 1;
             }
             return undefined;
         },
         initialPageParam: 1
     });
-    const notifications: Notification[] = nts?.pages.flatMap((page: any) => page?.data || []) || [];
+    const notifications: Notification[] = nts?.pages.flatMap((page) => page?.data || []) || [];
 
     const observerRef = useRef<HTMLDivElement>(null);
 
@@ -66,8 +72,8 @@ const NotificationsView = () => {
                     queryClient.invalidateQueries({ queryKey: ['notifications_all'] })
                 }
             });
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
     return (

@@ -10,16 +10,17 @@ import { ErrorPage } from '../components/ErrorPage'
 import Spinner from '../templates/Spinner'
 import { CommentSection } from '../components/CommentSection'
 import { useTranslation } from 'react-i18next'
+import type { Post } from '../types'
 
 export const PostPreview = () => {
     const { t } = useTranslation();
     const { id } = useParams();
     const fetchInfos = async () => {
         try {
-            const res = await axios.get(`${api_url}/post_preview/${id}`, { withCredentials: true, withXSRFToken: true });
+            const res = await axios.get<{ success: boolean; post: Post }>(`${api_url}/post_preview/${id}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data;
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }
@@ -56,8 +57,8 @@ export const PostPreview = () => {
                             <span>{t('auth.back')}</span>
                         </button>
 
-                        <PostCard post={post} />
-                        <CommentSection type='post' postId={post?.id} setOpenModal={() => {}} />
+                        <PostCard post={post!} />
+                        <CommentSection type='post' postId={post!.id} setOpenModal={() => {}} />
                     </div>
                 )
             }

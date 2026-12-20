@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import type { Group } from '../types';
 import { FaGlobe, FaLock } from 'react-icons/fa';
-import { useFollowPG } from '../hooks/useFollowPG';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/AuthProvider';
 import { useTranslation } from 'react-i18next';
@@ -11,8 +10,7 @@ interface GroupCardProps {
 }
 
 export const GroupCard: React.FC<GroupCardProps> = ({ group }) => {
-    const [followed, setFollowed] = useState<boolean>(group?.is_followed);
-    const { handleFollow } = useFollowPG();
+    const [followed] = useState<boolean>(group?.is_followed);
     const navigate = useNavigate();
     const { user } = useAuth()!;
     const { t } = useTranslation();

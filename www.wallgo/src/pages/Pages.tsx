@@ -20,8 +20,8 @@ export const Pages = () => {
     try {
       const res = await axios.get(`${api_url}/pages`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) return res.data;
-    } catch (err: any) {
-      console.error(err?.response.data);
+    } catch (err: unknown) {
+      console.error(axios.isAxiosError(err) ? err.response?.data : err);
       throw err;
     }
   }

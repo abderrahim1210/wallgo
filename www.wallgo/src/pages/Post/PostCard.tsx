@@ -6,7 +6,7 @@ import ModalTemplate from '../../templates/ModalTemplate';
 import { CommentSection } from '../../components/CommentSection';
 import ShareDropdown from '../../components/ShareDropdown';
 import moment from 'moment';
-// @ts-ignore Moment locale modules do not include their own type declarations.
+// @ts-expect-error Moment's Arabic locale module has no declaration file.
 import 'moment/dist/locale/ar';
 import { useAuth } from '../../hooks/AuthProvider';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -29,23 +29,35 @@ import { useContentPreference } from '../../hooks/useContentPreference';
 interface PostCardProps {
     post: Post;
 }
-export const PostCard: React.FC<PostCardProps> = ({
+
+type ValueOverride<T> = {
+    source: T;
+    value: T;
+};
+
+export const PostCard: React.FC<PostCardProps> = ({ post }) => (
+    <PostCardContent key={post.id} post={post} />
+);
+
+const PostCardContent: React.FC<PostCardProps> = ({
     post,
 }) => {
     const { t, i18n } = useTranslation();
     const currentLang = i18n.language?.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 
     const m = (date?: string | Date | null) => moment.utc(date).local().locale(currentLang);
-    const [liked, setLiked] = useState<boolean>(post?.is_liked);
-    const [likes, setLikes] = useState(Number(post?.likes_count));
-    const [saved, setSaved] = useState(Boolean(post?.is_saved));
-    useEffect(() => {
-        if (post) {
-            setSaved(Boolean(post?.is_saved));
-            setLiked(Boolean(post?.is_liked));
-            setLikes(Number(post?.likes_count) || 0);
-        }
-    }, [post?.is_liked, post?.is_saved, post?.likes_count]);
+    const likedSource = Boolean(post?.is_liked);
+    const likesSource = Number(post?.likes_count) || 0;
+    const savedSource = Boolean(post?.is_saved);
+    const [likedOverride, setLikedOverride] = useState<ValueOverride<boolean> | null>(null);
+    const [likesOverride, setLikesOverride] = useState<ValueOverride<number> | null>(null);
+    const [savedOverride, setSavedOverride] = useState<ValueOverride<boolean> | null>(null);
+    const liked = likedOverride?.source === likedSource ? likedOverride.value : likedSource;
+    const likes = likesOverride?.source === likesSource ? likesOverride.value : likesSource;
+    const saved = savedOverride?.source === savedSource ? savedOverride.value : savedSource;
+    const setLiked = (value: boolean) => setLikedOverride({ source: likedSource, value });
+    const setLikes = (value: number) => setLikesOverride({ source: likesSource, value });
+    const setSaved = (value: boolean) => setSavedOverride({ source: savedSource, value });
     const { show, openModal, closeModal } = useModal()!;
     const { user: currentUser } = useAuth()!;
     const [isPostMenuOpen, setIsPostMenuOpen] = useState(false);
@@ -71,10 +83,10 @@ export const PostCard: React.FC<PostCardProps> = ({
                 setLikes(previousLikes);
                 console.log(res.data.message);
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             setLiked(previousLiked);
             setLikes(previousLikes);
-            console.error(err?.response?.data);
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -117,8 +129,8 @@ export const PostCard: React.FC<PostCardProps> = ({
                     }
                 }
             })
-        } catch (err: any) {
-            console.log(err?.response?.data);
+        } catch (err: unknown) {
+            console.log(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -199,11 +211,11 @@ export const PostCard: React.FC<PostCardProps> = ({
 
     const handleSavePost = async () => {
         if (!post) return null;
-        setSaved(prev => !prev);
+        setSaved(!saved);
         try {
             await axios.post(`${api_url}/post/save`, { post_id: post?.id, type: 'post' }, { withCredentials: true, withXSRFToken: true });
-        } catch (err: any) {
-            console.error(err?.response.data);
+        } catch (err: unknown) {
+            console.error(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -230,6 +242,17 @@ export const PostCard: React.FC<PostCardProps> = ({
     };
 
     const postRef = useRef<HTMLDivElement>(null);
+
+    const incrementView = async (postId: number) => {
+        try {
+            await axios.post(`${api_url}/posts/${postId}/view`, {}, {
+                withCredentials: true,
+                withXSRFToken: true
+            });
+        } catch (err) {
+            console.error("Failed to increment view", err);
+        }
+    };
 
     useEffect(() => {
         const video = videoRef.current;
@@ -281,17 +304,6 @@ export const PostCard: React.FC<PostCardProps> = ({
             observer.disconnect();
         };
     }, [post.id]);
-
-    const incrementView = async (postId: number) => {
-        try {
-            await axios.post(`${api_url}/posts/${postId}/view`, {}, {
-                withCredentials: true,
-                withXSRFToken: true
-            });
-        } catch (err) {
-            console.error("Failed to increment view", err);
-        }
-    };
 
     const { isExist, hasUnseen } = useHasStories({ user_id: post.user?.id });
 

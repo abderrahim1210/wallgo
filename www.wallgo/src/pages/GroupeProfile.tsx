@@ -66,7 +66,7 @@ export const GroupeProfile = () => {
     });
 
 
-    const { data: ps, isLoading: postsLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    const { data: ps, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
         queryKey: ['groups_posts', id],
         queryFn: fetchPosts,
         getNextPageParam: (lastPage: any) => {
@@ -78,7 +78,7 @@ export const GroupeProfile = () => {
         initialPageParam: 1
     });
 
-    const { data: rls, isLoading: reelsLoading, hasNextPage: hasNextPageReels, fetchNextPage: fetchNextPageReels, isFetchingNextPage: isFetchingNextPageReels } = useInfiniteQuery({
+    const { data: rls, hasNextPage: hasNextPageReels, fetchNextPage: fetchNextPageReels, isFetchingNextPage: isFetchingNextPageReels } = useInfiniteQuery({
         queryKey: ['groups_reels', id],
         queryFn: fetchReels,
         getNextPageParam: (lastPage: any) => {
@@ -152,7 +152,7 @@ export const GroupeProfile = () => {
         setContent(e.target.value);
     }
 
-    const [loading, setLoading] = useState(false);
+    const loading = false;
 
     const follow = () => {
         handleFollow(group?.id, 'group');
@@ -518,7 +518,7 @@ export const GroupeProfile = () => {
                                                 activeTab === 'videos' ? (
                                                     <PostGrid posts={videos} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} isLoading={isLoading} />
                                                 ) : (
-                                                    <PostsGrid data={reels} fetchNextPage={fetchNextPageReels} hasNextPage={hasNextPageReels} isFetchingNextPage={isFetchingNextPageReels} isLoading={reelsLoading} />
+                                                    <PostsGrid data={reels} fetchNextPage={fetchNextPageReels} hasNextPage={hasNextPageReels} isFetchingNextPage={isFetchingNextPageReels} />
                                                 )
                                             }
                                         </div>
