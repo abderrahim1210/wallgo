@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const api = axios.create({
-  baseURL: 'https://api.wallgo.test',
+  baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
   withXSRFToken: true,
   headers: {
@@ -10,7 +10,7 @@ export const api = axios.create({
   },
 });
 
-export const api_url = "https://api.wallgo.test";
+export const api_url = import.meta.env.VITE_API_URL;
 
 api.defaults.xsrfCookieName = 'XSRF-TOKEN';
 api.defaults.xsrfHeaderName = 'X-XSRF-TOKEN';
