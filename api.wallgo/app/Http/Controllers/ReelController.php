@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContentPerfernce;
 use App\Models\Group;
 use App\Models\Page;
 use App\Models\Reel;
@@ -25,7 +26,7 @@ class ReelController extends Controller
         }
 
         try {
-            $reels = Reel::with(['user:id,username,name,avatar_url', 'reelable:id,name,owner_id,logo_url'])->withCount(['likes', 'comments'])->withExists(['user as is_owner' => function ($q) use ($user_id) {
+            $reelsQuery = Reel::with(['user:id,username,name,avatar_url', 'reelable:id,name,owner_id,logo_url'])->withCount(['likes', 'comments'])->withExists(['user as is_owner' => function ($q) use ($user_id) {
                 $q->where('id', $user_id);
             }])
                 ->whereHas('user', function ($q) use ($user_id) {
@@ -46,7 +47,8 @@ class ReelController extends Controller
                     $q->where('user_id', $user_id);
                 }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
                     $q->where('user_id', $user_id);
-                }])
+                }]);
+            $reels = ContentPerfernce::personalizeFeed($reelsQuery, $user_id)
                 ->orderByRaw('views_count DESC,RANDOM()')->orderBy('is_followed', 'desc')->paginate(10);
             return response()->json([
                 'success' => true,

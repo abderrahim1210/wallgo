@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContentPerfernce;
 use App\Models\Group;
 use App\Models\Page;
 use App\Models\Post as ModelsPost;
@@ -92,7 +93,7 @@ class Post extends Controller
         $user_id = $user->id;
         try {
             if ($user) {
-                $posts = ModelsPost::withCount(['likes', 'comments'])->with(['user:id,username,name,avatar_url,visibility', 'postable' => function ($morphTo) {
+                $postsQuery = ModelsPost::withCount(['likes', 'comments'])->with(['user:id,username,name,avatar_url,visibility', 'postable' => function ($morphTo) {
                     $morphTo->morphWith([
                         Group::class => [],
                         Page::class  => [],
@@ -135,7 +136,8 @@ class Post extends Controller
                                         $g->whereHas('followers', fn($f) => $f->where('user_id', $user_id))
                                     );
                             });
-                    })
+                    });
+                $posts = ContentPerfernce::personalizeFeed($postsQuery, $user_id)
                     ->orderByRaw('views_count DESC, RANDOM()')
                     ->paginate(10);
                 return response()->json([

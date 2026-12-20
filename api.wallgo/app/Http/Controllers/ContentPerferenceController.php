@@ -62,6 +62,7 @@ class ContentPerferenceController extends Controller
                     'user_id' => (int) Auth::id(),
                     'postable_id' => $postable->id,
                     'postable_type' => get_class($postable),
+                    'reason' => '',
                 ]);
             }
 

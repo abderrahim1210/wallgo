@@ -44,7 +44,7 @@ class ContentPreferenceTest extends TestCase
             $table->unsignedBigInteger('postable_id');
             $table->string('postable_type');
             $table->string('status');
-            $table->text('reason')->nullable();
+            $table->text('reason');
             $table->timestamps();
         });
     }
@@ -100,6 +100,52 @@ class ContentPreferenceTest extends TestCase
             ->getJson("/perference/posts/{$post->id}")
             ->assertOk()
             ->assertJsonPath('status', null);
+    }
+
+    public function test_personalized_feeds_promote_interested_content_and_hide_not_interested_content(): void
+    {
+        $owner = $this->createUser('owner');
+        $viewer = $this->createUser('viewer');
+        $otherViewer = $this->createUser('other-viewer');
+        $posts = [
+            'normal' => Post::create(['user_id' => $owner->id, 'content' => 'A normal post']),
+            'not_interested' => Post::create(['user_id' => $owner->id, 'content' => 'A post to hide']),
+            'interested' => Post::create(['user_id' => $owner->id, 'content' => 'An interesting post']),
+        ];
+        $reels = [
+            'normal' => Reel::create(['user_id' => $owner->id]),
+            'not_interested' => Reel::create(['user_id' => $owner->id]),
+            'interested' => Reel::create(['user_id' => $owner->id]),
+        ];
+
+        foreach ([
+            [$posts['not_interested'], 'not_interested', $viewer],
+            [$posts['interested'], 'interested', $viewer],
+            [$posts['normal'], 'not_interested', $otherViewer],
+            [$reels['not_interested'], 'not_interested', $viewer],
+            [$reels['interested'], 'interested', $viewer],
+            [$reels['normal'], 'not_interested', $otherViewer],
+        ] as [$content, $status, $preferenceOwner]) {
+            ContentPerfernce::create([
+                'user_id' => $preferenceOwner->id,
+                'postable_id' => $content->id,
+                'postable_type' => $content->getMorphClass(),
+                'status' => $status,
+                'reason' => '',
+            ]);
+        }
+
+        $postIds = ContentPerfernce::personalizeFeed(Post::query(), $viewer->id)
+            ->orderBy('posts.id')
+            ->pluck('posts.id')
+            ->all();
+        $reelIds = ContentPerfernce::personalizeFeed(Reel::query(), $viewer->id)
+            ->orderBy('reels.id')
+            ->pluck('reels.id')
+            ->all();
+
+        $this->assertSame([$posts['interested']->id, $posts['normal']->id], $postIds);
+        $this->assertSame([$reels['interested']->id, $reels['normal']->id], $reelIds);
     }
 
     private function createUser(string $username): User
