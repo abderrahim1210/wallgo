@@ -1,7 +1,7 @@
 import { Calendar, Check, CheckCheck, Flag, Pencil, Phone, PhoneCall, PhoneMissed, Reply, Trash2, Video, X } from 'lucide-react';
 import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { t } from 'i18next';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 import { api_url } from '../../services/api';

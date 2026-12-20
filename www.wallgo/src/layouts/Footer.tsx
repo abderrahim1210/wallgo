@@ -1,7 +1,5 @@
-import { Compass, Flame, Home, MessageCircle, MessageSquare, Sparkles, User } from 'lucide-react';
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Tooltip } from '../templates/Tooltip';
 import { useTranslation } from 'react-i18next';
 
 export const Footer = () => {

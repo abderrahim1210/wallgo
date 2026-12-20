@@ -1,5 +1,5 @@
 import { BookmarkPlus, Check, Copy, Edit3, Eye, EyeOff, Flag, Heart, Trash2, MessageCircle } from 'lucide-react';
-import React, { type Dispatch, type SetStateAction } from 'react'
+import React, { type Dispatch, type SetStateAction } from 'react';
 import toast from 'react-hot-toast';
 import { useModal } from '../hooks/ModalProvider';
 import { useNavigate } from 'react-router-dom';

@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Footer } from '../../layouts/Footer';
 import LoadingButton from '../../Icons/LoadingButton';
-import { ArrowLeft, ArrowRight, Lock, Mail, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Mail, Send } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import axios from 'axios';
 import { api_url } from '../../services/api';

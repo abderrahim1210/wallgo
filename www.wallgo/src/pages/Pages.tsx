@@ -1,7 +1,5 @@
-import React from 'react'
 import { MainLayout } from '../layouts/MainLayout';
-import { FaNoteSticky, FaRectangleList, FaSliders } from 'react-icons/fa6';
-import { FaCompass, FaLayerGroup, FaNewspaper, FaPage4 } from 'react-icons/fa';
+import { FaNewspaper } from 'react-icons/fa';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { api_url } from '../services/api';

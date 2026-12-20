@@ -1,6 +1,6 @@
 import axios from 'axios';
-import { Check, Edit3, Flag, Heart, Link, MoreHorizontal, Trash2, X } from 'lucide-react';
-import React, { useEffect, useState } from 'react'
+import { Check, Edit3, Flag, Link, MoreHorizontal, Trash2, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api_url } from '../services/api';
 import { FiSend } from 'react-icons/fi';
@@ -8,8 +8,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../hooks/AuthProvider';
 import { DropdownMenu, type DropdownItem } from '../templates/DropdownMenu';
 import { useModal } from '../hooks/ModalProvider';
-import ModalTemplate from '../templates/ModalTemplate';
-import { Report } from './Report';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';

@@ -1,6 +1,5 @@
-import { Clapperboard, Disc, Eye, EyeClosed, Loader2, Music, Play, Sparkles, Upload, Video, X } from 'lucide-react';
+import { Clapperboard, Disc, Eye, EyeClosed, Loader2, Music, Play, Upload, Video, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react'
-import { ReelIcon } from '../Icons/ReelIcon';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,7 +7,6 @@ import axios from 'axios';
 import { api_url } from '../services/api';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import type { Reel } from '../types';
 
 export const cloudName = "dhysaozog";
 

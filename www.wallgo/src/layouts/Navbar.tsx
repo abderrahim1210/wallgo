@@ -1,4 +1,4 @@
-import { Bookmark, CircleDotDashed, Clapperboard, Compass, Flame, Heart, Home, Menu, MessagesCircle, Plus, PlusCircle, PlusIcon, PlusSquare, Search, UserCircle, VideoIcon } from 'lucide-react'
+import { Bookmark, Clapperboard, Home, MessagesCircle, PlusCircle, PlusIcon, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Tooltip } from '../templates/Tooltip'

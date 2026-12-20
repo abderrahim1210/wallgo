@@ -1,4 +1,4 @@
-import { Ban, Bookmark, CalendarClock, Check, Crown, Edit3, EyeIcon, Flag, Globe, Heart, Link, Lock, Maximize, MessageCircle, MoreHorizontal, Play, Share2, Sparkles, Timer, Trash2, Volume2, VolumeX, X } from 'lucide-react';
+import { Bookmark, CalendarClock, Check, Crown, Edit3, EyeIcon, Flag, Globe, Link, Lock, Maximize, MessageCircle, MoreHorizontal, Play, Share2, Timer, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react'
 import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { useModal } from '../../hooks/ModalProvider';

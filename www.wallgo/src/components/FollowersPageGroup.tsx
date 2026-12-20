@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import type { User } from '../types'
+import React, { useState } from 'react';
+import type { User } from '../types';
 import { t } from 'i18next';
 import axios from 'axios';
 import { api_url } from '../services/api';

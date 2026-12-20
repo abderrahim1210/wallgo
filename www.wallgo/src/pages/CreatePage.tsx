@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
 import { ArrowLeft, Camera, ImageIcon, PlusCircle } from 'lucide-react'

@@ -1,5 +1,4 @@
 import React from 'react'
-import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 import WallGoSpinner from '../Icons/WallGoSpinner'
 import { useTranslation } from 'react-i18next'
 

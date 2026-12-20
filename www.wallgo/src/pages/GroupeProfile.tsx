@@ -1,6 +1,6 @@
 import axios from 'axios';
 import React, { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { api_url } from '../services/api';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../hooks/AuthProvider';
@@ -9,8 +9,8 @@ import { Helmet } from 'react-helmet-async';
 import { PostGrid } from '../templates/PostGrid';
 import type { Post } from '../types';
 import { EmptyContent } from '../components/EmptyContent';
-import { Check, Clapperboard, Flag, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share2, Timer, User, Users, X } from 'lucide-react';
-import { FaGlobe, FaLock, FaRegNewspaper } from 'react-icons/fa';
+import { Clapperboard, Flag, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share2, Timer, User, Users, X } from 'lucide-react';
+import { FaGlobe, FaLock } from 'react-icons/fa';
 import { useFollowPG } from '../hooks/useFollowPG';
 import { useModal } from '../hooks/ModalProvider';
 import ModalTemplate from '../templates/ModalTemplate';

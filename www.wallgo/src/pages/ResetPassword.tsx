@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 import React, { useState } from 'react'
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useSearchParams } from 'react-router-dom'

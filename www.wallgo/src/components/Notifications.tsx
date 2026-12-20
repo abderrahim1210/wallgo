@@ -1,5 +1,5 @@
 import axios from 'axios';
-import React from 'react'
+import React from 'react';
 import { FiCheck } from 'react-icons/fi';
 import { api_url } from '../services/api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';

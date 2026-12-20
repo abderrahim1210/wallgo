@@ -1,5 +1,5 @@
 import { Edit3, Flag, Heart, Link, MessageCircle, MoreHorizontal, Trash2, X } from 'lucide-react';
-import React, { useState } from 'react'
+import React from 'react';
 import { useAuth } from '../hooks/AuthProvider';
 import { DropdownMenu, type DropdownItem } from '../templates/DropdownMenu';
 import { useNavigate } from 'react-router-dom';

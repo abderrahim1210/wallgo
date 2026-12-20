@@ -1,19 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react';
 import { FiSend } from 'react-icons/fi';
 import { CommentItem, type Comment } from './CommentItem';
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { api_url } from '../services/api';
 import toast from 'react-hot-toast';
 import Spinner from '../templates/Spinner';
 import { EmptyContent } from './EmptyContent';
 import { FaComments } from 'react-icons/fa';
-import { useModal } from '../hooks/ModalProvider';
-import ModalTemplate from '../templates/ModalTemplate';
-import { Report } from './Report';
 import { ErrorPage } from './ErrorPage';
 import LoadingButton from '../Icons/LoadingButton';
-import { useAuth } from '../hooks/AuthProvider';
 import { useTranslation } from 'react-i18next';
 
 interface CommentSectionProps {

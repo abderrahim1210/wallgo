@@ -1,6 +1,5 @@
 import axios from 'axios';
-import React from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom';
 import { api_url } from '../services/api';
 import { useQuery } from '@tanstack/react-query';
 import type { Reel } from '../types';

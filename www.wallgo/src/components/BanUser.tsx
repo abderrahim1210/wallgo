@@ -1,5 +1,5 @@
 import { Ban } from 'lucide-react';
-import React, { useState, type ChangeEvent } from 'react'
+import React, { useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingButton from '../Icons/LoadingButton';
 import { api } from '../services/api';

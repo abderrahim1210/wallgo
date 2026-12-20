@@ -1,4 +1,3 @@
-import React, { useEffect, useRef, useState } from 'react'
 import { Navbar } from '../layouts/Navbar';
 import { Helmet } from 'react-helmet-async';
 import axios from 'axios';

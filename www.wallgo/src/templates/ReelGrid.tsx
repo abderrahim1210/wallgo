@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import type { Reel } from '../types'
 import { EmptyContent } from '../components/EmptyContent';
-import { Heart, MessageCircle, MoreVertical, Music, Send, Video, VolumeX } from 'lucide-react';
+import { Video } from 'lucide-react';
 import { Skeleton } from './Skeleton';
 import { ReelCard } from '../components/ReelCard';
 import { useTranslation } from 'react-i18next';

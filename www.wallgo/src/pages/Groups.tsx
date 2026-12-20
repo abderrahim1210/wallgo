@@ -1,6 +1,5 @@
-import React, { useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout';
-import { FaCompass, FaGlobe, FaLock, FaUsers } from 'react-icons/fa';
+import { FaUsers } from 'react-icons/fa';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { api_url } from '../services/api';

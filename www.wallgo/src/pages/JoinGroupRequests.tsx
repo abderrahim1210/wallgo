@@ -1,5 +1,5 @@
 import axios from 'axios';
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react';
 import { api_url } from '../services/api';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { MainLayout } from '../layouts/MainLayout';

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Bookmark, FileText, Layers, LogOut, Settings, Users, X } from 'lucide-react';
+import { Bookmark, Layers, LogOut, Settings, Users, X } from 'lucide-react';
 import React from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 import { api_url } from '../services/api';

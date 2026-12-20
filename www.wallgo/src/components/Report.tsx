@@ -1,7 +1,7 @@
-import axios from 'axios'
-import { AlertTriangle } from 'lucide-react'
-import React, { useState, type ChangeEvent } from 'react'
-import toast from 'react-hot-toast'
+import axios from 'axios';
+import { AlertTriangle } from 'lucide-react';
+import React, { useState, type ChangeEvent } from 'react';
+import toast from 'react-hot-toast';
 import LoadingButton from '../Icons/LoadingButton';
 import { useModal } from '../hooks/ModalProvider';
 import { useTranslation } from 'react-i18next';

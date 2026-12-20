@@ -10,7 +10,7 @@ import axios from 'axios'
 import { cloudName } from '../CreateReel'
 import { api } from '../../services/api'
 import toast from 'react-hot-toast'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 
 interface CreateStoryPayload {

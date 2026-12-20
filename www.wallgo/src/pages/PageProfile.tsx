@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { MainLayout } from '../layouts/MainLayout';
 import { PostGrid } from '../templates/PostGrid';
@@ -8,7 +8,6 @@ import axios from 'axios';
 import { api_url } from '../services/api';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { EmptyContent } from '../components/EmptyContent';
-import { FaRegNewspaper } from 'react-icons/fa';
 import { useAuth } from '../hooks/AuthProvider';
 import { useModal } from '../hooks/ModalProvider';
 import ModalTemplate from '../templates/ModalTemplate';

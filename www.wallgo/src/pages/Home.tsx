@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
-import { PostCard } from './Post/PostCard';
-import { Bookmark, Code, Compass, Flame, Globe, ImageIcon, Layers, Pencil, Plus, Settings, TrendingUp, Users } from 'lucide-react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { useModal } from '../hooks/ModalProvider';
-import ModalTemplate from '../templates/ModalTemplate';
+import { Bookmark, Layers, Plus, Settings, TrendingUp, Users } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import type { Post, User } from '../types';
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { PostGrid } from '../templates/PostGrid';
 import toast from 'react-hot-toast';
 import { useFollow } from '../hooks/useFollow';
