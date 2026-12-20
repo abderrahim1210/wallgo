@@ -463,7 +463,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             {
                 show === `share-${post?.id}` && (
                     <ModalTemplate show={show} closeModal={closeModal}>
-                        <ShareDropdown url={window.location.href} />
+                        <ShareDropdown url={`${window.location.href}post/${post?.id}`} />
                     </ModalTemplate>
                 )
             }
