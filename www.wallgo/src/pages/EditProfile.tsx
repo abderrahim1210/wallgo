@@ -10,10 +10,10 @@ import { ErrorPage } from '../components/ErrorPage';
 import toast from 'react-hot-toast';
 import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
+import { api_url } from '../services/api';
 
 export const EditProfile = () => {
     const { t } = useTranslation();
-    const api_url = 'https://api.wallgo.test';
     const [loading, setLoading] = useState(false);
     const fetchProfile = async () => {
         try {

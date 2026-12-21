@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import LoadingButton from '../Icons/LoadingButton';
 import { useModal } from '../hooks/ModalProvider';
 import { useTranslation } from 'react-i18next';
+import { api_url } from '../services/api';
 
 interface ReportProps {
     type: 'post' | 'page' | 'user' | 'group' | 'comment' | 'reel' | 'conversation' | 'message' | 'story';
@@ -26,7 +27,6 @@ export const Report: React.FC<ReportProps> = ({ type, id, onClose }) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         setData(prev => ({ ...prev, [e.target.name]: e.target.value }));
     }
-    const api_url = 'https://api.wallgo.test';
     const send_report = async (e: ChangeEvent<HTMLFormElement>) => {
         e.preventDefault();
         setLoading(true);

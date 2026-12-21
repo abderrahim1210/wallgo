@@ -1,5 +1,6 @@
 import axios from 'axios';
 import React from 'react'
+import { api_url } from '../services/api';
 
 interface useFollowProps {
     id?: number;
@@ -7,7 +8,6 @@ interface useFollowProps {
 }
 
 export const useFollow = ({ setFollow } : useFollowProps = {}) => {
-    const api_url = 'https://api.wallgo.test';
     const add_follow = async (following_id: number) => {
         try {
             const res = await axios.post(`${api_url}/add_follow`, { following_id: following_id }, { withCredentials: true, withXSRFToken: true });

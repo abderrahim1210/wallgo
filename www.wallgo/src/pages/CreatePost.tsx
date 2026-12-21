@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { cloudName } from './CreateReel';
+import { api_url } from '../services/api';
 
 interface Post {
     content: string;
@@ -99,7 +100,6 @@ const CreatePost = () => {
     });
 
     const emojis = ['😊', '🚀', '🔥', '👍', '❤️', '💡', '😎', '💻', '✨', '⭐', '🎉', '👏'];
-    const api_url = 'https://api.wallgo.test';
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {

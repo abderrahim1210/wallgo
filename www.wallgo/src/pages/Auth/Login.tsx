@@ -7,6 +7,7 @@ import { Helmet } from 'react-helmet-async';
 import LoadingButton from '../../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { api_url } from '../../services/api';
 
 export const Login = () => {
     const { t } = useTranslation();
@@ -18,7 +19,6 @@ export const Login = () => {
     });
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-    const api_url = import.meta.env.VITE_API_URL || 'https://api.wallgo.test';
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));

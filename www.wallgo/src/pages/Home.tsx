@@ -13,10 +13,10 @@ import Spinner from '../templates/Spinner';
 import { ErrorPage } from '../components/ErrorPage';
 import { useTranslation } from 'react-i18next';
 import StoriesBar from './Stories/StoriesBar';
+import { api_url } from '../services/api';
 
 export const Home = () => {
   const { t } = useTranslation();
-  const api_url = 'https://api.wallgo.test';
 
   const fetchPosts = async ({ pageParam = 1 }): Promise<Post[]> => {
     try {

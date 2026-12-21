@@ -6,6 +6,7 @@ import axios from 'axios';
 import { Helmet } from 'react-helmet-async';
 import LoadingButton from '../../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
+import { api_url } from '../../services/api';
 
 export const SignUp = () => {
     const { i18n, t } = useTranslation();
@@ -21,7 +22,6 @@ export const SignUp = () => {
         year: '',
     });
     const [error, setError] = useState("");
-    const url = 'https://api.wallgo.test';
     const handleChange = async (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
     }
@@ -33,8 +33,8 @@ export const SignUp = () => {
         setError('');
         setLoading(true);
         try {
-            await axios.get(`${url}/sanctum/csrf-cookie`, { withCredentials: true, withXSRFToken: true });
-            await axios.post(`${url}/register`, formData, { withCredentials: true, withXSRFToken: true }).then(res => {
+            await axios.get(`${api_url}/sanctum/csrf-cookie`, { withCredentials: true, withXSRFToken: true });
+            await axios.post(`${api_url}/register`, formData, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (!res.data.success) {
                     setLoading(false);
                     setError(res.data.message);

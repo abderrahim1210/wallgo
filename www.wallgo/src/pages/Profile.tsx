@@ -26,7 +26,7 @@ import useHasStories from './Stories/useHasStories'
 import StoryIcon from '../Icons/StoryIcon'
 import PostsGrid from '../templates/PostsGrid'
 import BanUser from '../components/BanUser'
-import { api } from '../services/api'
+import { api, api_url } from '../services/api'
 import toast from 'react-hot-toast'
 import Swal from 'sweetalert2'
 
@@ -60,7 +60,6 @@ type ProfileContentResult<T> = PaginatedResult<T> | T[];
 
 export const Profile = () => {
     const { id } = useParams();
-    const api_url = 'https://api.wallgo.test';
     const navigate = useNavigate();
     const { t } = useTranslation();
     const { show, openModal, closeModal } = useModal()!;
