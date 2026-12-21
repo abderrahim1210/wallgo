@@ -1,7 +1,7 @@
-import axios from 'axios';
+
 import React from 'react';
 import { FiCheck } from 'react-icons/fi';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { NotificationCard } from './NotificationCard';
@@ -17,7 +17,7 @@ export const Notifications: React.FC<NotificationsProps> = ({ isOpen, onClose })
     const { t } = useTranslation();
     const fetchNotifications = async () => {
         try {
-            const res = await axios.get(`${api_url}/notifications`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/notifications`, { withCredentials: true, withXSRFToken: true });
             if (res.data && res.data.success) {
                 return res.data.notifications;
             }
@@ -37,7 +37,7 @@ export const Notifications: React.FC<NotificationsProps> = ({ isOpen, onClose })
     const queryClient = useQueryClient();
     const handleReadAll = async () => {
         try {
-            await axios.post(`${api_url}/notifications/is_read/all`, {}, { withCredentials: true, withXSRFToken: true }).then(res => {
+            await api.post(`/notifications/is_read/all`, {}, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (res.data.success) {
                     queryClient.invalidateQueries({ queryKey: ['notifications'] })
                 }

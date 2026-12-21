@@ -26,7 +26,7 @@ import useHasStories from './Stories/useHasStories'
 import StoryIcon from '../Icons/StoryIcon'
 import PostsGrid from '../templates/PostsGrid'
 import BanUser from '../components/BanUser'
-import { api, api_url } from '../services/api'
+import { api } from '../services/api'
 import toast from 'react-hot-toast'
 import Swal from 'sweetalert2'
 
@@ -71,7 +71,7 @@ export const Profile = () => {
 
     useEffect(() => {
         if (id) {
-            axios.get(`${api_url}/check_follow/${id}`, { withCredentials: true, withXSRFToken: true }).then(res => {
+            api.get(`/check_follow/${id}`, { withCredentials: true, withXSRFToken: true }).then((res: any) => {
                 if (res.data.success) setFollow(Boolean(res.data.is_followed));
             });
         }
@@ -79,30 +79,30 @@ export const Profile = () => {
 
     const fetchInfos = async () => {
         try {
-            const url = id ? `${api_url}/get_user/${id}` : `${api_url}/get_user`;
-            const res = await axios.get(url, { withCredentials: true, withXSRFToken: true });
+            const url = id ? `/get_user/${id}` : `/get_user`;
+            const res = await api.get(url, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data;
-        } catch (err: unknown) {
+        } catch (err: any) {
             console.log(axios.isAxiosError(err) ? err.response?.data : err);
         }
     }
 
     const fetchPosts = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
-            const url = id ? `${api_url}/get_posts/${id}` : `${api_url}/get_posts`;
-            const res = await axios.get<{ success: boolean; posts: ProfileContentResult<Post> }>(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const url = id ? `/get_posts/${id}` : `/get_posts`;
+            const res = await api.get<{ success: boolean; posts: ProfileContentResult<Post> }>(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.posts;
-        } catch (err: unknown) {
+        } catch (err: any) {
             console.error(axios.isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }
     const fetchReels = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
-            const url = id ? `${api_url}/get_reels/${id}` : `${api_url}/get_reels`;
-            const res = await axios.get<{ success: boolean; reels: ProfileContentResult<Reel> }>(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const url = id ? `/get_reels/${id}` : `/get_reels`;
+            const res = await api.get<{ success: boolean; reels: ProfileContentResult<Reel> }>(`${url}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.reels;
-        } catch (err: unknown) {
+        } catch (err: any) {
             console.error(axios.isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
@@ -181,7 +181,7 @@ export const Profile = () => {
             }
             toast.success(response.data.message || t(isBanned ? 'adminModeration.accountUnbanned' : 'adminModeration.accountBanned'));
             await queryClient.invalidateQueries({ queryKey: ['user_data', id] });
-        } catch (error) {
+        } catch (error: any) {
             const message = axios.isAxiosError<{ message?: string }>(error)
                 ? error.response?.data?.message
                 : error instanceof Error ? error.message : undefined;
@@ -220,7 +220,7 @@ export const Profile = () => {
 
     const incrementView = async (profileId: number) => {
         try {
-            await axios.post(`${api_url}/profiles/${profileId}/view`, {}, {
+            await api.post(`/profiles/${profileId}/view`, {}, {
                 withCredentials: true,
                 withXSRFToken: true
             });

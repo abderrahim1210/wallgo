@@ -1,7 +1,6 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
-import axios from 'axios'
 import { useEffect, useRef } from 'react'
-import { api_url } from '../services/api'
+import { api, isAxiosError } from '../services/api'
 import type { Notification } from '../types'
 import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
@@ -22,10 +21,10 @@ const NotificationsView = () => {
     const { t } = useTranslation();
     const fetchNotifications = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
-            const res = await axios.get<{ success: boolean; notifications: PaginatedResult<Notification> }>(`${api_url}/notifications/all?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get<{ success: boolean; notifications: PaginatedResult<Notification> }>(`/notifications/all?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.notifications;
         } catch (err: unknown) {
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }
@@ -67,13 +66,13 @@ const NotificationsView = () => {
     const queryClient = useQueryClient();
     const handleReadAll = async () => {
         try {
-            await axios.post(`${api_url}/notifications/is_read/all`, {}, { withCredentials: true, withXSRFToken: true }).then(res => {
+            await api.post(`/notifications/is_read/all`, {}, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (res.data.success) {
                     queryClient.invalidateQueries({ queryKey: ['notifications_all'] })
                 }
             });
         } catch (err: unknown) {
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
         }
     }
     return (

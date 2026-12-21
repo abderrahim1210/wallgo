@@ -1,6 +1,6 @@
-import axios from 'axios';
+
 import React from 'react'
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 
 interface useFollowProps {
     id?: number;
@@ -10,7 +10,7 @@ interface useFollowProps {
 export const useFollow = ({ setFollow } : useFollowProps = {}) => {
     const add_follow = async (following_id: number) => {
         try {
-            const res = await axios.post(`${api_url}/add_follow`, { following_id: following_id }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/add_follow`, { following_id: following_id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 if (setFollow){
                     setFollow((prev) => !prev);

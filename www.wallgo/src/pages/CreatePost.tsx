@@ -5,13 +5,13 @@ import { Clock, Flag, Globe, Image, Lock, Send, Smile, Sparkles, User, Users, Vi
 import { Navbar } from '../layouts/Navbar';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../hooks/AuthProvider';
-import axios from 'axios';
+
 import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { cloudName } from './CreateReel';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 
 interface Post {
     content: string;
@@ -71,7 +71,7 @@ const CreatePost = () => {
 
     const fetchMyPages = async () => {
         try {
-            const res = await axios.get(`${api_url}/get_my_pages`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/get_my_pages`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.pages;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -80,7 +80,7 @@ const CreatePost = () => {
 
     const fetchMyGroups = async () => {
         try {
-            const res = await axios.get(`${api_url}/get_my_groups`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/get_my_groups`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.groups;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -117,7 +117,7 @@ const CreatePost = () => {
     const fetchPostToEdit = async () => {
         try {
             if (id) {
-                const res = await axios.get(`${api_url}/post/${id}`, { withCredentials: true, withXSRFToken: true });
+                const res = await api.get(`/post/${id}`, { withCredentials: true, withXSRFToken: true });
                 if (res.data.success) return res.data;
             } else {
                 return null;
@@ -216,7 +216,7 @@ const CreatePost = () => {
                 cloudinaryFormData.append('upload_preset', presetFile);
                 cloudinaryFormData.append('resource_type', type);
 
-                const resCloud = await axios.post(
+                const resCloud = await api.post(
                     `https://api.cloudinary.com/v1_1/${cloudName}/${type}/upload`,
                     cloudinaryFormData
                 );
@@ -253,9 +253,9 @@ const CreatePost = () => {
             if (selectedImage) {
                 formData.append('media_type', 'image');
             }
-            const url = isEditMode ? `${api_url}/posts/${id}/update` : `${api_url}/posts/create`;
+            const url = isEditMode ? `/posts/${id}/update` : `/posts/create`;
             const method = isEditMode ? 'put' : 'post';
-            await axios[method](url, formData, { withCredentials: true, withXSRFToken: true }).then(res => {
+            await api[method](url, formData, { withCredentials: true, withXSRFToken: true }).then((res:any) => {
                 if (res.data.success) {
                     setLoading(false);
                     toast.success(res.data.message || t('feed.postUploaded'));

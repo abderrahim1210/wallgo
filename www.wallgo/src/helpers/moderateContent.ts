@@ -1,8 +1,8 @@
-import axios from 'axios';
+
 import type { TFunction } from 'i18next';
 import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
-import { api } from '../services/api';
+import { api, isAxiosError } from '../services/api';
 
 export type ModeratedContentType = 'post' | 'reel' | 'story' | 'comment';
 
@@ -44,7 +44,7 @@ export async function requestModeratedContentDeletion(
         toast.success(t('adminModeration.deleteSuccess'));
         return true;
     } catch (error: unknown) {
-        const message = axios.isAxiosError<{ message?: string }>(error)
+        const message = isAxiosError<{ message?: string }>(error)
             ? error.response?.data?.message
             : error instanceof Error ? error.message : undefined;
         toast.error(message || t('adminModeration.deleteFailed'));

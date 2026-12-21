@@ -2,11 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
 import { Bell, ChevronRight, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User } from 'lucide-react'
-import axios from 'axios'
 import { useAuth } from '../hooks/AuthProvider'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
-import { api_url } from '../services/api'
+import { api } from '../services/api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
@@ -54,7 +53,7 @@ export const Settings = () => {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      await axios.post(`${api_url}/settings`, data, { withCredentials: true, withXSRFToken: true }).then(res => {
+      await api.post(`/settings`, data, { withCredentials: true, withXSRFToken: true }).then(res => {
         if (res.data.success) {
           setLoading(false);
           toast.success(res.data.message || t('settings.updatedSuccessfully'));
@@ -77,7 +76,7 @@ export const Settings = () => {
 
   const handleLogOut = async () => {
     try {
-      const res = await axios.delete(`${api_url}/logout`, { withCredentials: true, withXSRFToken: true });
+      const res = await api.delete(`/logout`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) {
         queryClient.setQueryData(['user'], null);
         toast.success(res.data.message || t('common.logoutSuccess'));
@@ -97,8 +96,8 @@ export const Settings = () => {
   const { data: blockedUsers = [], isLoading: blockedUsersLoading, isError: blockedUsersError, refetch: refetchBlockedUsers } = useQuery({
     queryKey: ['blocked-users'],
     queryFn: async () => {
-      const res = await axios.get<{ success: boolean; users: { id: number; name: string; username: string; avatar_url: string | null }[] }>(
-        `${api_url}/blocked-users`,
+      const res = await api.get<{ success: boolean; users: { id: number; name: string; username: string; avatar_url: string | null }[] }>(
+        `/blocked-users`,
         { withCredentials: true, withXSRFToken: true }
       );
       if (!res.data.success) throw new Error('Failed to fetch blocked users');
@@ -110,8 +109,8 @@ export const Settings = () => {
   const handleUnblock = async (blockedId: number) => {
     setUnblockingUserId(blockedId);
     try {
-      const res = await axios.delete<{ success: boolean; message?: string }>(
-        `${api_url}/unblock`,
+      const res = await api.delete<{ success: boolean; message?: string }>(
+        `/unblock`,
         { data: { blocked_id: blockedId }, withCredentials: true, withXSRFToken: true }
       );
       if (!res.data.success) throw new Error('Failed to unblock user');

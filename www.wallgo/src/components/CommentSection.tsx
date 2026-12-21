@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FiSend } from 'react-icons/fi';
 import { CommentItem, type Comment } from './CommentItem';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import toast from 'react-hot-toast';
 import Spinner from '../templates/Spinner';
 import { EmptyContent } from './EmptyContent';
@@ -22,7 +22,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId, type, se
     const { t } = useTranslation();
     const fetchComments = async ({ pageParam = 1 }) => {
         try {
-            const res = await axios.get(`${api_url}/comments/${type}/${postId}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/comments/${type}/${postId}?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.comments || null;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -76,7 +76,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId, type, se
         if (!newComment.trim()) return;
         setLoading(true);
         try {
-            const res = await axios.post(`${api_url}/comments/create`, { type: type, id: postId, content: newComment }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/comments/create`, { type: type, id: postId, content: newComment }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(res.data.message || t('feed.commentAdded'));

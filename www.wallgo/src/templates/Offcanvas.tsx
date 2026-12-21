@@ -1,8 +1,8 @@
-import axios from 'axios';
+
 import { Bookmark, Layers, LogOut, Settings, Users, X } from 'lucide-react';
 import React from 'react'
 import { Link, useNavigate } from 'react-router-dom';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -21,7 +21,7 @@ export const Offcanvas: React.FC<OffcanvasProps> = ({ user, onClose }) => {
     const { t } = useTranslation();
     const handleLogOut = async () => {
         try {
-            const res = await axios.delete(`${api_url}/logout`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.delete(`/logout`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 queryClient.setQueryData(['user'], null);
                 toast.success(res.data.message || t('common.logoutSuccess'));

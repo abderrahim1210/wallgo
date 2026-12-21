@@ -1,8 +1,8 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { FaNewspaper } from 'react-icons/fa';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api, isAxiosError } from '../services/api';
 import type { Page } from '../types';
 import { EmptyContent } from '../components/EmptyContent';
 import { useNavigate } from 'react-router-dom';
@@ -18,10 +18,10 @@ export const Pages = () => {
 
   const fetchPages = async () => {
     try {
-      const res = await axios.get(`${api_url}/pages`, { withCredentials: true, withXSRFToken: true });
+      const res = await api.get(`/pages`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) return res.data;
     } catch (err: unknown) {
-      console.error(axios.isAxiosError(err) ? err.response?.data : err);
+      console.error(isAxiosError(err) ? err.response?.data : err);
       throw err;
     }
   }

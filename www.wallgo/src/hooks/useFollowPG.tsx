@@ -1,6 +1,6 @@
-import axios from 'axios';
+
 import React from 'react'
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 
 interface useFollowPG {
     setFollowed?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -9,7 +9,7 @@ interface useFollowPG {
 export const useFollowPG = ({ setFollowed }: useFollowPG = {}) => {
     const handleFollow = async (id: number, type: 'page' | 'group' | string) => {
         try {
-            const res = await axios.post(`${api_url}/pages/follow`, { type: type, entity_id: id }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/pages/follow`, { type: type, entity_id: id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 if (setFollowed) {
                     setFollowed(prev => !prev);

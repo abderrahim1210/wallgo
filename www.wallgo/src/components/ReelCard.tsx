@@ -5,8 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { useFollow } from '../hooks/useFollow';
 import { useAuth } from '../hooks/AuthProvider';
 import { useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import { useModal } from '../hooks/ModalProvider';
 import ModalTemplate from '../templates/ModalTemplate';
 import { CommentSection } from './CommentSection';
@@ -90,7 +90,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
     const queryClient = useQueryClient();
     const handleLike = async () => {
         try {
-            const res = await axios.post(`${api_url}/add_like`, { type: 'reel', reel_id: reel?.id, owner_id: reel?.user.id }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/add_like`, { type: 'reel', reel_id: reel?.id, owner_id: reel?.user.id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLiked(prev => !prev);
                 queryClient.invalidateQueries({ queryKey: ['reels'] });
@@ -109,7 +109,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
         if (!reel?.id) return null;
         setSaved(prev => !prev);
         try {
-            await axios.post(`${api_url}/post/save`, { reel_id: reel.id, type: 'reel' }, { withCredentials: true, withXSRFToken: true }).then(res => {
+            await api.post(`/post/save`, { reel_id: reel.id, type: 'reel' }, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (res.data.success) {
                     toast.success(saved ? t('reelCard.removedFromSaved') : t('reelCard.saved'));
                 }
@@ -143,8 +143,8 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
             if (result.isConfirmed) {
                 try {
                     const type = reel?.reelable_type.includes('Group') ? 'group' : 'page';
-                    const url = isAuthorGroup ? `${api_url}/groups/delete_reel/${reel?.reelable.id}/${reel?.id}/${type}` : `${api_url}/reels/${reel?.id}`;
-                    const res = await axios.delete(url, { withCredentials: true, withXSRFToken: true });
+                    const url = isAuthorGroup ? `/groups/delete_reel/${reel?.reelable.id}/${reel?.id}/${type}` : `/reels/${reel?.id}`;
+                    const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
                         toast.success(t('reelCard.deleted'));
                         setTimeout(() => {
@@ -163,7 +163,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
 
     const handleVideoPlay = async () => {
         try {
-            await axios.post(`${api_url}/reels/${reel?.id}/view`, {}, { withCredentials: true, withXSRFToken: true });
+            await api.post(`/reels/${reel?.id}/view`, {}, { withCredentials: true, withXSRFToken: true });
         } catch (err: any) {
             console.error(err?.response.data);
         }

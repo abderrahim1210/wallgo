@@ -1,11 +1,11 @@
-import axios from 'axios';
+
 import { AlertTriangle } from 'lucide-react';
 import React, { useState, type ChangeEvent } from 'react';
 import toast from 'react-hot-toast';
 import LoadingButton from '../Icons/LoadingButton';
 import { useModal } from '../hooks/ModalProvider';
 import { useTranslation } from 'react-i18next';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 
 interface ReportProps {
     type: 'post' | 'page' | 'user' | 'group' | 'comment' | 'reel' | 'conversation' | 'message' | 'story';
@@ -31,7 +31,7 @@ export const Report: React.FC<ReportProps> = ({ type, id, onClose }) => {
         e.preventDefault();
         setLoading(true);
         try {
-            const res = await axios.post(`${api_url}/send_report`, data, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/send_report`, data, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(res.data.message || t('report.success'));

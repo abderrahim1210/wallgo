@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api_url } from '../services/api';
-import axios from 'axios';
+import { api } from '../services/api';
+
 import { t } from 'i18next';
 import useMoment from './useMoment';
 
@@ -48,8 +48,8 @@ const sendPing = async (userId: number) => {
     if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
 
     try {
-        const res = await axios.post(
-            `${api_url}/presence/ping`,
+        const res = await api.post(
+            `/presence/ping`,
             {},
             { withCredentials: true, withXSRFToken: true }
         );

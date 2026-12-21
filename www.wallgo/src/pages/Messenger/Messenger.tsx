@@ -3,8 +3,8 @@ import { ArrowLeft, ChevronDown, FileIcon, Image, Info, MessageCircle, Mic, Phon
 import { Helmet } from 'react-helmet-async';
 import { Navbar } from '../../layouts/Navbar';
 import { MobileCellNavbar } from '../../layouts/MobileCellNavbar';
-import axios from 'axios';
-import { api, api_url } from '../../services/api';
+
+import { api } from '../../services/api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageBubble, type ChatMessage } from './MessageBubble';
 import type { Conversation } from './../../types';
@@ -46,7 +46,7 @@ const uploadDocumentToCloudinary = async (file: File): Promise<{ media_url: stri
     formData.append('file', file);
     formData.append('upload_preset', 'wallgo_messages_document');
 
-    const upload = await axios.post(
+    const upload = await api.post(
         `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
         formData
     );
@@ -186,7 +186,7 @@ export const Messenger = () => {
                     formData.append('file', file);
                     formData.append('upload_preset', 'wallgo_messages_image');
 
-                    const upload = await axios.post(
+                    const upload = await api.post(
                         `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
                         formData
                     );
@@ -205,8 +205,8 @@ export const Messenger = () => {
                 })
             )
 
-            const res = await axios.post(
-                `${api_url}/messages/send`,
+            const res = await api.post(
+                `/messages/send`,
                 {
                     content: caption.trim() || null,
                     attachments: uploadedMedias,
@@ -245,7 +245,7 @@ export const Messenger = () => {
     };
 
     const fetchConversations = async () => {
-        const res = await axios.get(`${api_url}/messenger`, { withCredentials: true, withXSRFToken: true });
+        const res = await api.get(`/messenger`, { withCredentials: true, withXSRFToken: true });
         if (!res.data.success) throw new Error('Failed to fetch conversations');
         return res.data;
     };
@@ -269,7 +269,7 @@ export const Messenger = () => {
     const [isUploadingImage, setIsUploadingImage] = useState(false);
 
     const fetchConversation = async () => {
-        const res = await axios.get(`${api_url}/messenger/${id}`, { withCredentials: true, withXSRFToken: true });
+        const res = await api.get(`/messenger/${id}`, { withCredentials: true, withXSRFToken: true });
         if (!res.data.success) throw new Error('Failed to fetch conversation');
         return res.data.conversation;
     };
@@ -303,7 +303,7 @@ export const Messenger = () => {
     const navigate = useNavigate();
 
     const fetchMessages = async () => {
-        const res = await axios.get(`${api_url}/messages/conversation`, { params: { conversation_id: activeChatId }, withCredentials: true, withXSRFToken: true });
+        const res = await api.get(`/messages/conversation`, { params: { conversation_id: activeChatId }, withCredentials: true, withXSRFToken: true });
         if (!res.data.success) throw new Error('Failed to fetch messages');
         return res.data.messages as ChatMessage[];
     };
@@ -338,7 +338,7 @@ export const Messenger = () => {
             if (messageToReply) {
                 formData.append('reply_to', String(messageToReply.id));
             }
-            const res = await axios.post(`${api_url}/messages/send`, formData, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/messages/send`, formData, { withCredentials: true, withXSRFToken: true });
             if (!res.data.success || !res.data.message) throw new Error('Failed to send message');
             appendMessage(activeChat?.id, res.data.message);
             setMessageInput('');
@@ -397,8 +397,8 @@ export const Messenger = () => {
                 position: index,
             })));
 
-            const res = await axios.post(
-                `${api_url}/messages/send`,
+            const res = await api.post(
+                `/messages/send`,
                 {
                     content: caption || null,
                     conversation_id: conversationId,
@@ -447,7 +447,7 @@ export const Messenger = () => {
         if (!activeChat?.user.is_blocked) return;
 
         try {
-            const res = await axios.delete(`${api_url}/unblock`, {
+            const res = await api.delete(`/unblock`, {
                 data: { blocked_id: activeChat.user.id },
                 withCredentials: true,
                 withXSRFToken: true,
@@ -504,7 +504,7 @@ export const Messenger = () => {
 
         try {
             const type = result.value ? 'everyone' : 'to_me';
-            const res = await axios.delete(`${api_url}/conversations/${activeChat.id}/${type}`, {
+            const res = await api.delete(`/conversations/${activeChat.id}/${type}`, {
                 withCredentials: true,
                 withXSRFToken: true,
             });
@@ -528,8 +528,8 @@ export const Messenger = () => {
 
         const markAsRead = async () => {
             try {
-                await axios.put(
-                    `${api_url}/messenger/read_conversation`,
+                await api.put(
+                    `/messenger/read_conversation`,
                     { conversation_id: activeChat.id },
                     { withCredentials: true, withXSRFToken: true }
                 );
@@ -709,7 +709,7 @@ export const Messenger = () => {
     const handleChangeTheme = async (file: string) => {
         if (!activeChat?.id || !file) return;
         try {
-            await axios.put(`${api_url}/messenger/change_theme`, { conversation_id: activeChat?.id, theme: file }, { withCredentials: true, withXSRFToken: true }).then(res => {
+            await api.put(`/messenger/change_theme`, { conversation_id: activeChat?.id, theme: file }, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (res.data.success) {
 
                     toast.success(res.data.message || t('messenger.themeUpdated'));
@@ -825,7 +825,7 @@ export const Messenger = () => {
             cloudinaryFormData.append('file', audioFile);
             cloudinaryFormData.append('upload_preset', presetFile);
 
-            const resCloud = await axios.post(
+            const resCloud = await api.post(
                 `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
                 cloudinaryFormData
             );

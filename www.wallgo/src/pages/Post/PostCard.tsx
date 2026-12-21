@@ -14,8 +14,8 @@ import type { Post } from '../../types';
 import { SelectedPosts } from '../../components/SelectedPosts';
 import { Report } from '../../components/Report';
 import { Link as LinkR } from 'react-router-dom'
-import axios from 'axios';
-import { api_url } from '../../services/api';
+
+import { api, isAxiosError } from '../../services/api';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import TimeCapsuleLocked from '../../Icons/TimeCapsule';
@@ -70,7 +70,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
         setLiked(newLikedState);
         setLikes(newLikedState ? previousLikes + 1 : Math.max(0, previousLikes - 1));
         try {
-            const res = await axios.post(`${api_url}/add_like`, { post_id: post?.id, type: 'post', 'owner_id': post.user?.id }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/add_like`, { post_id: post?.id, type: 'post', 'owner_id': post.user?.id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 if (typeof res.data.is_liked === 'boolean') {
                     setLiked(res.data.is_liked);
@@ -86,7 +86,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
         } catch (err: unknown) {
             setLiked(previousLiked);
             setLikes(previousLikes);
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -116,8 +116,8 @@ const PostCardContent: React.FC<PostCardProps> = ({
                 showCancelButton: true
             }).then(async (result) => {
                 if (result.isConfirmed) {
-                    const url = isGroupOwner ? `${api_url}/groups/${post?.postable?.id}/${post?.id}` : `${api_url}/posts/${id}`;
-                    const res = await axios.delete(url, { withCredentials: true, withXSRFToken: true });
+                    const url = isGroupOwner ? `/groups/${post?.postable?.id}/${post?.id}` : `/posts/${id}`;
+                    const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
                         toast.success(t('feed.postDeleted'));
                         setTimeout(() => {
@@ -130,7 +130,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
                 }
             })
         } catch (err: unknown) {
-            console.log(axios.isAxiosError(err) ? err.response?.data : err);
+            console.log(isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -213,9 +213,9 @@ const PostCardContent: React.FC<PostCardProps> = ({
         if (!post) return null;
         setSaved(!saved);
         try {
-            await axios.post(`${api_url}/post/save`, { post_id: post?.id, type: 'post' }, { withCredentials: true, withXSRFToken: true });
+            await api.post(`/post/save`, { post_id: post?.id, type: 'post' }, { withCredentials: true, withXSRFToken: true });
         } catch (err: unknown) {
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -245,7 +245,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
 
     const incrementView = async (postId: number) => {
         try {
-            await axios.post(`${api_url}/posts/${postId}/view`, {}, {
+            await api.post(`/posts/${postId}/view`, {}, {
                 withCredentials: true,
                 withXSRFToken: true
             });

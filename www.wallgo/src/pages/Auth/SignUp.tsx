@@ -2,11 +2,11 @@ import { ArrowLeft, ArrowRight, AtSign, Lock, Mail, User } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { Footer } from '../../layouts/Footer';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+
 import { Helmet } from 'react-helmet-async';
 import LoadingButton from '../../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
-import { api_url } from '../../services/api';
+import { api } from '../../services/api';
 
 export const SignUp = () => {
     const { i18n, t } = useTranslation();
@@ -33,8 +33,8 @@ export const SignUp = () => {
         setError('');
         setLoading(true);
         try {
-            await axios.get(`${api_url}/sanctum/csrf-cookie`, { withCredentials: true, withXSRFToken: true });
-            await axios.post(`${api_url}/register`, formData, { withCredentials: true, withXSRFToken: true }).then(res => {
+            await api.get(`/sanctum/csrf-cookie`, { withCredentials: true, withXSRFToken: true });
+            await api.post(`/register`, formData, { withCredentials: true, withXSRFToken: true }).then((res: any) => {
                 if (!res.data.success) {
                     setLoading(false);
                     setError(res.data.message);

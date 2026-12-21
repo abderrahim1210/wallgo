@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import type { Request } from '../types';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +21,7 @@ export const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
         if (!request.id) return null;
         setLoading(true);
         try {
-            const res = await axios.post(`${api_url}/request/change_status`, { group_id: request?.group.id, request_id: request.id, user_id: request?.user.id, status: status }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/request/change_status`, { group_id: request?.group.id, request_id: request.id, user_id: request?.user.id, status: status }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(res.data.message || t('requests.statusChanged'));

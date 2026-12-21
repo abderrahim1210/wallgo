@@ -3,8 +3,7 @@ import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
 import { ArrowLeft, Camera, ImageIcon, PlusCircle } from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import axios from 'axios'
-import { api_url } from '../services/api'
+import { api } from '../services/api'
 import toast from 'react-hot-toast'
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
@@ -58,8 +57,8 @@ export const CreatePage = () => {
         if (!data.name) return null;
         setLoading(true);
         try {
-            const url = `${api_url}/${currentBranch === 'Page' ? 'pages' : 'groups'}/create`;
-            const res = await axios.post(url, data, { withCredentials: true, withXSRFToken: true });
+            const url = `/${currentBranch === 'Page' ? 'pages' : 'groups'}/create`;
+            const res = await api.post(url, data, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(res.data.message || t('pageForm.createSuccess', { entity }));

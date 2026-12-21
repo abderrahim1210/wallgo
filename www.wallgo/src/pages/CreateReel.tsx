@@ -3,8 +3,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { useQueryClient } from '@tanstack/react-query';
+
+import { api } from '../services/api';
 import axios from 'axios';
-import { api_url } from '../services/api';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -51,7 +52,7 @@ export const CreateReel = () => {
     useEffect(() => {
         if (reel_id) {
             setEdit(true);
-            axios.get(`${api_url}/reels/${reel_id}`, { withCredentials: true, withXSRFToken: true }).then(res => {
+            api.get(`/reels/${reel_id}`, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (res.data.success) {
                     const fetchedReel = res.data.reel;
                     setReel({
@@ -136,7 +137,7 @@ export const CreateReel = () => {
                 cloudinaryFormData.append('upload_preset', 'wallgo_reel_presets');
                 cloudinaryFormData.append('resource_type', 'video');
 
-                const resCloud = await axios.post(
+                const resCloud = await api.post(
                     `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`,
                     cloudinaryFormData
                 );
@@ -146,7 +147,7 @@ export const CreateReel = () => {
             }
 
             const method = edit ? 'put' : 'post';
-            const url = edit ? `${api_url}/reels/${reel_id}/edit` : `${api_url}/reels/create`;
+            const url = edit ? `/reels/${reel_id}/edit` : `/reels/create`;
             const formData = new FormData();
             if (edit) {
                 formData.append('_method', 'PUT');

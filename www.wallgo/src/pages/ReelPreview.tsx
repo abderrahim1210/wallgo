@@ -1,6 +1,6 @@
-import axios from 'axios';
+
 import { useParams } from 'react-router-dom';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 import { useQuery } from '@tanstack/react-query';
 import type { Reel } from '../types';
 import { ReelCard } from '../components/ReelCard';
@@ -15,7 +15,7 @@ const ReelPreview = () => {
     const { id } = useParams();
     const fetchReel = async () => {
         try {
-            const res = await axios.get(`${api_url}/reels/${id}/preview`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/reels/${id}/preview`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);

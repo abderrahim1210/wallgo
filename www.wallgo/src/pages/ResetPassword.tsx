@@ -3,8 +3,8 @@ import React, { useState } from 'react'
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import LoadingButton from '../Icons/LoadingButton';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import { useTranslation } from 'react-i18next';
 
 const ResetPassword = () => {
@@ -29,7 +29,7 @@ const ResetPassword = () => {
         if (!formData.password || !formData.password_confirmation || !formData.email || !formData.token) return null;
         setLoading(true);
         try {
-            const res = await axios.post(`${api_url}/reset_password`, formData, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/reset_password`, formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 setStatus('success');

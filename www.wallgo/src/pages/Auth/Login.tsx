@@ -2,12 +2,12 @@ import { ArrowLeft, ArrowRight, Lock, Mail } from 'lucide-react';
 import React, { useState } from 'react'
 import { Footer } from '../../layouts/Footer';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+
 import { Helmet } from 'react-helmet-async';
 import LoadingButton from '../../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { api_url } from '../../services/api';
+import { api } from '../../services/api';
 
 export const Login = () => {
     const { t } = useTranslation();
@@ -32,7 +32,7 @@ export const Login = () => {
         setError('');
         setLoading(true);
         try {
-            const response = await axios.post(`${api_url}/login`, formData, { withCredentials: true, withXSRFToken: true });
+            const response = await api.post(`/login`, formData, { withCredentials: true, withXSRFToken: true });
             if (!response.data.success) {
                 setError(response.data.message);
                 return;

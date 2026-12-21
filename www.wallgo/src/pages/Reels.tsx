@@ -1,7 +1,7 @@
 import { Navbar } from '../layouts/Navbar';
 import { Helmet } from 'react-helmet-async';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { Reel } from '../types';
 import Spinner from '../templates/Spinner';
@@ -14,7 +14,7 @@ export const Reels = () => {
     const { t } = useTranslation();
     const fetchReels = async ({pageParam=1}) => {
         try {
-            const res = await axios.get(`${api_url}/reels?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/reels?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.reels || [];
         } catch (err: any) {
             console.error(err?.response.data);

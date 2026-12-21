@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CallPeer, CallState, CallType, SignalMessage } from '../types';
 import { t } from 'i18next';
 import type { Call } from '../types';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import type { ChatMessage } from '../pages/Messenger/MessageBubble';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -376,7 +376,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     }
     try {
       if (targetCallId) {
-        const response = await axios.patch(`${api_url}/calls/end`, {
+        const response = await api.patch(`/calls/end`, {
           call_id: targetCallId,
           status,
           duration: finalDuration,
@@ -415,7 +415,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         setError(null);
         setMediaWarning(null);
         await getMediaStream(type);
-        const res = await axios.post(`${api_url}/messages/send`, {
+        const res = await api.post(`/messages/send`, {
           receiver_id: peer.id,
           type,
           status: 'ringing',
@@ -461,8 +461,8 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
           });
 
           try {
-            const response = await axios.patch(
-              `${api_url}/calls/missed`,
+            const response = await api.patch(
+              `/calls/missed`,
               { call_id: newCallId },
               { withCredentials: true, withXSRFToken: true }
             );
@@ -519,7 +519,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       setError(null);
       setMediaWarning(null);
       updateCallState('connecting');
-      await axios.patch(`${api_url}/calls/accept`, {
+      await api.patch(`/calls/accept`, {
         call_id: callId
       }, { withCredentials: true, withXSRFToken: true });
 
@@ -588,7 +588,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     }
     try {
       if (targetCallId) {
-        const response = await axios.patch(`${api_url}/calls/reject`, {
+        const response = await api.patch(`/calls/reject`, {
           call_id: targetCallId
         }, { withCredentials: true, withXSRFToken: true });
         if (targetConversationId !== null && response.data?.call) {

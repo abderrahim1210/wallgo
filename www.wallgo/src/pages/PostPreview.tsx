@@ -2,8 +2,7 @@ import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
 import { ArrowLeft } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
-import axios from 'axios'
-import { api_url } from '../services/api'
+import { api, isAxiosError } from '../services/api'
 import { useQuery } from '@tanstack/react-query'
 import { PostCard } from './Post/PostCard'
 import { ErrorPage } from '../components/ErrorPage'
@@ -17,10 +16,10 @@ export const PostPreview = () => {
     const { id } = useParams();
     const fetchInfos = async () => {
         try {
-            const res = await axios.get<{ success: boolean; post: Post }>(`${api_url}/post_preview/${id}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get<{ success: boolean; post: Post }>(`/post_preview/${id}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data;
         } catch (err: unknown) {
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }

@@ -4,8 +4,8 @@ import { Footer } from '../../layouts/Footer';
 import LoadingButton from '../../Icons/LoadingButton';
 import { ArrowLeft, ArrowRight, Mail, Send } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
-import axios from 'axios';
-import { api_url } from '../../services/api';
+
+import { api } from '../../services/api';
 import { useTranslation } from 'react-i18next';
 
 const ForgotPassword = () => {
@@ -21,7 +21,7 @@ const ForgotPassword = () => {
         if (!email) return null;
         setLoading(true);
         try {
-            const res = await axios.post(`${api_url}/send_link_email`, { email: email }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/send_link_email`, { email: email }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 setSent(true);

@@ -3,8 +3,7 @@ import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
 import { FaCamera, FaSave, FaTimes } from 'react-icons/fa'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import axios from 'axios'
-import { api_url } from '../services/api'
+import { api } from '../services/api'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Skeleton } from '../templates/Skeleton'
@@ -33,7 +32,7 @@ export const EditPage = () => {
 
     const fetchData = async () => {
         try {
-            const res = await axios.get(`${api_url}/${type}/${Number(id)}`, { withCredentials: true });
+            const res = await api.get(`/${type}/${Number(id)}`, { withCredentials: true });
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -106,7 +105,7 @@ export const EditPage = () => {
     const handleSubmit = async () => {
         setLoading(true);
         try {
-            const res = await axios.put(`${api_url}/${type}/${id}`, formData, { withCredentials: true, withXSRFToken: true });
+            const res = await api.put(`/${type}/${id}`, formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(res.data.message || t('pageForm.updateSuccess', { entity }));

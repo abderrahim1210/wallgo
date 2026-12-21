@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Bookmark, Layers, Plus, Settings, TrendingUp, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+
 import type { Post, User } from '../types';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { PostGrid } from '../templates/PostGrid';
@@ -13,14 +13,14 @@ import Spinner from '../templates/Spinner';
 import { ErrorPage } from '../components/ErrorPage';
 import { useTranslation } from 'react-i18next';
 import StoriesBar from './Stories/StoriesBar';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 
 export const Home = () => {
   const { t } = useTranslation();
 
   const fetchPosts = async ({ pageParam = 1 }): Promise<Post[]> => {
     try {
-      const res = await axios.get(`${api_url}/posts?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+      const res = await api.get(`/posts?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
       return res.data.success ? res.data.posts : [];
     } catch (err: any) {
       console.log(err?.response?.data?.message);
@@ -44,7 +44,7 @@ export const Home = () => {
   const navigate = useNavigate();
   const fetchInfos = async () => {
     try {
-      const res = await axios.get(`${api_url}/get_user`, { withCredentials: true, withXSRFToken: true });
+      const res = await api.get(`/get_user`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) return res.data;
     } catch (err: any) {
       console.error(err?.response?.data);
@@ -53,7 +53,7 @@ export const Home = () => {
 
   const fetchUsers = async () => {
     try {
-      const res = await axios.get(`${api_url}/get_suggested_users`, { withCredentials: true, withXSRFToken: true });
+      const res = await api.get(`/get_suggested_users`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) return res.data.users;
     } catch (err: any) {
       console.error(err?.response?.data);
@@ -77,7 +77,7 @@ export const Home = () => {
 
   const fetchSearches = async () => {
     try {
-      const res = await axios.get(`${api_url}/searches`, { withCredentials: true, withXSRFToken: true });
+      const res = await api.get(`/searches`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) return res.data.searches;
     } catch (err: any) {
       console.error(err?.response.data);
@@ -121,7 +121,7 @@ export const Home = () => {
   const handleSubmit = async () => {
     if (content === '') return toast.error(t('feed.typeTextToPost'));
     try {
-      const res = await axios.post(`${api_url}/posts/create`, { content: content }, { withCredentials: true, withXSRFToken: true });
+      const res = await api.post(`/posts/create`, { content: content }, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) {
         toast.success(res.data.message || t('feed.postUploaded'));
         setTimeout(() => {

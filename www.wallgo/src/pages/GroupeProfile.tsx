@@ -1,7 +1,7 @@
-import axios from 'axios';
+
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../hooks/AuthProvider';
 import { MainLayout } from '../layouts/MainLayout';
@@ -34,7 +34,7 @@ export const GroupeProfile = () => {
     const queryClient = useQueryClient();
     const fetchGroup = async () => {
         try {
-            const res = await axios.get(`${api_url}/groups/${id}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/groups/${id}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -44,7 +44,7 @@ export const GroupeProfile = () => {
 
     const fetchPosts = async () => {
         try {
-            const res = await axios.get(`${api_url}/groups/${id}/posts`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/groups/${id}/posts`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.posts;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -53,7 +53,7 @@ export const GroupeProfile = () => {
 
     const fetchReels = async () => {
         try {
-            const res = await axios.get(`${api_url}/groups/${id}/reels`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/groups/${id}/reels`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.reels;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -114,7 +114,7 @@ export const GroupeProfile = () => {
     const send_request = async () => {
         if (answer === '') return null;
         try {
-            const res = await axios.post(`${api_url}/send_request`, { answer: answer, group_id: group?.id }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/send_request`, { answer: answer, group_id: group?.id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 queryClient.invalidateQueries({ queryKey: ['status_group', group?.id] });
                 toast.success(res.data.message || t('profile.request_sent_successfully'));
@@ -162,7 +162,7 @@ export const GroupeProfile = () => {
 
     const fetchStatus = async () => {
         try {
-            const res = await axios.get(`${api_url}/check_follow_group`, { params: { group_id: group?.id }, withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/check_follow_group`, { params: { group_id: group?.id }, withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.status;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -176,7 +176,7 @@ export const GroupeProfile = () => {
 
     const fetchFollowers = async () => {
         try {
-            const res = await axios.get(`${api_url}/groups/${group?.id}/followers`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/groups/${group?.id}/followers`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.followers;
         } catch (err: any) {
             console.error(err?.response.data);

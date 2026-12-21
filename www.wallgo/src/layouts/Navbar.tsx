@@ -8,8 +8,7 @@ import { Offcanvas } from '../templates/Offcanvas'
 import AnimatedMenuIcon from '../Icons/AnimatedMenuIcon'
 import { DropdownMenu } from '../templates/DropdownMenu'
 import { useQuery } from '@tanstack/react-query'
-import axios from 'axios'
-import { api_url } from '../services/api'
+import { api } from '../services/api'
 import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
 import WallPulseIcon from '../Icons/WallPulseIcon'
@@ -51,7 +50,7 @@ export const Navbar = () => {
 
     const fetchNotifications = async () => {
         try {
-            const res = await axios.get(`${api_url}/notifications/not_read`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/notifications/not_read`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -61,7 +60,7 @@ export const Navbar = () => {
 
     const fetchNewMessages = async () => {
         try {
-            const res = await axios.get(`${api_url}/notifications/noread`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/notifications/noread`, { withCredentials: true, withXSRFToken: true });
             if (res.data && res.data.success) {
                 return res.data.messages;
             }

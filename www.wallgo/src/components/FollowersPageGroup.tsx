@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import type { User } from '../types';
 import { t } from 'i18next';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -21,7 +21,7 @@ const FollowersPageGroup: React.FC<FollowersPageGroupProps> = ({ u, user, obj, t
         if (!id) return null;
         setLoading(true);
         try {
-            const res = await axios.delete(`${api_url}/${type}/${obj?.id}/remove_member/${id}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.delete(`/${type}/${obj?.id}/remove_member/${id}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(res.data.message || t('profile.member_removed_successfully'));

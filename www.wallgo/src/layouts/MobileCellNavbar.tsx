@@ -4,8 +4,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/AuthProvider';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 
 export const MobileCellNavbar = () => {
     const { t } = useTranslation();
@@ -21,7 +21,7 @@ export const MobileCellNavbar = () => {
 
     const fetchNewMessages = async () => {
         try {
-            const res = await axios.get(`${api_url}/notifications`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/notifications`, { withCredentials: true, withXSRFToken: true });
             if (res.data && res.data.success) {
                 return res.data.messages;
             }

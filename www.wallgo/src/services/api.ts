@@ -1,4 +1,6 @@
-import axios from 'axios';
+import axios from "axios";
+
+export const isAxiosError = axios.isAxiosError;
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,

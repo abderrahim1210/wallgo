@@ -6,7 +6,6 @@ import type { StoryType } from '../../types'
 import { Camera, Clock, ImagePlus, Send, Sparkles, Type, Video, X } from 'lucide-react'
 import { useAuth } from '../../hooks/AuthProvider'
 import StoryIcon from '../../Icons/StoryIcon'
-import axios from 'axios'
 import { cloudName } from '../CreateReel'
 import { api } from '../../services/api'
 import toast from 'react-hot-toast'
@@ -159,7 +158,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                 cloudinary.append('upload_preset', preset);
                 cloudinary.append('resource_type', payload.type);
 
-                const resCloud = await axios.post(
+                const resCloud = await api.post(
                     `https://api.cloudinary.com/v1_1/${cloudName}/${type}/upload`,
                     cloudinary
                 );

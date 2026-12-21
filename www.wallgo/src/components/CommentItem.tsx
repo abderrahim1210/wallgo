@@ -1,8 +1,8 @@
-import axios from 'axios';
+
 import { Check, Edit3, Flag, Link, MoreHorizontal, Trash2, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 import { FiSend } from 'react-icons/fi';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../hooks/AuthProvider';
@@ -78,7 +78,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
     const queryClient = useQueryClient();
     const handleLike = async () => {
         try {
-            const res = await axios.post(`${api_url}/add_like`, { type: 'comment', comment_id: comment?.id, owner_id: comment?.user.id }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/add_like`, { type: 'comment', comment_id: comment?.id, owner_id: comment?.user.id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLiked(prev => !prev);
                 queryClient.invalidateQueries({ queryKey: ['comments'] });
@@ -93,7 +93,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
         if (!replyContent) return null;
         try {
             const cmnt_id = comment?.reply_to ? comment.reply_to : comment?.id;
-            const res = await axios.post(`${api_url}/comments/create`, { type: type, content: `@${comment.user.username} ${replyContent}`, id: postId, reply_to: cmnt_id }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/comments/create`, { type: type, content: `@${comment.user.username} ${replyContent}`, id: postId, reply_to: cmnt_id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setAddReplay(false);
                 queryClient.invalidateQueries({ queryKey: ['comments'] });
@@ -109,7 +109,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
     const editComment = async () => {
         if (!newContent) return null;
         try {
-            const res = await axios.post(`${api_url}/comments/create`, { type: type, content: newContent, id: postId, comment_id: comment?.id }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/comments/create`, { type: type, content: newContent, id: postId, comment_id: comment?.id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setEdit(false);
                 setNewContent('');
@@ -140,9 +140,9 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
             if (result.isConfirmed) {
                 try {
                     const url = comment?.is_page_owner && comment?.page_id
-                        ? `${api_url}/pages/delete_comment/${comment.page_id}/${comment.id}`
-                        : `${api_url}/comments/${comment?.id}`;
-                    const res = await axios.delete(url, { withCredentials: true, withXSRFToken: true });
+                        ? `/pages/delete_comment/${comment.page_id}/${comment.id}`
+                        : `/comments/${comment?.id}`;
+                    const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
                         toast.success(res.data.message || t('feed.commentDeleted'));
                         queryClient.invalidateQueries({ queryKey: ['comments'] });

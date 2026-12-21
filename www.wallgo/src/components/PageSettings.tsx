@@ -1,6 +1,6 @@
-import axios from 'axios';
+
 import React from 'react';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -28,8 +28,8 @@ export const PageSettings: React.FC<PageSettingsProps> = ({ page_id, group_id, t
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    const url = `${api_url}/${type === 'Page' ? 'pages' : 'groups'}/${page_id ?? group_id}`
-                    const res = await axios.delete(url, { withCredentials: true, withXSRFToken: true });
+                    const url = `/${type === 'Page' ? 'pages' : 'groups'}/${page_id ?? group_id}`
+                    const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
                         toast.success(res.data.message || t('pageSettings.deleted', { entity }));
                         setTimeout(() => {

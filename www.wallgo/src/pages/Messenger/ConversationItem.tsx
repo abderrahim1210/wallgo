@@ -6,8 +6,8 @@ import { useModal } from '../../hooks/ModalProvider';
 import { useEffect, useState } from 'react';
 import type { StateParams } from './Messenger';
 import Swal from 'sweetalert2';
-import axios from 'axios';
-import { api_url } from '../../services/api';
+
+import { api } from '../../services/api';
 import toast from 'react-hot-toast';
 import ModalTemplate from '../../templates/ModalTemplate';
 import { Report } from '../../components/Report';
@@ -89,7 +89,7 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
             if (result.isConfirmed) {
                 const type = result.value ? 'everyone' : 'to_me';
                 try {
-                    const res = await axios.delete(`${api_url}/conversations/${convId}/${type}`, { withCredentials: true, withXSRFToken: true });
+                    const res = await api.delete(`/conversations/${convId}/${type}`, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
                         toast.success(res.data.message || t('messenger.deletedConversation'));
                         await queryClient.invalidateQueries({ queryKey: ['conversations'] });

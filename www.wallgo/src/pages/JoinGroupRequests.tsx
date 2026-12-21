@@ -1,6 +1,6 @@
-import axios from 'axios';
+
 import { useEffect, useRef } from 'react';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { MainLayout } from '../layouts/MainLayout';
 import { Helmet } from 'react-helmet-async';
@@ -16,7 +16,7 @@ const JoinGroupRequests = () => {
     const { t } = useTranslation();
     const fetchRequests = async ({ pageParam = 1 }) => {
         try {
-            const res = await axios.get(`${api_url}/groups/requests?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/groups/requests?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.requests;
         } catch (err: any) {
             console.error(err?.response.data);

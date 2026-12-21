@@ -4,20 +4,20 @@ import { Helmet } from 'react-helmet-async';
 import { FaCamera, FaSave, FaTimes } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+
 import { Skeleton } from '../templates/Skeleton';
 import { ErrorPage } from '../components/ErrorPage';
 import toast from 'react-hot-toast';
 import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 
 export const EditProfile = () => {
     const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const fetchProfile = async () => {
         try {
-            const res = await axios.get(`${api_url}/get_user`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/get_user`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.user;
         } catch (err: any) {
             console.log(err?.response?.data);
@@ -91,7 +91,7 @@ export const EditProfile = () => {
     const handleSubmit = async () => {
         setLoading(true);
         try {
-            const res = await axios.post(`${api_url}/edit_profile`, formData, { withCredentials: true, withXSRFToken: true });
+            const res = await api.post(`/edit_profile`, formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(res.data.message || t('editProfile.updatedSuccessfully'));

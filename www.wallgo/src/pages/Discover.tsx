@@ -3,10 +3,10 @@ import { MainLayout } from '../layouts/MainLayout'
 import { Clock, FileText, Globe, Hash, Search, User as UserIcon, Users, X } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+
 import { PostGrid } from '../templates/PostGrid';
 import type { Group, Page, Post, User } from '../types';
-import { api_url } from '../services/api';
+import { api } from '../services/api';
 import Spinner from '../templates/Spinner';
 import { ErrorPage } from '../components/ErrorPage';
 import { EmptyContent } from '../components/EmptyContent';
@@ -33,7 +33,7 @@ export const Discover = () => {
 
     const fetchData = async ({ pageParam = 1 }) => {
         try {
-            const res = await axios.get(`${api_url}/search?page=${pageParam}`, { params: { type: activeFilter, term: searchQuery }, withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/search?page=${pageParam}`, { params: { type: activeFilter, term: searchQuery }, withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 return res.data;
             };
@@ -73,7 +73,7 @@ export const Discover = () => {
 
     const fetchLastSearches = async () => {
         try {
-            const res = await axios.get(`${api_url}/last_searches`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/last_searches`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.searches;
         } catch (err: any) {
             console.error(err?.response.data);
@@ -89,7 +89,7 @@ export const Discover = () => {
     const deleteTerm = async (id: number) => {
         if (!id) return null;
         try {
-            const res = await axios.delete(`${api_url}/searches/${id}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.delete(`/searches/${id}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 queryClient.invalidateQueries({ queryKey: ['last_searches'] });
             } else {

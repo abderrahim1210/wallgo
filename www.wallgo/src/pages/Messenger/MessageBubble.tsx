@@ -3,8 +3,8 @@ import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { t } from 'i18next';
 import { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
-import axios from 'axios';
-import { api_url } from '../../services/api';
+
+import { api } from '../../services/api';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useModal } from '../../hooks/ModalProvider';
@@ -205,7 +205,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    const res = await axios.delete(`${api_url}/messages/${id}`, { withCredentials: true, withXSRFToken: true });
+                    const res = await api.delete(`/messages/${id}`, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
                         toast.success(res.data.message || t('messenger.messageDeleted'));
                         queryClient.setQueryData<ChatMessage[]>(
@@ -226,7 +226,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
     const handleEdit = async () => {
         if (!message.id || !newContent.trim()) return null;
         try {
-            const res = await axios.put(`${api_url}/messages/edit`, { message_id: message?.id, content: newContent }, { withCredentials: true, withXSRFToken: true });
+            const res = await api.put(`/messages/edit`, { message_id: message?.id, content: newContent }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setMessageToEdit(false);
                 toast.success(res.data.message);

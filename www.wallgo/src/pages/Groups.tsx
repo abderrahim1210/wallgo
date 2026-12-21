@@ -1,8 +1,8 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { FaUsers } from 'react-icons/fa';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import { EmptyContent } from '../components/EmptyContent';
 import { ArrowLeft, PlusIcon, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -17,7 +17,7 @@ export const Groups = () => {
     const { t } = useTranslation();
     const fetchGroups = async () => {
         try {
-            const res = await axios.get(`${api_url}/groups`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/groups`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data;
         } catch (err: any) {
             console.error(err?.response.data);

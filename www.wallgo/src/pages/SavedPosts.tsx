@@ -2,8 +2,8 @@ import { Helmet } from 'react-helmet-async';
 import { MainLayout } from '../layouts/MainLayout';
 import { PostGrid } from '../templates/PostGrid';
 import { FaBookmark } from 'react-icons/fa';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api } from '../services/api';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Skeleton } from '../templates/Skeleton';
 import { ErrorPage } from '../components/ErrorPage';
@@ -16,7 +16,7 @@ const SavedPosts = () => {
     const [activeTab, setActiveTab] = useState<'reels' | 'posts'>('posts');
     const fetchPosts = async ({ pageParam = 1 }) => {
         try {
-            const res = await axios.get(`${api_url}/posts/saved?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/posts/saved?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 if (activeTab === 'posts') {
                     return res.data.posts;

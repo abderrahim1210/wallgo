@@ -4,8 +4,8 @@ import { MainLayout } from '../layouts/MainLayout';
 import { PostGrid } from '../templates/PostGrid';
 import { Check, Clapperboard, Flag, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share2, User, Users } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
-import { api_url } from '../services/api';
+
+import { api, isAxiosError } from '../services/api';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { EmptyContent } from '../components/EmptyContent';
 import { useAuth } from '../hooks/AuthProvider';
@@ -41,29 +41,29 @@ export const PageProfile = () => {
 
     const fetchPage = async () => {
         try {
-            const res = await axios.get(`${api_url}/pages/${id}`, { withCredentials: true });
+            const res = await api.get(`/pages/${id}`, { withCredentials: true });
             if (res.data.success) return res.data.page;
         } catch (err: unknown) {
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
             throw err;
         }
     }
 
     const fetchPosts = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
-            const res = await axios.get<{ success: boolean; posts: PageContentResult<Post> }>(`${api_url}/pages/${id}/posts?page=${pageParam}`, { withCredentials: true });
+            const res = await api.get<{ success: boolean; posts: PageContentResult<Post> }>(`/pages/${id}/posts?page=${pageParam}`, { withCredentials: true });
             if (res.data.success) return res.data.posts;
         } catch (err: unknown) {
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
         }
     }
 
     const fetchReels = async ({ pageParam = 1 }: { pageParam?: number }) => {
         try {
-            const res = await axios.get<{ success: boolean; reels: PageContentResult<Reel> }>(`${api_url}/pages/${id}/reels?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get<{ success: boolean; reels: PageContentResult<Reel> }>(`/pages/${id}/reels?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.reels;
         } catch (err: unknown) {
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
         }
     }
 
@@ -161,10 +161,10 @@ export const PageProfile = () => {
 
     const fetchFollowers = async () => {
         try {
-            const res = await axios.get(`${api_url}/pages/${page?.id}/followers`, { withCredentials: true, withXSRFToken: true });
+            const res = await api.get(`/pages/${page?.id}/followers`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) return res.data.followers;
         } catch (err: unknown) {
-            console.error(axios.isAxiosError(err) ? err.response?.data : err);
+            console.error(isAxiosError(err) ? err.response?.data : err);
         }
     }
 
