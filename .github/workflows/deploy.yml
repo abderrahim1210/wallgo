@@ -1,0 +1,23 @@
+name: Deploy Wallgo to Linux Server
+
+on:
+    push:
+        branches:
+        - main
+
+jobs:
+    deploy:
+        runs-on: self-hosted
+        steps:
+            - name: Pull latest code and update backend
+              run: |
+                cd /var/www/wallgo
+                git fetch origin main
+                git reset --hard origin/main
+
+                cd api.wallgo
+                composer install --no-interaction --prefer-dist --optimize-autoloader
+                php artisan migrate --force
+                php artisan config:clear
+                php artisan config:cache
+                php artisan route:cache
