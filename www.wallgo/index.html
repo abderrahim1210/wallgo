@@ -1,21 +1,36 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="public/icons/logos/logo.webp" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-      (() => {
-        const theme = localStorage.getItem('theme');
-        const isDark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.classList.toggle('dark', isDark);
-        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
-      })();
-    </script>
-    <title>WallGo</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="public/icons/logos/logo.webp" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="klO9o2tTi1FC6hzzt6OFB6m_0oRQUlflCdKCQ4f5YGU" />
+  <meta name="description" content="WallGo is a social app to watch, create and share short videos." />
+  <link rel="canonical" href="https://wallgo.apps-web-dev.workers.dev/" />
+  <link rel="icon" href="/favicon.ico" />
+  <meta name="theme-color" content="#0b0b0f" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="WallGo – Watch and share reels" />
+  <meta property="og:description" content="Watch, create and share short videos." />
+  <meta property="og:url" content="https://wallgo.apps-web-dev.workers.dev/" />
+  <meta property="og:image" content="https://wallgo.apps-web-dev.workers.dev/www.wallgo/public/icons/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    (() => {
+      const theme = localStorage.getItem('theme');
+      const isDark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    })();
+  </script>
+  <title>WallGo</title>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>
