@@ -212,23 +212,31 @@ class ProfilePrivateContentAccessTest extends TestCase
         $this->assertContains($following->id, array_column($response['followings_list'], 'id'));
     }
 
-    public function test_profile_shows_future_scheduled_posts_only_to_the_owner(): void
+    public function test_profile_hides_future_scheduled_posts_from_owner_and_other_viewers(): void
     {
         $profile = $this->createUser('scheduled-profile');
         $viewer = $this->createUser('scheduled-viewer');
-        $scheduledPost = Post::create([
+        $futurePost = Post::create([
             'user_id' => $profile->id,
-            'content' => 'Scheduled post',
+            'content' => 'Future scheduled post',
             'schedule_time' => now()->addDay(),
+        ]);
+        $publishedScheduledPost = Post::create([
+            'user_id' => $profile->id,
+            'content' => 'Published scheduled post',
+            'schedule_time' => now()->subMinute(),
         ]);
         $controller = new GetUser();
 
         Auth::login($viewer);
-        $this->assertSame([], $controller->getPosts($profile->id)->getData(true)['posts']['data']);
+        $viewerPostIds = array_column($controller->getPosts($profile->id)->getData(true)['posts']['data'], 'id');
+        $this->assertContains($publishedScheduledPost->id, $viewerPostIds);
+        $this->assertNotContains($futurePost->id, $viewerPostIds);
 
         Auth::login($profile);
-        $posts = $controller->getPosts($profile->id)->getData(true)['posts']['data'];
-        $this->assertSame([$scheduledPost->id], array_column($posts, 'id'));
+        $ownerPostIds = array_column($controller->getPosts($profile->id)->getData(true)['posts']['data'], 'id');
+        $this->assertContains($publishedScheduledPost->id, $ownerPostIds);
+        $this->assertNotContains($futurePost->id, $ownerPostIds);
     }
 
     public function test_create_stores_the_full_scheduled_datetime_in_utc(): void
@@ -258,6 +266,59 @@ class ProfilePrivateContentAccessTest extends TestCase
         $migration->up();
 
         $this->assertSame('datetime', Schema::getColumnType('posts', 'schedule_time'));
+    }
+
+    public function test_unlock_time_migration_changes_the_column_to_datetime(): void
+    {
+        Schema::table('posts', function (Blueprint $table): void {
+            $table->date('unlock_time')->nullable()->change();
+        });
+
+        $migration = require database_path('migrations/2026_12_22_215500_change_posts_unlock_time_to_datetime.php');
+        $migration->up();
+
+        $this->assertSame('datetime', Schema::getColumnType('posts', 'unlock_time'));
+    }
+
+    public function test_create_stores_the_full_unlock_datetime_in_utc(): void
+    {
+        $user = $this->createUser('time-capsule-author');
+        Auth::login($user);
+        $request = Request::create('/posts/create', 'POST', [
+            'content' => 'Time capsule post',
+            'post_type' => 'time_capsule',
+            'unlock_time' => '2030-01-02T03:04:05+02:00',
+            'visibility' => 'public',
+        ]);
+
+        $response = (new PostController())->create($request)->getData(true);
+
+        $this->assertTrue($response['success']);
+        $this->assertSame('2030-01-02 01:04:05', Post::firstOrFail()->unlock_time);
+        $this->assertSame('time_capsule', Post::firstOrFail()->post_type);
+    }
+
+    public function test_update_stores_the_full_unlock_datetime_in_utc(): void
+    {
+        $user = $this->createUser('time-capsule-editor');
+        Auth::login($user);
+        $post = Post::create([
+            'user_id' => $user->id,
+            'content' => 'Time capsule post',
+            'media_url' => 'https://example.test/image.jpg',
+            'post_type' => 'time_capsule',
+        ]);
+        $request = Request::create('/posts/' . $post->id . '/update', 'PUT', [
+            'content' => 'Updated time capsule post',
+            'post_type' => 'time_capsule',
+            'media_url' => $post->media_url,
+            'unlock_time' => '2030-01-02T03:04:05+02:00',
+        ]);
+
+        $response = (new PostController())->update($request, $post->id)->getData(true);
+
+        $this->assertTrue($response['success']);
+        $this->assertSame('2030-01-02 01:04:05', $post->fresh()->unlock_time);
     }
 
     public function test_home_feeds_hide_private_posts_and_reels_from_non_followers(): void

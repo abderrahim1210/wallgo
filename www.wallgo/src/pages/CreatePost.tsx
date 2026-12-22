@@ -154,7 +154,7 @@ const CreatePost = () => {
                 post_type: data.post.post_type || 'regular',
                 schedule_time: toDateTimeLocal(data.post.schedule_time),
                 expires_at: data.post.expires_at || '',
-                unlock_time: data.post.unlock_time || '',
+                unlock_time: toDateTimeLocal(data.post.unlock_time),
                 capsule_status: data.post.capsule_status || '',
                 media_url: data.post.media_url || '',
                 visibility: data.post.visibility || 'public',
@@ -248,7 +248,7 @@ const CreatePost = () => {
                 formData.append('expires_at', post.expires_at);
             }
             if (post.unlock_time) {
-                formData.append('unlock_time', post.unlock_time);
+                formData.append('unlock_time', new Date(post.unlock_time).toISOString());
             }
             if (post.capsule_status) {
                 formData.append('capsule_status', post.capsule_status);
@@ -361,7 +361,11 @@ const CreatePost = () => {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => setPrivacy(privacy === 'regular' ? 'time_capsule' : 'regular')}
+                                        onClick={() => {
+                                            const nextPrivacy = privacy === 'regular' ? 'time_capsule' : 'regular';
+                                            setPrivacy(nextPrivacy);
+                                            setPost(prev => ({ ...prev, post_type: nextPrivacy }));
+                                        }}
                                         className="flex items-center space-x-1 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 text-[10px] font-medium px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                                     >
                                         {privacy === 'regular' ? (

@@ -67,7 +67,9 @@ class Post extends Controller
                     ? Carbon::parse($request->input('schedule_time'))->utc()->format('Y-m-d H:i:s')
                     : null,
                 'expires_at' => $data['expires_at'] ?? null,
-                'unlock_time' => $data['unlock_time'] ?? null,
+                'unlock_time' => $request->filled('unlock_time')
+                    ? Carbon::parse($request->input('unlock_time'))->utc()->format('Y-m-d H:i:s')
+                    : null,
                 'capsule_status' => $data['capsule_status'] ?? null,
                 'media_url' => $data['media_url'] ?? null,
                 'visibility' => $data['visibility'] ?? 'public',
@@ -168,11 +170,17 @@ class Post extends Controller
         if (!$post) return response()->json(['success' => false, 'message' => 'Post not found', 404]);
         $request->validate([
             'schedule_time' => ['sometimes', 'nullable', 'date'],
+            'unlock_time' => ['sometimes', 'nullable', 'date'],
         ]);
         $data = $request->all();
         if (array_key_exists('schedule_time', $data)) {
             $data['schedule_time'] = $request->filled('schedule_time')
                 ? Carbon::parse($request->input('schedule_time'))->utc()->format('Y-m-d H:i:s')
+                : null;
+        }
+        if (array_key_exists('unlock_time', $data)) {
+            $data['unlock_time'] = $request->filled('unlock_time')
+                ? Carbon::parse($request->input('unlock_time'))->utc()->format('Y-m-d H:i:s')
                 : null;
         }
         try {

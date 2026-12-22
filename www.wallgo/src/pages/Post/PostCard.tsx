@@ -220,7 +220,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
     }
 
     const location = useLocation();
-    const isLocked = post?.unlock_time && moment(post?.unlock_time).isAfter(moment());
+    const isLocked = post?.unlock_time && m(post?.unlock_time).isAfter(m());
     const [commentId, setCommentId] = useState<number | null>(null);
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const isVideoFullyVisibleRef = useRef(false);
