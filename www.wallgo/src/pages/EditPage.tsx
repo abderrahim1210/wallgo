@@ -10,6 +10,8 @@ import { Skeleton } from '../templates/Skeleton'
 import { ErrorPage } from '../components/ErrorPage'
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
+import { cloudName } from './CreateReel'
+import { uploadImageToCloudinary } from '../services/cloudinary'
 
 
 export const EditPage = () => {
@@ -28,6 +30,8 @@ export const EditPage = () => {
         visibility: '',
         question: ''
     });
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const [bannerFile, setBannerFile] = useState<File | null>(null);
 
 
     const fetchData = async () => {
@@ -74,16 +78,20 @@ export const EditPage = () => {
         }
     }, [data]);
 
-    const handleFile = (e: React.ChangeEvent<HTMLInputElement>, fn: (path: string) => void) => {
+    const handleFile = (
+        e: React.ChangeEvent<HTMLInputElement>,
+        fn: (path: string) => void,
+        setFile: React.Dispatch<React.SetStateAction<File | null>>
+    ) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
+        setFile(file);
         const reader = new FileReader();
 
         reader.onloadend = () => {
             if (typeof reader.result === 'string') {
                 fn(reader.result);
-                setFormData((prev: any) => ({ ...prev, [e.target.name]: reader.result }));
             }
         };
 
@@ -105,7 +113,30 @@ export const EditPage = () => {
     const handleSubmit = async () => {
         setLoading(true);
         try {
-            const res = await api.put(`/${type}/${id}`, formData, { withCredentials: true, withXSRFToken: true });
+            const prefix = type === 'pages' ? 'wallgo_pages' : 'wallgo_groups';
+            const submitData = { ...formData };
+            if (logoFile) {
+                submitData.logo_url = await uploadImageToCloudinary(
+                    logoFile,
+                    `${prefix}_logo_url`,
+                    cloudName
+                );
+                setFormData((prev) => ({ ...prev, logo_url: submitData.logo_url }));
+                setLogoPreview(submitData.logo_url);
+                setLogoFile(null);
+            }
+            if (bannerFile) {
+                submitData.banner_url = await uploadImageToCloudinary(
+                    bannerFile,
+                    `${prefix}_banner_url`,
+                    cloudName
+                );
+                setFormData((prev) => ({ ...prev, banner_url: submitData.banner_url }));
+                setBannerPreview(submitData.banner_url);
+                setBannerFile(null);
+            }
+
+            const res = await api.put(`/${type}/${id}`, submitData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(t('pageForm.updateSuccess', { entity }));
@@ -118,7 +149,9 @@ export const EditPage = () => {
                 console.log(res.data.message);
             }
         } catch (err: any) {
-            console.error(err?.response.data);
+            console.error(err?.response?.data ?? err);
+            setLoading(false);
+            toast.error(t('pageForm.updateFailed', { entity }));
         }
     }
 
@@ -170,7 +203,7 @@ export const EditPage = () => {
                                         className="hidden"
                                         id="banner-upload"
                                         name='banner_url'
-                                        onChange={(e) => handleFile(e, setBannerPreview)}
+                                        onChange={(e) => handleFile(e, setBannerPreview, setBannerFile)}
                                     />
                                 </div>
 
@@ -194,7 +227,7 @@ export const EditPage = () => {
                                         className="hidden"
                                         id="avatar-upload"
                                         name='logo_url'
-                                        onChange={(e) => handleFile(e, setLogoPreview)}
+                                        onChange={(e) => handleFile(e, setLogoPreview, setLogoFile)}
                                     />
                                 </div>
                             </div>

@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Group;
+use App\Models\Page;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
@@ -44,9 +47,16 @@ class CloudinaryActions extends Controller
 
     public function destroy($url)
     {
-        $path = parse_url($url, PHP_URL_PATH);
+        $parts = parse_url($url);
+        $path = $parts['path'] ?? null;
+        $cloudName = config('services.cloudinary.cloud_name');
 
-        if (!preg_match('#/(image|video)/upload/(?:v\d+/)?(.+)\.[^./]+$#', $path, $m)) {
+        if (
+            ($parts['host'] ?? null) !== 'res.cloudinary.com' ||
+            !$cloudName ||
+            !str_starts_with($path ?? '', "/{$cloudName}/") ||
+            !preg_match('#/(image|video)/upload/(?:v\d+/)?(.+)\.[^./]+$#', $path ?? '', $m)
+        ) {
             return;
         }
 
@@ -65,5 +75,19 @@ class CloudinaryActions extends Controller
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Cloudinary destroy: ' . $e->getMessage());
         }
+    }
+
+    public function destroyIfReplaced(?string $oldUrl, ?string $newUrl): void
+    {
+        if ($oldUrl && $oldUrl !== $newUrl && !$this->isReferenced($oldUrl)) {
+            $this->destroy($oldUrl);
+        }
+    }
+
+    private function isReferenced(string $url): bool
+    {
+        return User::where('avatar_url', $url)->orWhere('banner_url', $url)->exists()
+            || Page::where('logo_url', $url)->orWhere('banner_url', $url)->exists()
+            || Group::where('logo_url', $url)->orWhere('banner_url', $url)->exists();
     }
 }

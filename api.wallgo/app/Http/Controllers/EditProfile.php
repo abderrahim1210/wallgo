@@ -77,14 +77,7 @@ class EditProfile extends Controller
 
         $cloudinary = new CloudinaryActions();
         foreach ($previousUrls as $field => $oldUrl) {
-            if (
-                $oldUrl &&
-                $oldUrl !== $user->$field &&
-                str_starts_with($oldUrl, 'https://res.cloudinary.com/dhysaozog/') &&
-                !User::where('avatar_url', $oldUrl)->orWhere('banner_url', $oldUrl)->exists()
-            ) {
-                $cloudinary->destroy($oldUrl);
-            }
+            $cloudinary->destroyIfReplaced($oldUrl, $user->$field);
         }
 
         return response()->json(['success' => true, 'message' => 'Updated profile successfully']);

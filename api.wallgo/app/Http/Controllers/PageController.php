@@ -60,28 +60,21 @@ class PageController extends Controller
             'success' => false,
             'message' => 'User not found'
         ], 401);
+        $cloudinaryUrlPrefix = 'https://res.cloudinary.com/' . config('services.cloudinary.cloud_name') . '/image/upload/';
         $request->validate([
             'name' => ['string', 'required', 'max:100'],
-            'description' => ['string', 'max:355'],
-            'category' => ['string', 'required', 'in:technoloy,photography,business,education,entertainment,personal_blog']
+            'description' => ['nullable', 'string', 'max:355'],
+            'category' => ['string', 'required', 'in:technology,photography,business,education,entertainment,personal_blog'],
+            'logo_url' => ['nullable', 'url', 'starts_with:' . $cloudinaryUrlPrefix],
+            'banner_url' => ['nullable', 'url', 'starts_with:' . $cloudinaryUrlPrefix],
         ]);
         try {
-            $validator = new \App\Http\Controllers\ValidePageLogoBanner();
-            $logo = null;
-            if (!empty($request->logo_url)) {
-                $logo = $validator->valide($request->logo_url, 'wallgo_pages_logo_url');
-            }
-
-            $banner = null;
-            if (!empty($request->banner_url)) {
-                $banner = $validator->valide($request->banner_url, 'wallgo_pages_banner_url');
-            }
             Page::create([
                 'owner_id' => $user->id,
                 'name' => $request->name,
                 'description' => $request->description,
-                'logo_url' => $logo,
-                'banner_url' => $banner,
+                'logo_url' => $request->logo_url,
+                'banner_url' => $request->banner_url,
                 'category' => $request->category,
             ]);
 
@@ -200,40 +193,24 @@ class PageController extends Controller
             ]);
         }
 
+        $cloudinaryUrlPrefix = 'https://res.cloudinary.com/' . config('services.cloudinary.cloud_name') . '/image/upload/';
         $request->validate([
             'name' => ['nullable', 'string', 'max:155'],
             'description' => ['nullable', 'string', 'max:355'],
-            'logo_url' => ['nullable', 'string'],
-            'banner_url' => ['nullable', 'string'],
+            'logo_url' => ['nullable', 'url', 'starts_with:' . $cloudinaryUrlPrefix],
+            'banner_url' => ['nullable', 'url', 'starts_with:' . $cloudinaryUrlPrefix],
             'category' => ['nullable', 'string']
         ]);
         try {
-            $validator = new \App\Http\Controllers\ValidePageLogoBanner();
-            $cloudinary = new \App\Http\Controllers\CloudinaryActions();
-            if ($request->filled('logo_url') && str_starts_with($request->logo_url, 'data:image')) {
-                $uploadedLogoUrl = $validator->valide($request->logo_url, 'wallgo_pages_logo_url');
-                if ($uploadedLogoUrl) {
-                    if ($page->logo_url) {
-                        $cloudinary->destroy($page->logo_url, 'wallgo_pages_logo_url/');
-                    }
-                    $page->logo_url = $uploadedLogoUrl;
-                }
-            }
-
-            if ($request->filled('banner_url') && str_starts_with($request->banner_url, 'data:image')) {
-                $uploadedBannerUrl = $validator->valide($request->banner_url, 'wallgo_pages_banner_url');
-                if ($uploadedBannerUrl) {
-                    if ($page->banner_url) {
-                        $cloudinary->destroy($page->banner_url, 'wallgo_pages_banner_url/');
-                    }
-                    $page->banner_url = $uploadedBannerUrl;
-                }
-            }
+            $previousLogoUrl = $page->logo_url;
+            $previousBannerUrl = $page->banner_url;
 
             $page->fill($request->only([
                 'name',
                 'description',
-                'category'
+                'category',
+                'logo_url',
+                'banner_url',
             ]));
 
             if ($request->filled('name')) {
@@ -250,6 +227,9 @@ class PageController extends Controller
 
             if ($page->isDirty()) {
                 $page->save();
+                $cloudinary = new \App\Http\Controllers\CloudinaryActions();
+                $cloudinary->destroyIfReplaced($previousLogoUrl, $page->logo_url);
+                $cloudinary->destroyIfReplaced($previousBannerUrl, $page->banner_url);
 
                 return response()->json([
                     'success' => true,
@@ -284,15 +264,13 @@ class PageController extends Controller
         $page = Page::find($id);
         if (!$page) return response()->json(['success' => false, 'message' => 'Page by this id not found']);
         try {
-            $cloudinary = new \App\Http\Controllers\CloudinaryActions();
-            if ($page->logo_url) {
-                $cloudinary->destroy($page->logo_url, 'wallgo_pages_logo_url/');
-            }
-
-            if ($page->banner_url) {
-                $cloudinary->destroy($page->banner_url, 'wallgo_pages_banner_url/');
-            }
+            $logoUrl = $page->logo_url;
+            $bannerUrl = $page->banner_url;
             $page->delete();
+
+            $cloudinary = new \App\Http\Controllers\CloudinaryActions();
+            $cloudinary->destroyIfReplaced($logoUrl, null);
+            $cloudinary->destroyIfReplaced($bannerUrl, null);
             return response()->json([
                 'success' => true,
                 'message' => 'Page deleted successfully'

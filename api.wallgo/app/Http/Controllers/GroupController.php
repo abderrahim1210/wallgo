@@ -50,30 +50,22 @@ class GroupController extends Controller
     {
         $user_id = Auth::id();
         if (!$user_id) return response()->json(['success' => false, 'message' => 'User not found'], 401);
+        $cloudinaryUrlPrefix = 'https://res.cloudinary.com/' . config('services.cloudinary.cloud_name') . '/image/upload/';
         $request->validate([
             'name' => ['string', 'max:155'],
             'description' => ['nullable', 'string', 'max:355'],
             'type' => ['string', 'in:public,private'],
-            'question' => ['nullable', 'string', 'max:355']
+            'question' => ['nullable', 'string', 'max:355'],
+            'logo_url' => ['nullable', 'url', 'starts_with:' . $cloudinaryUrlPrefix],
+            'banner_url' => ['nullable', 'url', 'starts_with:' . $cloudinaryUrlPrefix],
         ]);
         try {
-            $validator = new \App\Http\Controllers\ValidePageLogoBanner();
-            $logo = null;
-            if (!empty($request->logo_url)) {
-                $logo = $validator->valide($request->logo_url, 'wallgo_groups_logo_url');
-            }
-
-            $banner = null;
-            if (!empty($request->banner_url)) {
-                $banner = $validator->valide($request->banner_url, 'wallgo_groups_banner_url');
-            }
-
             $group = Group::create([
                 'owner_id' => $user_id,
                 'name' => $request->name,
                 'description' => $request->description,
-                'logo_url' => $logo,
-                'banner_url' => $banner,
+                'logo_url' => $request->logo_url,
+                'banner_url' => $request->banner_url,
                 'visibility' => $request->type
             ]);
 
@@ -240,15 +232,13 @@ class GroupController extends Controller
         $group = Group::find($id);
         if (!$group) return response()->json(['success' => false, 'message' => 'Group by this id not found']);
         try {
-            $cloudinary = new \App\Http\Controllers\CloudinaryActions();
-            if ($group->logo_url) {
-                $cloudinary->destroy($group->logo_url, 'wallgo_groups_logo_url/');
-            }
-
-            if ($group->banner_url) {
-                $cloudinary->destroy($group->banner_url, 'wallgo_groups_banner_url/');
-            }
+            $logoUrl = $group->logo_url;
+            $bannerUrl = $group->banner_url;
             $group->delete();
+
+            $cloudinary = new \App\Http\Controllers\CloudinaryActions();
+            $cloudinary->destroyIfReplaced($logoUrl, null);
+            $cloudinary->destroyIfReplaced($bannerUrl, null);
             return response()->json([
                 'success' => true,
                 'message' => 'Group deleted successfully'

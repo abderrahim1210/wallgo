@@ -46,44 +46,28 @@ class UpdatePageGroup extends Controller
             ]);
         }
 
+        $cloudinaryUrlPrefix = 'https://res.cloudinary.com/' . config('services.cloudinary.cloud_name') . '/image/upload/';
         $request->validate([
             'name' => ['nullable', 'string', 'max:155'],
             'description' => ['nullable', 'string', 'max:355'],
-            'logo_url' => ['nullable', 'string'],
-            'banner_url' => ['nullable', 'string'],
+            'logo_url' => ['nullable', 'url', 'starts_with:' . $cloudinaryUrlPrefix],
+            'banner_url' => ['nullable', 'url', 'starts_with:' . $cloudinaryUrlPrefix],
             'category' => ['nullable', 'string'],
             'visibility' => ['nullable', 'string', 'in:public,private'],
             'question' => ['nullable', 'string']
         ]);
         try {
-            $validator = new \App\Http\Controllers\ValidePageLogoBanner();
-            $cloudinary = new \App\Http\Controllers\CloudinaryActions();
-            if ($request->filled('logo_url') && str_starts_with($request->logo_url, 'data:image')) {
-                $uploadedLogoUrl = $validator->valide($request->logo_url, 'wallgo_pages_logo_url');
-                if ($uploadedLogoUrl) {
-                    if ($obj->logo_url) {
-                        $cloudinary->destroy($obj->logo_url, 'wallgo_pages_logo_url/');
-                    }
-                    $obj->logo_url = $uploadedLogoUrl;
-                }
-            }
-
-            if ($request->filled('banner_url') && str_starts_with($request->banner_url, 'data:image')) {
-                $uploadedBannerUrl = $validator->valide($request->banner_url, 'wallgo_pages_banner_url');
-                if ($uploadedBannerUrl) {
-                    if ($obj->banner_url) {
-                        $cloudinary->destroy($obj->banner_url, 'wallgo_pages_banner_url/');
-                    }
-                    $obj->banner_url = $uploadedBannerUrl;
-                }
-            }
+            $previousLogoUrl = $obj->logo_url;
+            $previousBannerUrl = $obj->banner_url;
 
             $obj->fill($request->only([
                 'name',
                 'description',
                 'category',
                 'visibility',
-                'question'
+                'question',
+                'logo_url',
+                'banner_url',
             ]));
 
             if ($request->filled('name')) {
@@ -106,6 +90,9 @@ class UpdatePageGroup extends Controller
             if ($obj->isDirty()) {
                 $obj->save();
                 $isUpdated = true;
+                $cloudinary = new \App\Http\Controllers\CloudinaryActions();
+                $cloudinary->destroyIfReplaced($previousLogoUrl, $obj->logo_url);
+                $cloudinary->destroyIfReplaced($previousBannerUrl, $obj->banner_url);
             }
             if ((string) $request->type === 'groups' && $request->has('question')) {
                 $row = GroupQuestion::where('group_id', $obj->id)->first();

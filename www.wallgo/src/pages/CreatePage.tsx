@@ -7,6 +7,8 @@ import { api } from '../services/api'
 import toast from 'react-hot-toast'
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
+import { cloudName } from './CreateReel'
+import { uploadImageToCloudinary } from '../services/cloudinary'
 
 export const CreatePage = () => {
     const { t } = useTranslation();
@@ -24,20 +26,29 @@ export const CreatePage = () => {
         visibility: '',
         question:'',
     });
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const [bannerFile, setBannerFile] = useState<File | null>(null);
+    const [logoPreview, setLogoPreview] = useState<string | null>(null);
+    const [bannerPreview, setBannerPreview] = useState<string | null>(null);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         setData(prev => ({ ...prev, [e.target.name]: e.target.value }));
     }
 
-    const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFile = (
+        e: React.ChangeEvent<HTMLInputElement>,
+        setFile: React.Dispatch<React.SetStateAction<File | null>>,
+        setPreview: React.Dispatch<React.SetStateAction<string | null>>
+    ) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
+        setFile(file);
         const reader = new FileReader();
 
         reader.onloadend = () => {
             if (typeof reader.result === 'string') {
-                setData((prev: any) => ({ ...prev, [e.target.name]: reader.result }));
+                setPreview(reader.result);
             }
         };
 
@@ -58,7 +69,30 @@ export const CreatePage = () => {
         setLoading(true);
         try {
             const url = `/${currentBranch === 'Page' ? 'pages' : 'groups'}/create`;
-            const res = await api.post(url, data, { withCredentials: true, withXSRFToken: true });
+            const presetPrefix = currentBranch === 'Page' ? 'wallgo_pages' : 'wallgo_groups';
+            const submitData = currentBranch === 'Group'
+                ? { ...data, type: data.visibility }
+                : { ...data };
+            if (logoFile) {
+                submitData.logo_url = await uploadImageToCloudinary(
+                    logoFile,
+                    `${presetPrefix}_logo_url`,
+                    cloudName
+                );
+                setData((prev) => ({ ...prev, logo_url: submitData.logo_url }));
+                setLogoFile(null);
+            }
+            if (bannerFile) {
+                submitData.banner_url = await uploadImageToCloudinary(
+                    bannerFile,
+                    `${presetPrefix}_banner_url`,
+                    cloudName
+                );
+                setData((prev) => ({ ...prev, banner_url: submitData.banner_url }));
+                setBannerFile(null);
+            }
+
+            const res = await api.post(url, submitData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 toast.success(t('pageForm.createSuccess', { entity }));
@@ -76,7 +110,9 @@ export const CreatePage = () => {
                 setError(res.data.message);
             }
         } catch (err: any) {
-            console.error(err?.response?.data);
+            console.error(err?.response?.data ?? err);
+            setLoading(false);
+            setError(err?.response?.data?.message ?? err?.message ?? t('pageForm.createFailed'));
         }
     }
     return (
@@ -109,8 +145,8 @@ export const CreatePage = () => {
                     <div>
                         <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">{t('pageForm.coverPhoto')}</label>
                         <div className="relative h-40 w-full bg-gray-50 dark:bg-gray-800 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden flex items-center justify-center hover:border-[var(--special-purple)] transition">
-                            {data?.banner_url ? (
-                                <img src={typeof data.banner_url === 'object' ? URL.createObjectURL(data.banner_url) : data.banner_url} alt={t('pageForm.coverAlt')} className="w-full h-full object-cover" />
+                            {bannerPreview || data?.banner_url ? (
+                                <img src={bannerPreview || data.banner_url} alt={t('pageForm.coverAlt')} className="w-full h-full object-cover" />
                             ) : (
                                 <div className="text-center text-gray-400 dark:text-gray-500 flex flex-col items-center gap-1">
                                     <ImageIcon className="w-8 h-8" />
@@ -121,7 +157,7 @@ export const CreatePage = () => {
                                 type="file"
                                 accept="image/*"
                                 name='banner_url'
-                                onChange={handleFile}
+                                onChange={(e) => handleFile(e, setBannerFile, setBannerPreview)}
                                 className="absolute inset-0 opacity-0 cursor-pointer"
                             />
                         </div>
@@ -130,8 +166,8 @@ export const CreatePage = () => {
                     <div>
                         <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">{t('pageForm.pageAvatar')}</label>
                         <div className="relative w-20 h-20 bg-gray-50 dark:bg-gray-800 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden flex items-center justify-center hover:border-[var(--special-purple)] transition">
-                            {data?.logo_url ? (
-                                <img src={typeof data.logo_url === 'object' ? URL.createObjectURL(data.logo_url) : data.logo_url} alt={t('pageForm.avatarAlt')} className="w-full h-full object-cover" />
+                            {logoPreview || data?.logo_url ? (
+                                <img src={logoPreview || data.logo_url} alt={t('pageForm.avatarAlt')} className="w-full h-full object-cover" />
                             ) : (
                                 <Camera className="w-6 h-6 text-gray-400 dark:text-gray-500" />
                             )}
@@ -139,7 +175,7 @@ export const CreatePage = () => {
                                 type="file"
                                 accept="image/*"
                                 name='logo_url'
-                                onChange={handleFile}
+                                onChange={(e) => handleFile(e, setLogoFile, setLogoPreview)}
                                 className="absolute inset-0 opacity-0 cursor-pointer"
                             />
                         </div>

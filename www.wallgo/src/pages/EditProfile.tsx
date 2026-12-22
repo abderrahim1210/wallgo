@@ -12,7 +12,7 @@ import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 import { cloudName } from './CreateReel';
-import { uploadToCloudinary } from '../services/cloudinary';
+import { uploadImageToCloudinary } from '../services/cloudinary';
 
 export const EditProfile = () => {
     const { t } = useTranslation();
@@ -96,31 +96,21 @@ export const EditProfile = () => {
         e.target.value = "";
     }
 
-    const uploadProfileImage = async (file: File, preset: string) => {
-        const cloudinaryFormData = new FormData();
-        cloudinaryFormData.append('file', file);
-        cloudinaryFormData.append('upload_preset', preset);
-
-        const upload = await uploadToCloudinary(
-            `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-            cloudinaryFormData
-        );
-        if (typeof upload.data.secure_url !== 'string') {
-            throw new Error('Cloudinary returned an invalid image URL');
-        }
-
-        return upload.data.secure_url;
-    };
-
     const handleSubmit = async () => {
         setLoading(true);
         try {
             const profileData = { ...formData };
             if (avatarFile) {
-                profileData.avatar_url = await uploadProfileImage(avatarFile, 'wallgo_avatar');
+                profileData.avatar_url = await uploadImageToCloudinary(avatarFile, 'wallgo_avatar', cloudName);
+                setFormData((prev) => ({ ...prev, avatar_url: profileData.avatar_url }));
+                setAvatarPreview(profileData.avatar_url);
+                setAvatarFile(null);
             }
             if (bannerFile) {
-                profileData.banner_url = await uploadProfileImage(bannerFile, 'wallgo_banner');
+                profileData.banner_url = await uploadImageToCloudinary(bannerFile, 'wallgo_banner', cloudName);
+                setFormData((prev) => ({ ...prev, banner_url: profileData.banner_url }));
+                setBannerPreview(profileData.banner_url);
+                setBannerFile(null);
             }
 
             const res = await api.post(`/edit_profile`, profileData, { withCredentials: true, withXSRFToken: true });
