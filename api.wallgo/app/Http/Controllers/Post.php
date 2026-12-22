@@ -121,9 +121,10 @@ class Post extends Controller
                             });
                     })
                     ->where('visibility', 'public')
-                    ->where(function ($query) {
+                    ->where(function ($query) use ($user_id) {
                         $query->whereNull('schedule_time')
-                            ->orWhere('schedule_time', '<=', now());
+                            ->orWhere('schedule_time', '<=', now())
+                            ->orWhere('user_id', $user_id);
                     })
                     ->where(function ($query) use ($user_id) {
                         $query

@@ -212,7 +212,7 @@ class ProfilePrivateContentAccessTest extends TestCase
         $this->assertContains($following->id, array_column($response['followings_list'], 'id'));
     }
 
-    public function test_profile_hides_future_scheduled_posts_from_owner_and_other_viewers(): void
+    public function test_profile_shows_future_scheduled_posts_only_to_the_owner(): void
     {
         $profile = $this->createUser('scheduled-profile');
         $viewer = $this->createUser('scheduled-viewer');
@@ -236,7 +236,7 @@ class ProfilePrivateContentAccessTest extends TestCase
         Auth::login($profile);
         $ownerPostIds = array_column($controller->getPosts($profile->id)->getData(true)['posts']['data'], 'id');
         $this->assertContains($publishedScheduledPost->id, $ownerPostIds);
-        $this->assertNotContains($futurePost->id, $ownerPostIds);
+        $this->assertContains($futurePost->id, $ownerPostIds);
     }
 
     public function test_create_stores_the_full_scheduled_datetime_in_utc(): void
@@ -341,6 +341,11 @@ class ProfilePrivateContentAccessTest extends TestCase
         $privateReel = Reel::create(['user_id' => $privateProfile->id, 'video_url' => 'private-reel.mp4']);
         $publicReel = Reel::create(['user_id' => $publicProfile->id, 'video_url' => 'public-reel.mp4']);
         $viewer = $this->createUser('home-viewer');
+        $ownerFutureScheduledPost = Post::create([
+            'user_id' => $viewer->id,
+            'content' => 'Owner future scheduled post',
+            'schedule_time' => now()->addDay(),
+        ]);
         Auth::login($viewer);
 
         $postResponse = (new PostController())->index()->getData(true);
@@ -352,6 +357,7 @@ class ProfilePrivateContentAccessTest extends TestCase
         $this->assertContains($publicPost->id, $postIds);
         $this->assertContains($publishedScheduledPost->id, $postIds);
         $this->assertNotContains($futureScheduledPost->id, $postIds);
+        $this->assertContains($ownerFutureScheduledPost->id, $postIds);
         $this->assertSame([$publicReel->id], array_column($reelFeed, 'id'));
 
         DB::table('follows')->insert([
@@ -369,6 +375,7 @@ class ProfilePrivateContentAccessTest extends TestCase
         $this->assertContains($privatePost->id, $postIds);
         $this->assertContains($publishedScheduledPost->id, $postIds);
         $this->assertNotContains($futureScheduledPost->id, $postIds);
+        $this->assertContains($ownerFutureScheduledPost->id, $postIds);
         $this->assertContains($privateReel->id, array_column($reelFeed, 'id'));
     }
 

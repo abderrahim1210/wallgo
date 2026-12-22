@@ -92,11 +92,11 @@ class GetUser extends Controller
                         $q->where('user_id', $authenticated_user);
                     }])->withExists(['bookmarks as is_saved' => function ($q) use ($authenticated_user) {
                         $q->where('user_id', $authenticated_user);
-                    }])->where('user_id', $user_id)->whereNull('postable_id')
-                        ->where(function ($subQuery) {
+                    }])->where('user_id', $user_id)->whereNull('postable_id')->when((int) $user_id !== (int) $authenticated_user, function ($q) {
+                        $q->where(function ($subQuery) {
                             $subQuery->whereNull('schedule_time')->orWhere('schedule_time', '<=', now());
-                        })
-                        ->latest()->paginate(10);
+                        });
+                    })->latest()->paginate(10);
             } else {
                 $posts = Post::where('id', 0)->paginate(10);
             }
