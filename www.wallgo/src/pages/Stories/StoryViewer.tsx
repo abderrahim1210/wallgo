@@ -482,15 +482,6 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       </button>
 
       <div
-        onMouseUp={() => {
-          if (!isReplying && !isReportOpen && !isViewersOpen) setIsPaused(false);
-        }}
-        onMouseLeave={() => {
-          if (!isReplying && !isReportOpen && !isViewersOpen) setIsPaused(false);
-        }}
-        onTouchEnd={() => {
-          if (!isReplying && !isReportOpen && !isViewersOpen) setIsPaused(false);
-        }}
         className="relative flex h-[88dvh] max-h-[820px] w-full max-w-[420px] flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900 text-white shadow-2xl select-none"
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/75 via-black/35 to-transparent px-3 pt-3 pb-6">
@@ -546,8 +537,9 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsPaused((p) => !p);
+                  setIsPaused(!isPaused);
                 }}
+                aria-pressed={isPaused}
                 aria-label={isPaused ? t('story.playStory') : t('story.pauseStory')}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60"
               >
