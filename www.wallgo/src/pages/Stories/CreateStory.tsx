@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/AuthProvider'
 import StoryIcon from '../../Icons/StoryIcon'
 import { cloudName } from '../CreateReel'
 import { api } from '../../services/api'
+import { uploadToCloudinary } from '../../services/cloudinary'
 import toast from 'react-hot-toast'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -158,7 +159,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                 cloudinary.append('upload_preset', preset);
                 cloudinary.append('resource_type', payload.type);
 
-                const resCloud = await api.post(
+                const resCloud = await uploadToCloudinary(
                     `https://api.cloudinary.com/v1_1/${cloudName}/${type}/upload`,
                     cloudinary
                 );

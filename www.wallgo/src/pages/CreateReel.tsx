@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { api } from '../services/api';
 import axios from 'axios';
+import { uploadToCloudinary } from '../services/cloudinary';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -137,7 +138,7 @@ export const CreateReel = () => {
                 cloudinaryFormData.append('upload_preset', 'wallgo_reel_presets');
                 cloudinaryFormData.append('resource_type', 'video');
 
-                const resCloud = await api.post(
+                const resCloud = await uploadToCloudinary(
                     `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`,
                     cloudinaryFormData
                 );

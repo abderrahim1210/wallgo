@@ -5,6 +5,7 @@ import { Navbar } from '../../layouts/Navbar';
 import { MobileCellNavbar } from '../../layouts/MobileCellNavbar';
 
 import { api } from '../../services/api';
+import { uploadToCloudinary } from '../../services/cloudinary';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageBubble, type ChatMessage } from './MessageBubble';
 import type { Conversation } from './../../types';
@@ -46,7 +47,7 @@ const uploadDocumentToCloudinary = async (file: File): Promise<{ media_url: stri
     formData.append('file', file);
     formData.append('upload_preset', 'wallgo_messages_document');
 
-    const upload = await api.post(
+    const upload = await uploadToCloudinary(
         `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
         formData
     );
@@ -186,7 +187,7 @@ export const Messenger = () => {
                     formData.append('file', file);
                     formData.append('upload_preset', 'wallgo_messages_image');
 
-                    const upload = await api.post(
+                    const upload = await uploadToCloudinary(
                         `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
                         formData
                     );
@@ -825,7 +826,7 @@ export const Messenger = () => {
             cloudinaryFormData.append('file', audioFile);
             cloudinaryFormData.append('upload_preset', presetFile);
 
-            const resCloud = await api.post(
+            const resCloud = await uploadToCloudinary(
                 `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
                 cloudinaryFormData
             );

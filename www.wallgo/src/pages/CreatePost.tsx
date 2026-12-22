@@ -12,6 +12,7 @@ import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { cloudName } from './CreateReel';
 import { api } from '../services/api';
+import { uploadToCloudinary } from '../services/cloudinary';
 
 interface Post {
     content: string;
@@ -216,7 +217,7 @@ const CreatePost = () => {
                 cloudinaryFormData.append('upload_preset', presetFile);
                 cloudinaryFormData.append('resource_type', type);
 
-                const resCloud = await api.post(
+                const resCloud = await uploadToCloudinary(
                     `https://api.cloudinary.com/v1_1/${cloudName}/${type}/upload`,
                     cloudinaryFormData
                 );
