@@ -53,7 +53,7 @@ class CloudinaryActions extends Controller
         [, $type, $publicId] = $m;
 
         try {
-            $result = (new \Cloudinary\Api\Upload\UploadApi())->destroy(urldecode($publicId), [
+            $result = (new \Cloudinary\Api\Upload\UploadApi(config('services.cloudinary.url')))->destroy(urldecode($publicId), [
                 'resource_type' => $type,
                 'invalidate' => true,
             ]);
