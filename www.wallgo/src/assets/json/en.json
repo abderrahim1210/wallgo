@@ -1279,6 +1279,10 @@
     "noMedia": "No media available",
     "playStory": "Play Story",
     "pauseStory": "Pause Story",
+    "previousStory": "Previous story",
+    "nextStory": "Next story",
+    "muteStory": "Mute story",
+    "unmuteStory": "Unmute story",
     "yourStory": "Your story",
     "addShortCaption": "Add a short caption...",
     "textStory": "Your story text will appear here..."

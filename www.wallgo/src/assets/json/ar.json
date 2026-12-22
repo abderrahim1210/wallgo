@@ -1284,6 +1284,10 @@
     "noMedia": "لا توجد وسائط متاحة",
     "playStory": "تشغيل القصة",
     "pauseStory": "ايقاف القصة",
+    "previousStory": "القصة السابقة",
+    "nextStory": "القصة التالية",
+    "muteStory": "كتم صوت القصة",
+    "unmuteStory": "إلغاء كتم صوت القصة",
     "yourStory": "قصتك",
     "addShortCaption": "اضافة تعليق قصير ...",
     "textStory": "سيظهر نص قصتك هنا..."

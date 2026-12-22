@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Eye, Flag, MoreVertical, Pause, Play, Send, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Flag, MoreVertical, Pause, Play, Send, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import { api } from '../../services/api';
 import type { Story } from '../../types';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
 import useMoment from '../../hooks/useMoment';
-import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/AuthProvider';
 import { DropdownMenu } from '../../templates/DropdownMenu';
 import { useModal } from '../../hooks/ModalProvider';
@@ -30,12 +30,15 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   storiesList,
   onReact,
 }) => {
+  const { t, i18n } = useTranslation();
   const { user_id, page_id } = useParams<{ user_id: string; page_id: string }>();
   const navigate = useNavigate();
+  const isRTL = i18n.dir() === 'rtl';
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [progress, setProgress] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [isMuted, setIsMuted] = useState<boolean>(true);
   const [isReacted, setIsReacted] = useState<boolean>(false);
   const [replyText, setReplyText] = useState<string>('');
 
@@ -201,8 +204,8 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
       if (isReportOpen || isTyping) return;
 
-      if (e.key === 'ArrowRight') handleNext();
-      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === (isRTL ? 'ArrowLeft' : 'ArrowRight')) handleNext();
+      if (e.key === (isRTL ? 'ArrowRight' : 'ArrowLeft')) handlePrev();
       if (e.key === ' ') {
         e.preventDefault();
         setIsPaused((p) => !p);
@@ -210,7 +213,16 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleClose, handleNext, handlePrev, isReportOpen, handleCloseModalAndResume]);
+  }, [handleClose, handleNext, handlePrev, isRTL, isReportOpen, handleCloseModalAndResume]);
+
+  const handleToggleMute = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted;
+    }
+  };
 
   const handleToggleReaction = async () => {
     if (!currentStory?.id) return;
@@ -451,19 +463,20 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       }
       <button
         type="button"
-        onClick={handlePrev}
-        disabled={activeIndex === 0}
-        aria-label="Previous story"
-        className="hidden sm:flex absolute left-4 top-1/2 z-30 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-30"
+        onClick={isRTL ? handleNext : handlePrev}
+        disabled={!isRTL && activeIndex === 0}
+        aria-label={t(isRTL ? 'story.nextStory' : 'story.previousStory')}
+        className={`hidden sm:flex absolute ${isRTL ? 'right-4' : 'left-4'} top-1/2 z-30 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-30`}
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
 
       <button
         type="button"
-        onClick={handleNext}
-        aria-label="Next story"
-        className="hidden sm:flex absolute right-4 top-1/2 z-30 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+        onClick={isRTL ? handlePrev : handleNext}
+        disabled={isRTL && activeIndex === 0}
+        aria-label={t(isRTL ? 'story.previousStory' : 'story.nextStory')}
+        className={`hidden sm:flex absolute ${isRTL ? 'left-4' : 'right-4'} top-1/2 z-30 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-30`}
       >
         <ChevronRight className="h-5 w-5" />
       </button>
@@ -518,6 +531,17 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5">
+              {currentStory.type === 'video' && (
+                <button
+                  type="button"
+                  onClick={handleToggleMute}
+                  aria-label={t(isMuted ? 'story.unmuteStory' : 'story.muteStory')}
+                  title={t(isMuted ? 'story.unmuteStory' : 'story.muteStory')}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60"
+                >
+                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={(e) => {
@@ -552,14 +576,14 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
         <button
           type="button"
           onClick={handlePrev}
-          aria-label="Tap previous"
-          className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-pointer focus:outline-none"
+          aria-label={t('story.previousStory')}
+          className={`absolute inset-y-0 ${isRTL ? 'right-0' : 'left-0'} z-10 w-1/3 cursor-pointer focus:outline-none`}
         />
         <button
           type="button"
           onClick={handleNext}
-          aria-label="Tap next"
-          className="absolute inset-y-0 right-0 z-10 w-2/3 cursor-pointer focus:outline-none"
+          aria-label={t('story.nextStory')}
+          className={`absolute inset-y-0 ${isRTL ? 'left-0' : 'right-0'} z-10 w-2/3 cursor-pointer focus:outline-none`}
         />
 
         <div className="absolute inset-0 flex items-center justify-center bg-black">
@@ -577,6 +601,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               src={currentStory.media_url}
               playsInline
               autoPlay
+              muted={isMuted}
               onTimeUpdate={() => {
                 if (!videoRef.current?.duration) return;
                 const pct =
