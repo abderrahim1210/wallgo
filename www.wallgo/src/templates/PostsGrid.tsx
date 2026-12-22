@@ -57,7 +57,7 @@ const PostsGrid: React.FC<PostsGridProps> = ({ data, isFetchingNextPage, fetchNe
                         </div>
                     </div>
                 )) : (
-                    <EmptyContent text={t('reelGrid.emptySaved')} icon={<Video />} />
+                    <div className="flex items-center justify-center h-full w-full col-span-3"><EmptyContent text={t('feed.noPostsFound')} icon={<Video />} /></div>
                 )}
             </div>
             <div ref={observerRef} className="h-10"></div>

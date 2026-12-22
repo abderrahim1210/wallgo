@@ -174,7 +174,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
         <div
             key={reel.id}
             data-reel-id={reel.id}
-            className="relative w-full max-w-sm h-full snap-start snap-always bg-black rounded-none md:rounded-2xl overflow-hidden shadow-2xl flex flex-col justify-end shrink-0 border-0 md:border border-gray-800"
+            className="relative w-full max-w-sm h-full min-h-0 snap-start snap-always bg-black rounded-none md:rounded-2xl overflow-hidden shadow-2xl flex flex-col justify-end shrink-0 border-0 md:border border-gray-800"
         >
             <video
                 ref={videoRef}
