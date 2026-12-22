@@ -32,6 +32,9 @@ class EditProfile extends Controller
             $birthDate = $data['birth'];
         }
 
+        $previousAvatarUrl = $user->avatar_url;
+        $previousBannerUrl = $user->banner_url;
+
         $user->fill($request->only([
             'name',
             'username',
@@ -69,6 +72,23 @@ class EditProfile extends Controller
 
         if ($user->isDirty()) {
             $user->save();
+
+            $cloudinaryName = config('services.cloudinary.cloud_name');
+            $cloudinary = new CloudinaryActions();
+            foreach ([
+                [$previousAvatarUrl, $user->avatar_url],
+                [$previousBannerUrl, $user->banner_url],
+            ] as [$oldUrl, $newUrl]) {
+                $oldPath = $oldUrl ? parse_url($oldUrl, PHP_URL_PATH) : null;
+                if (
+                    $oldUrl &&
+                    $oldUrl !== $newUrl &&
+                    parse_url($oldUrl, PHP_URL_HOST) === 'res.cloudinary.com' &&
+                    str_starts_with($oldPath ?: '', "/{$cloudinaryName}/image/upload/")
+                ) {
+                    $cloudinary->destroy($oldUrl);
+                }
+            }
 
             return response()->json([
                 'success' => true,
