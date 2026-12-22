@@ -5,7 +5,6 @@ import { MainLayout } from '../layouts/MainLayout';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { api } from '../services/api';
-import axios from 'axios';
 import { uploadToCloudinary } from '../services/cloudinary';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -165,7 +164,7 @@ export const CreateReel = () => {
                 formData.append('reelable_id', String(rel_id));
                 formData.append('reelable_type', 'group');
             }
-            const res = await axios[method](url, formData, { withCredentials: true, withXSRFToken: true });
+            const res = await api[method](url, formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 await Promise.all([
                     queryClient.invalidateQueries({ queryKey: ['personal_reels'] }),

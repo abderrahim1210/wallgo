@@ -42,23 +42,28 @@ class CloudinaryActions extends Controller
         }
     }
 
-    public function destroy($url, $pathC)
+    public function destroy($url)
     {
-        if (str_contains($url, 'https://')) {
-            $urlParts = explode('/', $url);
-            $fileNameWithExt = end($urlParts);
-            $fileName = pathinfo($fileNameWithExt, PATHINFO_FILENAME);
-            $publicId = $pathC . $fileName;
+        $path = parse_url($url, PHP_URL_PATH);
 
-            try {
-                $uploader = new \Cloudinary\Api\Upload\UploadApi();
-                $uploader->destroy($publicId);
-            } catch (\Exception $e) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $e->getMessage()
-                ]);
-            }
+        if (!preg_match('#/(image|video)/upload/(?:v\d+/)?(.+)\.[^./]+$#', $path, $m)) {
+            return;
+        }
+
+        [, $type, $publicId] = $m;
+
+        try {
+            $result = (new \Cloudinary\Api\Upload\UploadApi())->destroy(urldecode($publicId), [
+                'resource_type' => $type,
+                'invalidate' => true,
+            ]);
+
+            \Illuminate\Support\Facades\Log::info('Cloudinary destroy', [
+                'public_id' => $publicId,
+                'result' => $result['result'] ?? null,
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Cloudinary destroy: ' . $e->getMessage());
         }
     }
 }

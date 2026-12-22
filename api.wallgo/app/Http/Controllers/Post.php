@@ -18,7 +18,7 @@ class Post extends Controller
     public function create(Request $request)
     {
         $request->validate([
-            'content' => ['nullable', 'string', 'max:255', 'required_without:media_url'],
+            'content' => ['nullable','string', 'max:255', 'required_without:media_url'],
             'post_type' => ['string', 'in:regular,time_capsule,schedule_time'],
             'schedule_time' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date'],
@@ -188,31 +188,43 @@ class Post extends Controller
         }
     }
 
-    public function destroy($url, $pathC)
+    public function destroy($id)
     {
-        $path = parse_url($url, PHP_URL_PATH);
+        $user = User::findOrFail(Auth::id());
+        $post = ModelsPost::findOrFail($id);
+        if (!$user) return response()->json(['success' => false, 'message' => 'User not found'], 401);
+        if (!$post) return response()->json(['success' => false, 'message' => 'Post by this id not found'], 404);
 
-        if (!preg_match('#/(image|video)/upload/(?:v\d+/)?(.+)\.[^./]+$#', $path, $m)) {
-            return;
-        }
-
-        [, $type, $publicId] = $m;
-
-        try {
-            $result = (new \Cloudinary\Api\Upload\UploadApi())->destroy(urldecode($publicId), [
-                'resource_type' => $type,
-                'invalidate' => true,
+        if ($post->user_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => "You don't have permission for delete this post"
             ]);
+        }
+        try {
+            if ($post->media_url) {
+                $cloudinary = new \App\Http\Controllers\CloudinaryActions();
+                $cloudinary->destroy($post->media_url);
+            }
 
-            \Illuminate\Support\Facades\Log::info('Cloudinary destroy', [
-                'public_id' => $publicId,
-                'result' => $result['result'] ?? null,
+
+            $post->likes()->delete();
+            $post->comments()->delete();
+            $post->reports()->delete();
+            $post->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Post deleted successfully'
             ]);
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Cloudinary destroy: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed : ' . $e->getMessage()
+            ]);
         }
     }
-    
+
     public function report(Request $request)
     {
         $user = User::findOrFail(Auth::id());
