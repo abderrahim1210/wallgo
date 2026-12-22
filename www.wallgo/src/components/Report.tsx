@@ -34,13 +34,13 @@ export const Report: React.FC<ReportProps> = ({ type, id, onClose }) => {
             const res = await api.post(`/send_report`, data, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || t('report.success'));
+                toast.success(t('report.success'));
 
                 closeModal?.();
                 if (onClose) onClose();
             } else {
                 setLoading(false);
-                toast.error(res.data.message || t('report.failure'));
+                toast.error(t('report.failure'));
                 console.error(res.data.message);
             }
         } catch (err: any) {

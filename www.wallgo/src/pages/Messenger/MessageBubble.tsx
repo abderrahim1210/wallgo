@@ -207,14 +207,14 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                 try {
                     const res = await api.delete(`/messages/${id}`, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
-                        toast.success(res.data.message || t('messenger.messageDeleted'));
+                        toast.success(t('messenger.messageDeleted'));
                         queryClient.setQueryData<ChatMessage[]>(
                             [`messages-${message.conversation_id}`],
                             (currentMessages = []) => currentMessages.filter((m) => m.id !== id)
                         );
                         void queryClient.invalidateQueries({ queryKey: ['conversations'] });
                     } else {
-                        toast.error(res.data.message || t('messenger.messageDeleteFailed'));
+                        toast.error(t('messenger.messageDeleteFailed'));
                     }
                 } catch (err) {
                     console.error(err);
@@ -232,7 +232,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                 toast.success(res.data.message);
                 queryClient.invalidateQueries({ queryKey: [`messages-${message?.conversation_id}`] });
             } else {
-                toast.error(res.data.message || t('messenger.messageEditFailed'));
+                toast.error(t('messenger.messageEditFailed'));
             }
         } catch (err) {
             console.error(err);

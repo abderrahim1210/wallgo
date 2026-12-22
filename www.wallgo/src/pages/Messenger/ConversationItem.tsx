@@ -91,7 +91,7 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
                 try {
                     const res = await api.delete(`/conversations/${convId}/${type}`, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
-                        toast.success(res.data.message || t('messenger.deletedConversation'));
+                        toast.success(t('messenger.deletedConversation'));
                         await queryClient.invalidateQueries({ queryKey: ['conversations'] });
                         queryClient.invalidateQueries({ queryKey: ['notifications'] });
                     }

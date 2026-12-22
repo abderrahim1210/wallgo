@@ -24,11 +24,11 @@ const FollowersPageGroup: React.FC<FollowersPageGroupProps> = ({ u, user, obj, t
             const res = await api.delete(`/${type}/${obj?.id}/remove_member/${id}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || t('profile.member_removed_successfully'));
+                toast.success(t('profile.member_removed_successfully'));
                 queryClient.invalidateQueries({ queryKey: [`${type}-followers`, obj?.id] });
             } else {
                 setLoading(false);
-                toast.error(res.data.message || t('profile.something_went_wrong'));
+                toast.error(t('profile.something_went_wrong'));
                 console.log(res.data.message);
             }
         } catch (err: any) {

@@ -20,51 +20,12 @@ class EditProfile extends Controller
         $user_id = Auth::id();
         $user = User::find($user_id);
 
+        $request->validate([
+            'avatar_url' => ['nullable', 'url'],
+            'banner_url' => ['nullable', 'url'],
+        ]);
+
         $data = $request->all();
-        if (!empty($data['avatar_url']) && str_starts_with($data['avatar_url'], 'data:image')) {
-            $check = new \App\Http\Controllers\ValideImage();
-            $valide = $check->valide($data['avatar_url']);
-
-            if ($valide) {
-                try {
-                    $upload = new \App\Http\Controllers\CloudinaryActions();
-                    $res = $upload->upload($data['avatar_url'], 'wallgo_avatar');
-                    $data['avatar_url'] = $res['image_url'] ?? $res['secure_url'] ?? $res['url'];
-                } catch (\Exception $e) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Upload avatar failed : ' . $e->getMessage()
-                    ]);
-                }
-            } else {
-                unset($data['avatar_url']);
-            }
-        } else {
-            unset($data['avatar_url']);
-        }
-
-        if (!empty($data['banner_url']) && str_starts_with($data['banner_url'], 'data:image')) {
-            $check = new \App\Http\Controllers\ValideImage();
-            $valide = $check->valide($data['banner_url']);
-
-            if ($valide) {
-                try {
-                    $upload = new \App\Http\Controllers\CloudinaryActions();
-                    $res = $upload->upload($data['banner_url'], 'wallgo_banner');
-                    $data['banner_url'] = $res['image_url'] ?? $res['secure_url'] ?? $res['url'];
-                } catch (\Exception $e) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Upload banner failed : ' . $e->getMessage()
-                    ]);
-                }
-            } else {
-                unset($data['banner_url']);
-            }
-        } else {
-            unset($data['banner_url']);
-        }
-
 
         $birthDate = null;
         if (!empty($data['birth']) && $data['birth'] !== "0000-00-00" && $data['birth'] !== "null") {

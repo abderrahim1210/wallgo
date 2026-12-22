@@ -108,13 +108,13 @@ export const EditPage = () => {
             const res = await api.put(`/${type}/${id}`, formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || t('pageForm.updateSuccess', { entity }));
+                toast.success(t('pageForm.updateSuccess', { entity }));
                 setTimeout(() => {
                     navigate(`/${type}/${id}`);
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error(res.data.message || t('pageForm.updateFailed', { entity }));
+                toast.error(t('pageForm.updateFailed', { entity }));
                 console.log(res.data.message);
             }
         } catch (err: any) {

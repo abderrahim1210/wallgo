@@ -31,12 +31,12 @@ export const PageSettings: React.FC<PageSettingsProps> = ({ page_id, group_id, t
                     const url = `/${type === 'Page' ? 'pages' : 'groups'}/${page_id ?? group_id}`
                     const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
-                        toast.success(res.data.message || t('pageSettings.deleted', { entity }));
+                        toast.success(t('pageSettings.deleted', { entity }));
                         setTimeout(() => {
                             navigate('/pages');
                         }, 1000);
                     } else {
-                        toast.error(res.data.message || t('pageSettings.deleteFailed', { entity }));
+                        toast.error(t('pageSettings.deleteFailed', { entity }));
                         console.log(res.data.message);
                     }
                 } catch (err: any) {

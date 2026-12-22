@@ -24,11 +24,11 @@ export const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
             const res = await api.post(`/request/change_status`, { group_id: request?.group.id, request_id: request.id, user_id: request?.user.id, status: status }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || t('requests.statusChanged'));
+                toast.success(t('requests.statusChanged'));
                 queryClient.invalidateQueries({ queryKey: ['groups_requests'] });
             } else {
                 setLoading(false);
-                toast.error(res.data.message || t('requests.statusChangeFailed'));
+                toast.error(t('requests.statusChangeFailed'));
                 console.log(res.data.message);
             }
         } catch (err: any) {

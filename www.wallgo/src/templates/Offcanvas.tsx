@@ -24,7 +24,7 @@ export const Offcanvas: React.FC<OffcanvasProps> = ({ user, onClose }) => {
             const res = await api.delete(`/logout`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 queryClient.setQueryData(['user'], null);
-                toast.success(res.data.message || t('common.logoutSuccess'));
+                toast.success(t('common.logoutSuccess'));
                 setTimeout(() => {
                     navigate('/account/login');
                 }, 1000);

@@ -26,13 +26,13 @@ const BanUser: React.FC<BanUserProps> = ({ user_id, closeModal }) => {
             const res = await api.post('/ban', data, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || 'User banned successfully');
+                toast.success('User banned successfully');
                 closeModal();
                 setTimeout(() => {
                     window.location.reload();
                 }, 1000);
             } else {
-                toast.error(res.data.message || 'Failed to block user');
+                toast.error('Failed to block user');
                 setLoading(false);
             }
         } catch (error) {

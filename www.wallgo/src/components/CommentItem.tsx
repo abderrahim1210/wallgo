@@ -144,10 +144,10 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
                         : `/comments/${comment?.id}`;
                     const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
-                        toast.success(res.data.message || t('feed.commentDeleted'));
+                        toast.success(t('feed.commentDeleted'));
                         queryClient.invalidateQueries({ queryKey: ['comments'] });
                     } else {
-                        toast.error(res.data.message || t('feed.commentDeleteFailed'));
+                        toast.error(t('feed.commentDeleteFailed'));
                         console.log(res.data.message);
                     }
                 } catch (err: any) {

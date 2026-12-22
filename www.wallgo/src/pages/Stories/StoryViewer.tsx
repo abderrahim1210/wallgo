@@ -250,12 +250,12 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       if (res.data.success) {
         const conversationId = Number(res.data.conversation_user_id);
         setReplyText('');
-        toast.success(res.data.message || 'Message sent!');
+        toast.success('Message sent!');
         setTimeout(() => {
           navigate(`/messenger/${conversationId}`);
         }, 1000);
       } else {
-        toast.error(res.data.message || 'Failed to sent message');
+        toast.error('Failed to sent message');
       }
     } catch (error) {
       console.error(error);
@@ -352,7 +352,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
           const idDeleted = currentStory?.id;
           const res = await api.delete(`/stories/${currentStory?.id}`, { withCredentials: true, withXSRFToken: true });
           if (res.data.success) {
-            toast.success(res.data.message || 'Story deleted successfully');
+            toast.success('Story deleted successfully');
             setDeletedIds((prev) => new Set(prev).add(idDeleted));
 
             queryClient.invalidateQueries({ queryKey: [`stories-${user?.id}-all`] });
@@ -366,7 +366,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               setProgress(0);
             }
           } else {
-            toast.error(res.data.message || 'Failed to delete this story');
+            toast.error('Failed to delete this story');
           }
         } catch (error) {
           console.error(error);

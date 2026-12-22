@@ -259,13 +259,13 @@ const CreatePost = () => {
             await api[method](url, formData, { withCredentials: true, withXSRFToken: true }).then((res:any) => {
                 if (res.data.success) {
                     setLoading(false);
-                    toast.success(res.data.message || t('feed.postUploaded'));
+                    toast.success(t('feed.postUploaded'));
                     setTimeout(() => {
                         navigate('/account/profile')
                     }, 1000);
                 } else {
                     setLoading(false);
-                    toast.error(res.data.message || t('feed.postUploadFailed'));
+                    toast.error(t('feed.postUploadFailed'));
                     console.log(res.data.message);
                 }
             })

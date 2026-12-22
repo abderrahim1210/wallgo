@@ -61,7 +61,7 @@ export const CreatePage = () => {
             const res = await api.post(url, data, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || t('pageForm.createSuccess', { entity }));
+                toast.success(t('pageForm.createSuccess', { entity }));
                 setTimeout(() => {
                     if (currentBranch === 'Page') {
                         navigate('/pages');
@@ -71,7 +71,7 @@ export const CreatePage = () => {
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error(res.data.message || t('pageForm.createFailed'));
+                toast.error(t('pageForm.createFailed'));
                 console.error(res.data.message);
                 setError(res.data.message);
             }

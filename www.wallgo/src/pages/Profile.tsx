@@ -282,13 +282,13 @@ export const Profile = () => {
             const res = await api.delete('/unblock', { data: { blocked_id: profile.id }, withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || 'Unblocked successfully');
+                toast.success('Unblocked successfully');
                 setTimeout(() => {
                     window.location.reload();
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error(res.data.message || 'Failed to unblock');
+                toast.error('Failed to unblock');
             }
         } catch (error) {
             setLoading(false);

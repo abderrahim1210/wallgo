@@ -180,12 +180,12 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
             const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 void queryClient.invalidateQueries({ queryKey: ['has-story'] });
-                toast.success(res.data.message || 'Story Created Successfully');
+                toast.success('Story Created Successfully');
                 setTimeout(() => {
                     return navigate('/');
                 }, 1000);
             } else {
-                toast.error(res.data.message || 'Failed to create story');
+                toast.error('Failed to create story');
                 console.log(res.data);
                 setErrorMsg(res.data.message);
             }

@@ -123,12 +123,12 @@ export const Home = () => {
     try {
       const res = await api.post(`/posts/create`, { content: content }, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) {
-        toast.success(res.data.message || t('feed.postUploaded'));
+        toast.success(t('feed.postUploaded'));
         setTimeout(() => {
           navigate('/account/profile');
         }, 1000);
       } else {
-        toast.error(res.data.message || t('feed.postUploadFailed'));
+        toast.error(t('feed.postUploadFailed'));
         console.error(res.data.message);
       }
     } catch (err: any) {

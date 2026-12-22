@@ -479,7 +479,7 @@ export const Messenger = () => {
                 : current);
             await queryClient.invalidateQueries({ queryKey: ['conversations'] });
             await queryClient.invalidateQueries({ queryKey: [`conversation-${otherUserId}`, otherUserId] });
-            toast.success(res.data.message || t('messenger.unblocked'));
+            toast.success(t('messenger.unblocked'));
         } catch (err) {
             console.error(err);
             toast.error(t('messenger.unblockFailed'));
@@ -511,7 +511,7 @@ export const Messenger = () => {
             });
             if (!res.data.success) throw new Error('Failed to delete conversation');
 
-            toast.success(res.data.message || t('messenger.deletedConversation'));
+            toast.success(t('messenger.deletedConversation'));
             setChatSelection(null);
             await queryClient.invalidateQueries({ queryKey: ['conversations'] });
             await queryClient.invalidateQueries({ queryKey: [`conversation-${activeChat.user.id}`, activeChat.user.id] });
@@ -713,7 +713,7 @@ export const Messenger = () => {
             await api.put(`/messenger/change_theme`, { conversation_id: activeChat?.id, theme: file }, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (res.data.success) {
 
-                    toast.success(res.data.message || t('messenger.themeUpdated'));
+                    toast.success(t('messenger.themeUpdated'));
 
                     if (currentSelection) {
                         setChatSelection({
@@ -725,7 +725,7 @@ export const Messenger = () => {
                         });
                     }
                 } else {
-                    toast.error(res.data.message || t('messenger.themeUpdateFailed'));
+                    toast.error(t('messenger.themeUpdateFailed'));
                 }
             });
         } catch (err) {

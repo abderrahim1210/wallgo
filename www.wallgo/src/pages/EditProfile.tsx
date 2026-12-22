@@ -11,6 +11,8 @@ import toast from 'react-hot-toast';
 import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
+import { cloudName } from './CreateReel';
+import { uploadToCloudinary } from '../services/cloudinary';
 
 export const EditProfile = () => {
     const { t } = useTranslation();
@@ -69,17 +71,23 @@ export const EditProfile = () => {
 
     const [bannerPreview, setBannerPreview] = useState<string | null>(null);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+    const [bannerFile, setBannerFile] = useState<File | null>(null);
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
-    const handleFile = (e: React.ChangeEvent<HTMLInputElement>, fn: (path: string) => void) => {
+    const handleFile = (
+        e: React.ChangeEvent<HTMLInputElement>,
+        fn: (path: string) => void,
+        setFile: React.Dispatch<React.SetStateAction<File | null>>
+    ) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
+        setFile(file);
         const reader = new FileReader();
 
         reader.onloadend = () => {
             if (typeof reader.result === 'string') {
                 fn(reader.result);
-                setFormData((prev: any) => ({ ...prev, [e.target.name]: reader.result }));
             }
         };
 
@@ -88,23 +96,49 @@ export const EditProfile = () => {
         e.target.value = "";
     }
 
+    const uploadProfileImage = async (file: File, preset: string) => {
+        const cloudinaryFormData = new FormData();
+        cloudinaryFormData.append('file', file);
+        cloudinaryFormData.append('upload_preset', preset);
+
+        const upload = await uploadToCloudinary(
+            `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+            cloudinaryFormData
+        );
+        if (typeof upload.data.secure_url !== 'string') {
+            throw new Error('Cloudinary returned an invalid image URL');
+        }
+
+        return upload.data.secure_url;
+    };
+
     const handleSubmit = async () => {
         setLoading(true);
         try {
-            const res = await api.post(`/edit_profile`, formData, { withCredentials: true, withXSRFToken: true });
+            const profileData = { ...formData };
+            if (avatarFile) {
+                profileData.avatar_url = await uploadProfileImage(avatarFile, 'wallgo_avatar');
+            }
+            if (bannerFile) {
+                profileData.banner_url = await uploadProfileImage(bannerFile, 'wallgo_banner');
+            }
+
+            const res = await api.post(`/edit_profile`, profileData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || t('editProfile.updatedSuccessfully'));
+                toast.success(t('editProfile.updatedSuccessfully'));
                 setTimeout(() => {
                     window.location.reload();
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error(res.data.message || t('editProfile.updateFailed'));
+                toast.error(t('editProfile.updateFailed'));
                 console.log(res.data.message);
             }
         } catch (err: any) {
             console.log(err?.response?.data);
+            setLoading(false);
+            toast.error(t('editProfile.updateFailed'));
         }
     }
 
@@ -157,13 +191,13 @@ export const EditProfile = () => {
                                         className="hidden"
                                         id="banner-upload"
                                         name='banner_url'
-                                        onChange={(e) => handleFile(e, setBannerPreview)}
+                                        onChange={(e) => handleFile(e, setBannerPreview, setBannerFile)}
                                     />
                                 </div>
 
                                 <div className="flex items-center gap-4 pt-2">
                                     <div className="relative w-20 h-20 rounded-full overflow-hidden border-4 border-white shadow-md bg-gray-100 dark:bg-gray-800 group shrink-0">
-                                        <img src={user?.avatar_url || avatarPreview || '/icons/avatar1.svg'} alt={t('feed.userAvatar')} className="w-full h-full object-cover" />
+                                        <img src={avatarPreview || user?.avatar_url || '/icons/avatar1.svg'} alt={t('feed.userAvatar')} className="w-full h-full object-cover" />
                                         <div onClick={() => avatarRef.current?.click()} className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
                                             <FaCamera className="text-white w-4 h-4" />
                                         </div>
@@ -181,7 +215,7 @@ export const EditProfile = () => {
                                         className="hidden"
                                         id="avatar-upload"
                                         name='avatar_url'
-                                        onChange={(e) => handleFile(e, setAvatarPreview)}
+                                        onChange={(e) => handleFile(e, setAvatarPreview, setAvatarFile)}
                                     />
                                 </div>
                             </div>

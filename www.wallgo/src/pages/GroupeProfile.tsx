@@ -117,7 +117,7 @@ export const GroupeProfile = () => {
             const res = await api.post(`/send_request`, { answer: answer, group_id: group?.id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 queryClient.invalidateQueries({ queryKey: ['status_group', group?.id] });
-                toast.success(res.data.message || t('profile.request_sent_successfully'));
+                toast.success(t('profile.request_sent_successfully'));
                 setTimeout(() => {
                     closeModal?.();
                 }, 1000);

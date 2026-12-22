@@ -56,14 +56,14 @@ export const Settings = () => {
       await api.post(`/settings`, data, { withCredentials: true, withXSRFToken: true }).then(res => {
         if (res.data.success) {
           setLoading(false);
-          toast.success(res.data.message || t('settings.updatedSuccessfully'));
+          toast.success(t('settings.updatedSuccessfully'));
           setTimeout(() => {
             window.location.reload();
           }, 1000);
         }
         else {
           setLoading(false);
-          toast.error(res.data.message || t('settings.updateFailed'));
+          toast.error(t('settings.updateFailed'));
           console.log(res.data.message);
         }
       });
@@ -79,7 +79,7 @@ export const Settings = () => {
       const res = await api.delete(`/logout`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) {
         queryClient.setQueryData(['user'], null);
-        toast.success(res.data.message || t('common.logoutSuccess'));
+        toast.success(t('common.logoutSuccess'));
         setTimeout(() => {
           navigate('/account/login');
         }, 1000);
@@ -114,7 +114,7 @@ export const Settings = () => {
         { data: { blocked_id: blockedId }, withCredentials: true, withXSRFToken: true }
       );
       if (!res.data.success) throw new Error('Failed to unblock user');
-      toast.success(res.data.message || t('settings.userUnblocked'));
+      toast.success(t('settings.userUnblocked'));
       await refetchBlockedUsers();
     } catch (err) {
       console.error(err);

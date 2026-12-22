@@ -1,5 +1,5 @@
 export const uploadToCloudinary = async (url: string, formData: FormData) => {
-  const res = await fetch(url, { method: 'POST', body: formData });
+  const res = await fetch(url, { method: 'POST', body: formData, credentials: 'omit' });
   const data = await res.json();
 
   if (!res.ok) {
