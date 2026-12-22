@@ -307,16 +307,18 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const redirectToProfile = currentStory?.page?.id ? `/pages/${currentStory?.page?.id}` : `/profile/${currentStory?.user?.id}/${currentStory?.user?.username}`;
 
   const storyOptions = [
-    {
-      label: t('story.reportStory'),
-      icon: <Flag className="w-4 h-4 text-[var(--special-purple)]" />,
-      onClick: () => {
-        setIsPaused(true);
-        if (currentStory?.id) {
-          openModal(`report-${currentStory.id}-story`);
-        }
+    ...(currentStory?.user_id !== user?.id ? [
+      {
+        label: t('story.reportStory'),
+        icon: <Flag className="w-4 h-4 text-[var(--special-purple)]" />,
+        onClick: () => {
+          setIsPaused(true);
+          if (currentStory?.id) {
+            openModal(`report-${currentStory.id}-story`);
+          }
+        },
       },
-    },
+    ] : []),
     ...(currentStory?.user_id === user?.id || canModerate ? [
       {
         label: t('story.deleteStory'),
