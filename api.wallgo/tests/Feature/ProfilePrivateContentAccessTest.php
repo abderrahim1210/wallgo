@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\Reel;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -108,10 +109,20 @@ class ProfilePrivateContentAccessTest extends TestCase
             $table->unsignedBigInteger('booktable_id');
             $table->timestamps();
         });
+        Schema::create('content_perferences', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('postable_id');
+            $table->string('postable_type');
+            $table->string('status');
+            $table->text('reason')->nullable();
+            $table->timestamps();
+        });
     }
 
     protected function tearDown(): void
     {
+        Schema::dropIfExists('content_perferences');
         foreach (['bookmarks', 'likes', 'comments', 'page_group_follows', 'groups', 'reels', 'posts', 'user_blocks', 'follows', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
@@ -201,6 +212,54 @@ class ProfilePrivateContentAccessTest extends TestCase
         $this->assertContains($following->id, array_column($response['followings_list'], 'id'));
     }
 
+    public function test_profile_shows_future_scheduled_posts_only_to_the_owner(): void
+    {
+        $profile = $this->createUser('scheduled-profile');
+        $viewer = $this->createUser('scheduled-viewer');
+        $scheduledPost = Post::create([
+            'user_id' => $profile->id,
+            'content' => 'Scheduled post',
+            'schedule_time' => now()->addDay(),
+        ]);
+        $controller = new GetUser();
+
+        Auth::login($viewer);
+        $this->assertSame([], $controller->getPosts($profile->id)->getData(true)['posts']['data']);
+
+        Auth::login($profile);
+        $posts = $controller->getPosts($profile->id)->getData(true)['posts']['data'];
+        $this->assertSame([$scheduledPost->id], array_column($posts, 'id'));
+    }
+
+    public function test_create_stores_the_full_scheduled_datetime_in_utc(): void
+    {
+        $user = $this->createUser('scheduled-author');
+        Auth::login($user);
+        $request = Request::create('/posts/create', 'POST', [
+            'content' => 'Scheduled post',
+            'post_type' => 'regular',
+            'schedule_time' => '2030-01-02T03:04:05+02:00',
+            'visibility' => 'public',
+        ]);
+
+        $response = (new PostController())->create($request)->getData(true);
+
+        $this->assertTrue($response['success']);
+        $this->assertSame('2030-01-02 01:04:05', Post::firstOrFail()->schedule_time);
+    }
+
+    public function test_schedule_time_migration_changes_the_column_to_datetime(): void
+    {
+        Schema::table('posts', function (Blueprint $table): void {
+            $table->date('schedule_time')->nullable()->change();
+        });
+
+        $migration = require database_path('migrations/2026_12_22_213000_change_posts_schedule_time_to_datetime.php');
+        $migration->up();
+
+        $this->assertSame('datetime', Schema::getColumnType('posts', 'schedule_time'));
+    }
+
     public function test_home_feeds_hide_private_posts_and_reels_from_non_followers(): void
     {
         $privateProfile = $this->createUser('private-profile');
@@ -208,15 +267,30 @@ class ProfilePrivateContentAccessTest extends TestCase
         $publicProfile = $this->createUser('public-profile');
         $privatePost = Post::create(['user_id' => $privateProfile->id, 'content' => 'Private post']);
         $publicPost = Post::create(['user_id' => $publicProfile->id, 'content' => 'Public post']);
+        $publishedScheduledPost = Post::create([
+            'user_id' => $publicProfile->id,
+            'content' => 'Published scheduled post',
+            'schedule_time' => now()->subMinute(),
+        ]);
+        $futureScheduledPost = Post::create([
+            'user_id' => $publicProfile->id,
+            'content' => 'Future scheduled post',
+            'schedule_time' => now()->addDay(),
+        ]);
         $privateReel = Reel::create(['user_id' => $privateProfile->id, 'video_url' => 'private-reel.mp4']);
         $publicReel = Reel::create(['user_id' => $publicProfile->id, 'video_url' => 'public-reel.mp4']);
         $viewer = $this->createUser('home-viewer');
         Auth::login($viewer);
 
-        $postFeed = (new PostController())->index()->getData(true)['posts']['data'];
+        $postResponse = (new PostController())->index()->getData(true);
+        $this->assertTrue($postResponse['success'], $postResponse['message'] ?? 'Post feed failed');
+        $postFeed = $postResponse['posts']['data'];
         $reelFeed = (new ReelController())->index()->getData(true)['reels']['data'];
 
-        $this->assertSame([$publicPost->id], array_column($postFeed, 'id'));
+        $postIds = array_column($postFeed, 'id');
+        $this->assertContains($publicPost->id, $postIds);
+        $this->assertContains($publishedScheduledPost->id, $postIds);
+        $this->assertNotContains($futureScheduledPost->id, $postIds);
         $this->assertSame([$publicReel->id], array_column($reelFeed, 'id'));
 
         DB::table('follows')->insert([
@@ -225,10 +299,15 @@ class ProfilePrivateContentAccessTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        $postFeed = (new PostController())->index()->getData(true)['posts']['data'];
+        $postResponse = (new PostController())->index()->getData(true);
+        $this->assertTrue($postResponse['success'], $postResponse['message'] ?? 'Post feed failed');
+        $postFeed = $postResponse['posts']['data'];
         $reelFeed = (new ReelController())->index()->getData(true)['reels']['data'];
 
-        $this->assertContains($privatePost->id, array_column($postFeed, 'id'));
+        $postIds = array_column($postFeed, 'id');
+        $this->assertContains($privatePost->id, $postIds);
+        $this->assertContains($publishedScheduledPost->id, $postIds);
+        $this->assertNotContains($futureScheduledPost->id, $postIds);
         $this->assertContains($privateReel->id, array_column($reelFeed, 'id'));
     }
 

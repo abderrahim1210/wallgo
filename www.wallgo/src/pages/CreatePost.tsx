@@ -29,6 +29,19 @@ interface Post {
 
 }
 
+const toDateTimeLocal = (value?: string) => {
+    if (!value) return '';
+
+    const isoValue = value.replace(' ', 'T');
+    const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(isoValue);
+    const date = new Date(hasTimezone ? isoValue : `${isoValue}Z`);
+    if (Number.isNaN(date.getTime())) return '';
+
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+        .toISOString()
+        .slice(0, 16);
+};
+
 
 const CreatePost = () => {
     const { t } = useTranslation();
@@ -41,7 +54,6 @@ const CreatePost = () => {
     const pageName = location.state?.pageName;
     const contentGroup = location.state?.contentGroup;
     const isEditMode = Boolean(id);
-    const [content, setContent] = useState('');
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [privacy, setPrivacy] = useState<'regular' | 'time_capsule'>('regular');
     const [showAttachmentsMenu, setShowAttachmentsMenu] = useState(false);
@@ -140,7 +152,7 @@ const CreatePost = () => {
             setPost({
                 content: data.post.content || '',
                 post_type: data.post.post_type || 'regular',
-                schedule_time: data.post.schedule_time || '',
+                schedule_time: toDateTimeLocal(data.post.schedule_time),
                 expires_at: data.post.expires_at || '',
                 unlock_time: data.post.unlock_time || '',
                 capsule_status: data.post.capsule_status || '',
@@ -161,7 +173,6 @@ const CreatePost = () => {
     useEffect(() => {
         if (groupId && contentGroup) {
             setPost(prev => ({ ...prev, content: contentGroup }));
-            setContent(contentGroup);
         }
     }, [groupId, contentGroup]);
 
@@ -174,7 +185,7 @@ const CreatePost = () => {
     }
 
     const addEmoji = (emoji: string) => {
-        setContent(prev => prev + emoji);
+        setPost(prev => ({ ...prev, content: prev.content + emoji }));
     };
 
     const [videoVideoFile, setVideoFile] = useState<File | null>(null);
@@ -229,9 +240,10 @@ const CreatePost = () => {
 
             formData.append('content', post.content);
             formData.append('post_type', post.post_type);
-            if (post.schedule_time) {
-                formData.append('schedule_time', post.schedule_time);
-            }
+            formData.append(
+                'schedule_time',
+                post.schedule_time ? new Date(post.schedule_time).toISOString() : ''
+            );
             if (post.expires_at) {
                 formData.append('expires_at', post.expires_at);
             }
@@ -256,32 +268,23 @@ const CreatePost = () => {
             }
             const url = isEditMode ? `/posts/${id}/update` : `/posts/create`;
             const method = isEditMode ? 'put' : 'post';
-            await api[method](url, formData, { withCredentials: true, withXSRFToken: true }).then((res:any) => {
-                if (res.data.success) {
-                    setLoading(false);
-                    toast.success(t('feed.postUploaded'));
-                    setTimeout(() => {
-                        navigate('/account/profile')
-                    }, 1000);
-                } else {
-                    setLoading(false);
-                    toast.error(t('feed.postUploadFailed'));
-                    console.log(res.data.message);
-                }
-            })
+            const res = await api[method](url, formData, { withCredentials: true, withXSRFToken: true });
+            if (!res.data.success) {
+                setLoading(false);
+                toast.error(t('feed.postUploadFailed'));
+                console.error(res.data.message);
+                return;
+            }
+
+            setLoading(false);
+            toast.success(t('feed.postUploaded'));
+            setTimeout(() => navigate('/account/profile'), 1000);
         } catch (err: any) {
             setLoading(false);
             console.error(err?.response?.data);
-        }
-        if (!content.trim() && !selectedImage) {
-            showNotify(t('feed.invalidPostContent'));
+            toast.error(t('feed.postUploadFailed'));
             return;
         }
-
-        showNotify(t('feed.postCreated'));
-        setTimeout(() => {
-            navigate('/');
-        }, 1500);
     };
 
     const [showCapsuleOptions, setShowCapsuleOptions] = useState(false);

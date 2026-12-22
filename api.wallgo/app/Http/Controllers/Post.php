@@ -12,6 +12,7 @@ use App\Models\User;
 use BcMath\Number;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 
 class Post extends Controller
 {
@@ -62,7 +63,9 @@ class Post extends Controller
             ModelsPost::create([
                 'user_id' => $user->id,
                 'content' => $data['content'],
-                'schedule_time' => $data['schedule_time'] ?? null,
+                'schedule_time' => $request->filled('schedule_time')
+                    ? Carbon::parse($request->input('schedule_time'))->utc()->format('Y-m-d H:i:s')
+                    : null,
                 'expires_at' => $data['expires_at'] ?? null,
                 'unlock_time' => $data['unlock_time'] ?? null,
                 'capsule_status' => $data['capsule_status'] ?? null,
@@ -115,7 +118,11 @@ class Post extends Controller
                                     });
                             });
                     })
-                    ->where('visibility', 'public')->whereNull('schedule_time')
+                    ->where('visibility', 'public')
+                    ->where(function ($query) {
+                        $query->whereNull('schedule_time')
+                            ->orWhere('schedule_time', '<=', now());
+                    })
                     ->where(function ($query) use ($user_id) {
                         $query
                             ->whereNull('postable_type')
@@ -159,7 +166,15 @@ class Post extends Controller
         if (!$user) return response()->json(['success' => false, 'message' => 'User not found'], 401);
         $post = ModelsPost::where('id', $id)->where('user_id', $user->id)->first();
         if (!$post) return response()->json(['success' => false, 'message' => 'Post not found', 404]);
+        $request->validate([
+            'schedule_time' => ['sometimes', 'nullable', 'date'],
+        ]);
         $data = $request->all();
+        if (array_key_exists('schedule_time', $data)) {
+            $data['schedule_time'] = $request->filled('schedule_time')
+                ? Carbon::parse($request->input('schedule_time'))->utc()->format('Y-m-d H:i:s')
+                : null;
+        }
         try {
             $fn = new \App\Http\Controllers\MediaValide();
             $res = $fn->valide($data['media_url']);

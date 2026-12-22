@@ -44,6 +44,13 @@ class StoryController extends Controller
             ->where('user_id', '!=', $user->id)
             ->whereNull('page_id')
             ->where('expires_at', '>', now())
+            ->whereHas('user', function ($query) use ($user) {
+                $query->whereHas('followers', function ($followers) use ($user) {
+                    $followers->whereKey($user->id);
+                })->orWhereHas('followings', function ($followings) use ($user) {
+                    $followings->whereKey($user->id);
+                });
+            })
             ->orderBy('created_at', 'asc')
             ->get();
 
