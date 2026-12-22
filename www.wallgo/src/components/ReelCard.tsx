@@ -248,7 +248,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
 
             <div className="relative z-20 p-4 text-white space-y-2.5 pb-6">
                 <div className="flex items-center space-x-3">
-                    <img src={reel?.reelable?.logo_url || reel?.user?.avatar_url} alt={t('feed.userAvatar')} className={`w-9 h-9 rounded-full object-cover border border-white/20 ${!reel?.reelable?.id && isExist
+                    <img src={reel?.reelable?.logo_url || reel?.user?.avatar_url || '/icons/avatar1.svg'} alt={t('feed.userAvatar')} className={`w-9 h-9 rounded-full object-cover border border-white/20 ${!reel?.reelable?.id && isExist
                         ? hasUnseen
                             ? 'cursor-pointer bg-gradient-to-tr from-[var(--special-purple)] via-[var(--special-purple)] to-pink-500 p-[3.5px] shadow-md'
                             : 'cursor-pointer bg-gray-300 p-[3px] shadow-md dark:bg-gray-700'
