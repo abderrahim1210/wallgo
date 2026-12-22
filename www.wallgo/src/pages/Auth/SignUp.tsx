@@ -223,10 +223,10 @@ export const SignUp = () => {
                         }
                         <div className='text-xm text-semibold text-gray-400 dark:text-gray-500 space-y-3 font-semibold leading-relaxed'>
                             <p>
-                                {t('auth.contactInfoNotice')} <Link to='#' className='text-[var(--special-purple)] hover:underline'>{t('auth.learnMore')}</Link>.
+                                {t('auth.contactInfoNotice')} <Link to='/wallgo/about' className='text-[var(--special-purple)] hover:underline'>{t('auth.learnMore')}</Link>.
                             </p>
                             <p>
-                                {t('auth.termsAgreement')} <Link to='#' className='text-[var(--special-purple)] hover:underline'>{t('auth.terms')}</Link>, <Link to='#' className='text-[var(--special-purple)] hover:underline'>{t('auth.privacyPolicy')}</Link> {t('auth.and')} <Link to='#' className='text-[var(--special-purple)] hover:underline'>{t('auth.cookiesPolicy')}</Link>.
+                                {t('auth.termsAgreement')} <Link to='/wallgo/terms' className='text-[var(--special-purple)] hover:underline'>{t('auth.terms')}</Link>, <Link to='/wallgo/privacy' className='text-[var(--special-purple)] hover:underline'>{t('auth.privacyPolicy')}</Link> {t('auth.and')} <Link to='/wallgo/terms' className='text-[var(--special-purple)] hover:underline'>{t('auth.cookiesPolicy')}</Link>.
                             </p>
                         </div>
 
