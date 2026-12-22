@@ -25,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'check.account.status' => \App\Http\Middleware\CheckAccountStatus::class,
         ]);
+        
+        $middleware->append([
+            \App\Http\Middleware\ExposeCsrfToken::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

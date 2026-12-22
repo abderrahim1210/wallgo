@@ -21,3 +21,15 @@ export const getUser = async () => {
   const res = await api.get('/user');
   return res.data.user;
 };
+
+let csrf = '';
+
+api.interceptors.response.use((res) => {
+  csrf = res.headers['x-csrf-token'] ?? csrf;
+  return res;
+});
+
+api.interceptors.request.use((config) => {
+  if (csrf) config.headers['X-CSRF-TOKEN'] = csrf;
+  return config;
+});
