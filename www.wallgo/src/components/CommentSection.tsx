@@ -79,11 +79,11 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId, type, se
             const res = await api.post(`/comments/create`, { type: type, id: postId, content: newComment }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(res.data.message || t('feed.commentAdded'));
+                toast.success(t('feed.commentAdded'));
                 queryClient.invalidateQueries({ queryKey: ['comments'] });
             } else {
                 setLoading(false);
-                toast.error(res.data.message || t('feed.commentAddFailed'));
+                toast.error(t('feed.commentAddFailed'));
                 console.error(res.data.message);
             }
         } catch (err: any) {

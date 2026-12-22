@@ -85,7 +85,7 @@ export const Offcanvas: React.FC<OffcanvasProps> = ({ user, onClose }) => {
                     </Link>
 
                     <Link
-                        to="/bookmarks"
+                        to="/saved_posts"
                         onClick={onClose}
                         className="flex items-center space-x-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 p-3 rounded-xl font-medium transition"
                     >
