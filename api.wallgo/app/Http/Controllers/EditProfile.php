@@ -17,88 +17,76 @@ class EditProfile extends Controller
             ], 401);
         }
 
-        $user_id = Auth::id();
-        $user = User::find($user_id);
+        $user = User::findOrFail(Auth::id());
 
-        $request->validate([
-            'avatar_url' => ['nullable', 'url'],
-            'banner_url' => ['nullable', 'url'],
+        $imageRules = fn(?string $current, Request $request, string $field) => array_filter([
+            'nullable',
+            'url',
+            $request->input($field) !== $current
+                ? 'starts_with:https://res.cloudinary.com/dhysaozog/'
+                : null,
         ]);
 
-        $data = $request->all();
+        $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'username' => ['sometimes', 'required', 'string', 'unique:users,username,' . $user->id],
+            'email' => ['nullable', 'email'],
+            'avatar_url' => $imageRules($user->avatar_url, $request, 'avatar_url'),
+            'banner_url' => $imageRules($user->banner_url, $request, 'banner_url'),
+        ]);
 
-        $birthDate = null;
-        if (!empty($data['birth']) && $data['birth'] !== "0000-00-00" && $data['birth'] !== "null") {
-            $birthDate = $data['birth'];
-        }
-
-        $previousAvatarUrl = $user->avatar_url;
-        $previousBannerUrl = $user->banner_url;
+        $previousUrls = [
+            'avatar_url' => $user->avatar_url,
+            'banner_url' => $user->banner_url,
+        ];
 
         $user->fill($request->only([
             'name',
             'username',
-            'email',
             'bio',
             'gender',
-            'avatar_url',
-            'banner_url',
             'status',
             'phone',
-            'type',
             'location',
         ]));
 
-        $user->name = $data['name'];
-        $user->username = $data['username'];
-        if (!empty($data['email']) && $data['email'] !== $user->email) {
-            $email_exist = User::where('email', $data['email'])->where('id', '!=', $user->id)->first();
-            if ($email_exist) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Email already exists'
-                ]);
+        foreach (['avatar_url', 'banner_url'] as $field) {
+            if ($request->filled($field)) {
+                $user->$field = $request->input($field);
             }
-            $user->email = $data['email'];
         }
-        $user->bio = $data['bio'];
-        $user->status = $data['status'];
-        $user->gender = $data['gender'];
-        $user->location = $data['location'];
-        $user->avatar_url = $data['avatar_url'] ?? $user->avatar_url;
-        $user->banner_url = $data['banner_url'] ?? $user->banner_url;
-        $user->birth = $birthDate;
 
-
-        if ($user->isDirty()) {
-            $user->save();
-
-            $cloudinaryName = config('services.cloudinary.cloud_name');
-            $cloudinary = new CloudinaryActions();
-            foreach ([
-                [$previousAvatarUrl, $user->avatar_url],
-                [$previousBannerUrl, $user->banner_url],
-            ] as [$oldUrl, $newUrl]) {
-                $oldPath = $oldUrl ? parse_url($oldUrl, PHP_URL_PATH) : null;
-                if (
-                    $oldUrl &&
-                    $oldUrl !== $newUrl &&
-                    parse_url($oldUrl, PHP_URL_HOST) === 'res.cloudinary.com' &&
-                    str_starts_with($oldPath ?: '', "/{$cloudinaryName}/image/upload/")
-                ) {
-                    $cloudinary->destroy($oldUrl);
-                }
+        $email = $request->input('email');
+        if ($email && $email !== $user->email) {
+            if (User::where('email', $email)->where('id', '!=', $user->id)->exists()) {
+                return response()->json(['success' => false, 'message' => 'Email already exists']);
             }
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Updated profile successfully'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'No updated detected'
-            ]);
+            $user->email = $email;
         }
+
+        if ($request->has('birth')) {
+            $birth = $request->input('birth');
+            $user->birth = in_array($birth, [null, '', 'null', '0000-00-00'], true) ? null : $birth;
+        }
+
+        if (!$user->isDirty()) {
+            return response()->json(['success' => false, 'message' => 'No updated detected']);
+        }
+
+        $user->save();
+
+        $cloudinary = new CloudinaryActions();
+        foreach ($previousUrls as $field => $oldUrl) {
+            if (
+                $oldUrl &&
+                $oldUrl !== $user->$field &&
+                str_starts_with($oldUrl, 'https://res.cloudinary.com/dhysaozog/') &&
+                !User::where('avatar_url', $oldUrl)->orWhere('banner_url', $oldUrl)->exists()
+            ) {
+                $cloudinary->destroy($oldUrl);
+            }
+        }
+
+        return response()->json(['success' => true, 'message' => 'Updated profile successfully']);
     }
 }
