@@ -124,7 +124,7 @@ export const Navbar = () => {
                                 <Link to="/messenger" className={getLinkClass('/messenger')}>
                                     <MessagesCircle className='w-7 h-7' />
                                     {messages > 0 && (
-                                        <span className="absolute top-6.5 right-1 w-3 h-3 p-2 pt-2 flex justify-center items-center bg-red-500 rounded-full border-2 border-white text-white text-xs text-center font-bold">{messages}</span>
+                                        <span className="absolute top-6.5 right-1 w-3 h-3 p-2 pt-2 flex justify-center items-center bg-red-500 rounded-full text-white text-xs text-center font-bold">{messages}</span>
                                     )}
                                 </Link>
                             </Tooltip>
@@ -157,11 +157,18 @@ export const Navbar = () => {
                                             </div>
                                         </Tooltip>
                                         <Tooltip label={t('common.notifications')} position={position}>
-                                            <button className={`${linksClasse} cursor-pointer hover:text-[var(--special-red)]`} onClick={() => setNotifOpen(prev => !prev)}>
+                                            <button
+                                                className={`relative ${linksClasse} cursor-pointer hover:text-[var(--special-red)] transition-transform ${notifications > 0 ? 'text-red-500 dark:text-red-400' : 'group-hover:scale-110'
+                                                    }`}
+                                                onClick={() => setNotifOpen(prev => !prev)}
+                                            >
                                                 <WallPulseIcon className='w-7 h-7' />
 
                                                 {notifications > 0 && (
-                                                    <span className="absolute top-6.5 right-2 w-3 h-3 bg-red-500 rounded-full border-2 border-white" />
+                                                    <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
+                                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                                        <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500 border-2 border-white dark:border-neutral-900"></span>
+                                                    </span>
                                                 )}
                                             </button>
                                         </Tooltip>
