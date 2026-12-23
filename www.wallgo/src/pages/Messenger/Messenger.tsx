@@ -701,10 +701,12 @@ export const Messenger = () => {
         createWallpaper(2, 'chat-bg-dark-purple-full.webp', 'dark'),
         createWallpaper(3, 'chat-bg-dark-teal-full.webp', 'dark'),
     ];
-    const { theme } = useDarkMode();
-    const currentMode: 'light' | 'dark' = theme === 'dark' ? 'dark' : 'light';
+    const { isDarkMode } = useDarkMode();
+    const currentMode: 'light' | 'dark' = isDarkMode ? 'dark' : 'light';
     const visibleWallpapers = wallpapers.filter((item) => item.mode === currentMode);
-    const activeWallpaperFile = activeChat?.theme || visibleWallpapers[0]?.file || null;
+    const activeWallpaperFile = wallpapers.find(
+        (item) => item.mode === currentMode && item.file === activeChat?.theme
+    )?.file ?? visibleWallpapers[0]?.file ?? null;
     const activeWallpaperSrc = activeWallpaperFile ? `${baseUrl}/${activeWallpaperFile}` : null;
 
     const handleChangeTheme = async (file: string) => {
@@ -723,6 +725,19 @@ export const Messenger = () => {
                                 theme: file,
                             },
                         });
+                    }
+                    queryClient.setQueryData<{ conversations: Conversation[] }>(['conversations'], (current) => current
+                        ? {
+                            ...current,
+                            conversations: current.conversations.map((conversation) => conversation.id === activeChat.id
+                                ? { ...conversation, theme: file }
+                                : conversation),
+                        }
+                        : current);
+                    if (id) {
+                        queryClient.setQueryData<Conversation>([`conversation-${id}`, id], (conversation) => conversation
+                            ? { ...conversation, theme: file }
+                            : conversation);
                     }
                 } else {
                     toast.error(t('messenger.themeUpdateFailed'));

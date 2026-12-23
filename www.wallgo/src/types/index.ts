@@ -213,7 +213,7 @@ export type Conversation = {
     } | null;
     time: string;
     online: boolean;
-    theme: string;
+    theme: string | null;
     user: {
         id: number;
         name: string;
