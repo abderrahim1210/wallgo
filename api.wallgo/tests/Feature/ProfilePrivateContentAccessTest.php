@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Controllers\GetUser;
 use App\Http\Controllers\Post as PostController;
 use App\Http\Controllers\ReelController;
+use App\Models\Group;
 use App\Models\Post;
 use App\Models\Reel;
 use App\Models\User;
@@ -59,6 +60,7 @@ class ProfilePrivateContentAccessTest extends TestCase
             $table->string('postable_type')->nullable();
             $table->string('visibility')->default('public');
             $table->string('media_type')->nullable();
+            $table->boolean('is_anonymous')->default(false);
             $table->unsignedInteger('views_count')->default(0);
             $table->timestamps();
         });
@@ -254,6 +256,53 @@ class ProfilePrivateContentAccessTest extends TestCase
 
         $this->assertTrue($response['success']);
         $this->assertSame('2030-01-02 01:04:05', Post::firstOrFail()->schedule_time);
+    }
+
+    public function test_group_members_can_publish_anonymous_posts_without_exposing_their_user_id(): void
+    {
+        $author = $this->createUser('anonymous-author');
+        $group = Group::create(['owner_id' => $this->createUser('anonymous-owner')->id, 'name' => 'Test group']);
+        DB::table('page_group_follows')->insert([
+            'user_id' => $author->id,
+            'followable_id' => $group->id,
+            'followable_type' => Group::class,
+        ]);
+        Auth::login($author);
+        $request = Request::create('/posts/create', 'POST', [
+            'content' => 'Anonymous group post',
+            'post_type' => 'regular',
+            'postable_id' => $group->id,
+            'postable_type' => 'group',
+            'is_anonymous' => '1',
+        ]);
+
+        $response = (new PostController())->create($request);
+        $post = Post::with('user')->firstOrFail();
+        $postData = $post->toArray();
+
+        $this->assertTrue($response->getData(true)['success']);
+        $this->assertTrue($post->is_anonymous);
+        $this->assertArrayNotHasKey('user_id', $postData);
+        $this->assertNull($postData['user']);
+    }
+
+    public function test_non_members_cannot_publish_anonymous_group_posts(): void
+    {
+        $author = $this->createUser('anonymous-outsider');
+        $group = Group::create(['owner_id' => $this->createUser('anonymous-group-owner')->id, 'name' => 'Test group']);
+        Auth::login($author);
+        $request = Request::create('/posts/create', 'POST', [
+            'content' => 'Anonymous group post',
+            'post_type' => 'regular',
+            'postable_id' => $group->id,
+            'postable_type' => 'group',
+            'is_anonymous' => '1',
+        ]);
+
+        $response = (new PostController())->create($request);
+
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame(0, Post::count());
     }
 
     public function test_schedule_time_migration_changes_the_column_to_datetime(): void

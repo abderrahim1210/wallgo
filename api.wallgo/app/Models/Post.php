@@ -23,10 +23,29 @@ class Post extends Model
         'postable_id',
         'postable_type',
         'visibility',
-        'media_type'
+        'media_type',
+        'is_anonymous'
     ];
 
     protected $appends = ['is_owner', 'is_group_owner'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_anonymous' => 'boolean',
+        ];
+    }
+
+    public function toArray()
+    {
+        $array = parent::toArray();
+        if ($this->is_anonymous) {
+            unset($array['user_id']);
+            $array['user'] = null;
+        }
+
+        return $array;
+    }
 
     public function getIsOwnerAttribute()
     {

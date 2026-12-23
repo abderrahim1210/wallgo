@@ -29,7 +29,8 @@ class Post extends Controller
             'postable_id' => ['nullable'],
             'postable_type' => ['nullable', 'string', 'in:page,group'],
             'visibility' => ['nullable', 'string', 'in:public,private'],
-            'media_type' => ['nullable', 'string', 'in:video,image']
+            'media_type' => ['nullable', 'string', 'in:video,image'],
+            'is_anonymous' => ['sometimes', 'boolean']
         ]);
 
         $data = $request->all();
@@ -60,6 +61,20 @@ class Post extends Controller
                 }
             }
 
+            $isAnonymous = $request->boolean('is_anonymous');
+            if ($isAnonymous && !($postable instanceof Group)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anonymous posts are only available in groups'
+                ], 422);
+            }
+            if ($isAnonymous && (int) $postable->owner_id !== (int) $user->id && !$postable->followers()->where('users.id', $user->id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only group members can publish anonymously'
+                ], 403);
+            }
+
             ModelsPost::create([
                 'user_id' => $user->id,
                 'content' => $data['content'],
@@ -76,7 +91,8 @@ class Post extends Controller
                 'post_type' => $data['post_type'] ?? 'regular',
                 'postable_id' => $postable->id ?? null,
                 'postable_type' => $postable ? get_class($postable) : null,
-                'media_type' => $data['media_type'] ?? null
+                'media_type' => $data['media_type'] ?? null,
+                'is_anonymous' => $isAnonymous
             ]);
 
             return response()->json([

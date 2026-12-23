@@ -15,7 +15,9 @@ interface Post {
         name: string;
         username: string;
         avatar_url: string
-    };
+    } | null;
+    is_owner?: boolean;
+    is_anonymous?: boolean;
     content: string;
     media_url: string;
     likes_count: number;
@@ -33,7 +35,7 @@ export const SelectedPosts: React.FC<SelectedPostsProps> = ({ post, onClose ,onD
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { user } = useAuth()!;
-    const isOwner = user?.id === post?.user.id;
+    const isOwner = Boolean(post.is_owner) || user?.id === post?.user?.id;
     const postMenuItems: DropdownItem[] = [
         {
             label: t('postDetails.copyLink'),
@@ -98,10 +100,10 @@ export const SelectedPosts: React.FC<SelectedPostsProps> = ({ post, onClose ,onD
                     <div>
                         <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100 dark:border-gray-800 pr-8">
                             <div className='flex items-center space-x-3'>
-                                <img src={post?.user.avatar_url} alt={t('common.avatar')} className="w-10 h-10 rounded-full object-cover" />
+                                <img src={post?.user?.avatar_url || '/icons/avatar1.svg'} alt={t('common.avatar')} className="w-10 h-10 rounded-full object-cover" />
                                 <div>
-                                    <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">{post?.user.name}</h4>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400">@{post?.user.username}</p>
+                                    <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">{post.is_anonymous ? t('feed.anonymousMember') : post?.user?.name}</h4>
+                                    {!post.is_anonymous && post?.user?.username && <p className="text-xs text-gray-500 dark:text-gray-400">@{post.user.username}</p>}
                                     <p className="text-xs text-gray-500 dark:text-gray-400">{m(post?.created_at).fromNow()}</p>
                                 </div>
                             </div>

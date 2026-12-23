@@ -15,7 +15,7 @@ export interface Post {
         name: string;
         username: string;
         avatar_url: string;
-    };
+    } | null;
     content: string;
     media_url: string;
     schedule_time: string;
@@ -26,6 +26,7 @@ export interface Post {
     comments_count: number;
     created_at: string;
     is_owner?: boolean;
+    is_anonymous?: boolean;
     postable?: {
         id?: number;
         name?: string;

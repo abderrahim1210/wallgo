@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { MobileCellNavbar } from '../layouts/MobileCellNavbar';
-import { Clock, Flag, Globe, Image, Lock, Send, Smile, Sparkles, User, Users, Video, X } from 'lucide-react';
+import { Clock, EyeOff, Flag, Globe, Image, Lock, Send, Smile, Sparkles, User, Users, Video, X } from 'lucide-react';
 import { Navbar } from '../layouts/Navbar';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../hooks/AuthProvider';
@@ -77,6 +77,8 @@ const CreatePost = () => {
         visibility: visibility,
         media_type: '',
     });
+    const [isAnonymous, setIsAnonymous] = useState(false);
+    const isGroupPost = Boolean(groupId || (!pageId && type === 'group' && post.postable_id));
     const showNotify = (msg: string) => {
         setNotification(msg);
         setTimeout(() => setNotification(null), 2500);
@@ -262,6 +264,9 @@ const CreatePost = () => {
                 formData.append('postable_id', String(postableId));
                 formData.append('postable_type', postableType);
             }
+            if (isAnonymous && isGroupPost) {
+                formData.append('is_anonymous', '1');
+            }
 
             if (selectedImage) {
                 formData.append('media_type', 'image');
@@ -387,6 +392,7 @@ const CreatePost = () => {
                                                 onClick={() => {
                                                     const nextType = type === 'normal' ? 'page' : type === 'page' ? 'group' : 'normal';
                                                     setType(nextType);
+                                                    if (nextType !== 'group') setIsAnonymous(false);
                                                     setPost(prev => ({
                                                         ...prev,
                                                         postable_id: undefined,
@@ -428,6 +434,26 @@ const CreatePost = () => {
                                 className="w-full text-gray-900 dark:text-gray-100 text-xs md:text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none resize-none"
                             ></textarea>
                         </div>
+
+                        {isGroupPost && !isEditMode && (
+                            <label className="mx-4 mb-3 flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
+                                <input
+                                    type="checkbox"
+                                    checked={isAnonymous}
+                                    onChange={(event) => setIsAnonymous(event.target.checked)}
+                                    className="mt-0.5 h-4 w-4 accent-[var(--special-purple)]"
+                                />
+                                <span className="flex-1">
+                                    <span className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-200">
+                                        <EyeOff className="h-4 w-4" />
+                                        {t('feed.postAnonymously')}
+                                    </span>
+                                    <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+                                        {t('feed.anonymousPostDescription')}
+                                    </span>
+                                </span>
+                            </label>
+                        )}
 
                         {selectedImage && (
                             <div className="px-4 pb-3 relative">

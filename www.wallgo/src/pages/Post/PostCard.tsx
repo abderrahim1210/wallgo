@@ -90,7 +90,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
         }
     }
 
-    const isOwner = currentUser?.id === post?.user?.id;
+    const isOwner = Boolean(post?.is_owner) || currentUser?.id === post?.user?.id;
     const canModerate = currentUser?.role === 'admin' || currentUser?.role === 'moderator';
 
     const navigate = useNavigate();
@@ -345,12 +345,17 @@ const PostCardContent: React.FC<PostCardProps> = ({
                                 ) : post?.postable_type?.includes('Group') ?
                                     (
                                         <LinkR to={`/groups/${post?.postable?.id}`}>
-                                            {t('feed.postedInGroup', { username: post?.user.name, group: post?.postable?.name })}
+                                            {t('feed.postedInGroup', {
+                                                username: post?.is_anonymous ? t('feed.anonymousMember') : post?.user?.name ?? t('feed.anonymousMember'),
+                                                group: post?.postable?.name
+                                            })}
                                         </LinkR>
                                     ) : (
-                                        <LinkR to={`/profile/${post?.user.id}/${post?.user.username}`}>
-                                            {post?.user.name}
-                                        </LinkR>
+                                        post?.user ? (
+                                            <LinkR to={`/profile/${post.user.id}/${post.user.username}`}>
+                                                {post.user.name}
+                                            </LinkR>
+                                        ) : t('feed.anonymousMember')
                                     )
                             }
                             {
@@ -362,7 +367,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
                             }
                         </h4>
                         <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            {!post?.postable && (
+                            {!post?.postable && post?.user && (
                                 <>
                                     <span>@{post?.user.username}</span>
                                     <span>•</span>
