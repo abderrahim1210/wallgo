@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
-import { Bell, ChevronRight, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User } from 'lucide-react'
+import { Bell, ChevronRight, Globe, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User } from 'lucide-react'
 import { useAuth } from '../hooks/AuthProvider'
 import toast from 'react-hot-toast'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../services/api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import LoadingButton from '../Icons/LoadingButton'
@@ -192,6 +192,15 @@ export const Settings = () => {
               <span className="flex items-center gap-3"><Moon className="w-4 h-4" /> {t('common.appearance')}</span>
               <ChevronRight className="w-4 h-4 opacity-60" />
             </button>
+
+            <button
+              onClick={() => setActiveTab('wallgo')}
+              className={`lg:hidden w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition cursor-pointer ${activeTab === 'wallgo' ? 'bg-[var(--special-purple)] text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                }`}
+            >
+              <span className="flex items-center gap-3"><Globe className="w-4 h-4" /> {t('common.brandName')}</span>
+              <ChevronRight className="w-4 h-4 opacity-60" />
+            </button>
           </div>
 
           <div className="md:col-span-3 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl p-6 shadow-sm">
@@ -339,7 +348,31 @@ export const Settings = () => {
               </div>
             )}
 
-            {activeTab !== 'blockeds' && (
+            {activeTab === 'wallgo' && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">{t('common.brandName')}</h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.allRightsReserved', { brandName: t('common.brandName') })}</p>
+                </div>
+                <hr className="border-gray-100 dark:border-gray-800" />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Link to="/wallgo/about" className="rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 transition hover:border-[var(--special-purple)] hover:text-[var(--special-purple)] dark:border-gray-700 dark:text-gray-300">
+                    {t('common.about')}
+                  </Link>
+                  <Link to="/wallgo/privacy" className="rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 transition hover:border-[var(--special-purple)] hover:text-[var(--special-purple)] dark:border-gray-700 dark:text-gray-300">
+                    {t('common.privacy')}
+                  </Link>
+                  <Link to="/wallgo/terms" className="rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 transition hover:border-[var(--special-purple)] hover:text-[var(--special-purple)] dark:border-gray-700 dark:text-gray-300">
+                    {t('common.terms')}
+                  </Link>
+                  <Link to="/wallgo/support" className="rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 transition hover:border-[var(--special-purple)] hover:text-[var(--special-purple)] dark:border-gray-700 dark:text-gray-300">
+                    {t('common.support')}
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {activeTab !== 'blockeds' && activeTab !== 'wallgo' && (
               <div className="mt-8 pt-4 border-t border-gray-100 dark:border-gray-800 flex justify-end">
                 <LoadingButton loading={loading} className="px-6 py-2.5 bg-[var(--special-purple)] text-white text-sm font-medium rounded-xl hover:opacity-90 transition cursor-pointer" onClick={handleSubmit}>
                   {t('settings.saveChanges')}
