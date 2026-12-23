@@ -60,7 +60,7 @@ export const MobileCellNavbar = () => {
                 <Link to="/messenger" className={getLinkClass('/messenger')}>
                     <MessageCircle className="w-6 h-6" />
                     {messages > 0 && (
-                        <span className="absolute bottom-4.5 right-1 w-3 h-3 p-2 pt-2 flex justify-center items-center bg-red-500 rounded-full border-2 border-white text-white text-xs text-center font-bold">{messages}</span>
+                        <span className="absolute bottom-4.5 right-1 w-3 h-3 p-2 pt-2 flex justify-center items-center bg-red-500 rounded-full text-white text-xs text-center font-bold">{messages}</span>
                     )}
                 </Link>
             </Tooltip>

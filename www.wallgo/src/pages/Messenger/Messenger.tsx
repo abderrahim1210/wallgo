@@ -800,6 +800,36 @@ export const Messenger = () => {
         cancelRecording,
         clearPreview,
     } = useVoiceRecorder();
+    const voiceComposerRef = useRef<HTMLFormElement>(null);
+    const holdToRecordRef = useRef(false);
+    const suppressVoiceClickRef = useRef(false);
+    const holdStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const startHoldToRecord = () => {
+        holdToRecordRef.current = true;
+        suppressVoiceClickRef.current = true;
+        holdStartTimerRef.current = setTimeout(() => {
+            holdStartTimerRef.current = null;
+            if (!holdToRecordRef.current) return;
+            void startRecording().then(() => {
+                if (!holdToRecordRef.current) stopRecording();
+            });
+        }, 350);
+    };
+
+    const finishHoldToRecord = () => {
+        if (!holdToRecordRef.current) return;
+        holdToRecordRef.current = false;
+        if (holdStartTimerRef.current) {
+            clearTimeout(holdStartTimerRef.current);
+            holdStartTimerRef.current = null;
+        }
+        stopRecording();
+    };
+
+    useEffect(() => () => {
+        if (holdStartTimerRef.current) clearTimeout(holdStartTimerRef.current);
+    }, []);
 
     useEffect(() => {
         if (!isBlocked) return;
@@ -1463,7 +1493,22 @@ export const Messenger = () => {
                                             </div>
                                         )
                                     }
-                                    <form onSubmit={handleSendMessage} className="flex items-center gap-1.5 p-3 sm:gap-2.5 sm:p-4">
+                                    <form
+                                        ref={voiceComposerRef}
+                                        onSubmit={handleSendMessage}
+                                        onPointerUp={finishHoldToRecord}
+                                        onPointerCancel={() => {
+                                            holdToRecordRef.current = false;
+                                            suppressVoiceClickRef.current = false;
+                                            if (holdStartTimerRef.current) {
+                                                clearTimeout(holdStartTimerRef.current);
+                                                holdStartTimerRef.current = null;
+                                            }
+                                            stopRecording();
+                                        }}
+                                        onLostPointerCapture={finishHoldToRecord}
+                                        className="flex items-center gap-1.5 p-3 sm:gap-2.5 sm:p-4"
+                                    >
                                         <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" disabled={isUploadingImage || isSending} className="hidden" />
                                         <input
                                             type="file"
@@ -1504,8 +1549,22 @@ export const Messenger = () => {
                                             <button
                                                 type="button"
                                                 disabled={isUploadingImage || isSending || Boolean(audioPreview)}
-                                                onClick={() => void startRecording()}
-                                                className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)] disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
+                                                onPointerDown={(event) => {
+                                                    if (event.pointerType === 'mouse') {
+                                                        suppressVoiceClickRef.current = false;
+                                                        return;
+                                                    }
+                                                    voiceComposerRef.current?.setPointerCapture(event.pointerId);
+                                                    startHoldToRecord();
+                                                }}
+                                                onClick={(event) => {
+                                                    if (event.detail !== 0 && suppressVoiceClickRef.current) {
+                                                        suppressVoiceClickRef.current = false;
+                                                        return;
+                                                    }
+                                                    void startRecording();
+                                                }}
+                                                className="shrink-0 touch-none select-none rounded-xl p-2.5 text-gray-400 transition hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)] disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
                                                 title={t('messenger.sendAudio')}
                                             >
                                                 <Mic className="h-5 w-5" />
