@@ -12,7 +12,8 @@ class Group extends Model
         'description',
         'logo_url',
         'banner_url',
-        'type'
+        'type',
+        'visibility'
     ];
 
     public function reports()

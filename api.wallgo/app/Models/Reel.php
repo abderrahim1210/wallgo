@@ -16,7 +16,8 @@ class Reel extends Model
         'comments_count',
         'public_id',
         'reelable_id',
-        'reelable_type'
+        'reelable_type',
+        'visibility'
     ];
 
     public function reelable()

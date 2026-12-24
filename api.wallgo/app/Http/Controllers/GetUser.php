@@ -93,7 +93,7 @@ class GetUser extends Controller
                     }])->withExists(['bookmarks as is_saved' => function ($q) use ($authenticated_user) {
                         $q->where('user_id', $authenticated_user);
                     }])->where('user_id', $user_id)->whereNull('postable_id')->when((int) $user_id !== (int) $authenticated_user, function ($q) {
-                        $q->where(function ($subQuery) {
+                        $q->where('visibility', 'public')->where(function ($subQuery) {
                             $subQuery->whereNull('schedule_time')->orWhere('schedule_time', '<=', now());
                         });
                     })->latest()->paginate(10);
@@ -139,9 +139,12 @@ class GetUser extends Controller
                         $query->whereNull('reelable_id')
                             ->orWhere('reelable_id', 0);
                     })
+                    ->when((int) $user_id !== (int) $authenticated_user, function ($q) {
+                        $q->where('visibility', 'public');
+                    })
                     ->orderByDesc('id')
                     ->paginate(10);
-            }else{
+            } else {
                 $reels = Reel::where('id', 0)->paginate(10);
             }
             return response()->json([
