@@ -173,8 +173,10 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
             formData.append('text_content', String(payload.textContent));
             formData.append('caption', String(payload.caption));
             formData.append('gradient_class', String(payload.gradientClass));
-            formData.append('media_url', fileUrl);
-            formData.append('public_id', publicId);
+            if (fileUrl && publicId) {
+                formData.append('media_url', fileUrl);
+                formData.append('public_id', publicId);
+            }
             if (pageId) formData.append('page_id', pageId);
 
             const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });

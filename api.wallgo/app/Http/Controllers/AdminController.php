@@ -14,7 +14,6 @@ use App\Models\Story;
 use App\Models\User;
 use App\Notifications\AlertToHandleReport;
 use App\Notifications\ModerationActionNotification;
-use Cloudinary\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -190,40 +189,19 @@ class AdminController extends Controller
 
     private function deleteCloudinaryMedia(object $target): void
     {
+        $cloudinary = new CloudinaryActions();
         $publicId = $target->public_id ?? null;
         $resourceType = $this->cloudinaryResourceTypeFor($target);
 
         if ($target instanceof Post || $target instanceof Story) {
             $mediaUrl = $target->media_url ?? null;
-            if (empty($publicId)) {
-                $publicId = $this->cloudinaryPublicIdFromUrl($mediaUrl, $resourceType);
+            if (!empty($publicId)) {
+                $cloudinary->destroyByPublicId($publicId, $resourceType);
+            } else {
+                $cloudinary->destroy($mediaUrl);
             }
-        }
-
-        if (empty($publicId)) {
-            return;
-        }
-
-        try {
-            $cloudinary = new Cloudinary([
-                'cloud' => [
-                    'cloud_name' => config('services.cloudinary.cloud_name') ?? env('CLOUDINARY_CLOUD_NAME'),
-                    'api_key'    => config('services.cloudinary.api_key') ?? env('CLOUDINARY_API_KEY'),
-                    'api_secret' => config('services.cloudinary.api_secret') ?? env('CLOUDINARY_API_SECRET'),
-                ],
-                'url' => [
-                    'secure' => true,
-                ],
-            ]);
-
-            $cloudinary->uploadApi()->destroy($publicId, [
-                'resource_type' => $resourceType,
-            ]);
-        } catch (\Throwable $e) {
-            Log::warning('Failed to delete media from Cloudinary: ' . $e->getMessage(), [
-                'public_id' => $publicId,
-                'target_type' => get_class($target),
-            ]);
+        } elseif (!empty($publicId)) {
+            $cloudinary->destroyByPublicId($publicId, $resourceType);
         }
     }
 
@@ -241,56 +219,15 @@ class AdminController extends Controller
 
     protected function cloudinaryResourceTypeFromUrl(?string $url): ?string
     {
-        if (empty($url)) {
-            return null;
-        }
-
-        $parts = parse_url($url);
-        if (($parts['host'] ?? null) !== 'res.cloudinary.com' || empty($parts['path'])) {
-            return null;
-        }
-
-        return preg_match('~/(image|video)/upload/~', $parts['path'], $matches)
-            ? $matches[1]
-            : null;
+        return CloudinaryActions::assetDetailsFromUrl($url)['resource_type'] ?? null;
     }
 
     protected function cloudinaryPublicIdFromUrl(?string $url, string $resourceType): ?string
     {
-        if (empty($url)) {
-            return null;
-        }
-
-        $parts = parse_url($url);
-        if (($parts['host'] ?? null) !== 'res.cloudinary.com' || empty($parts['path'])) {
-            return null;
-        }
-
-        $uploadPath = "/{$resourceType}/upload/";
-        $uploadPosition = strpos($parts['path'], $uploadPath);
-        if ($uploadPosition === false) {
-            return null;
-        }
-
-        $assetPath = substr($parts['path'], $uploadPosition + strlen($uploadPath));
-        $segments = explode('/', $assetPath);
-
-        foreach ($segments as $index => $segment) {
-            if (preg_match('/^v\d+$/', $segment)) {
-                $segments = array_slice($segments, $index + 1);
-                break;
-            }
-        }
-
-        if (empty($segments)) {
-            return null;
-        }
-
-        $lastSegment = count($segments) - 1;
-        $segments[$lastSegment] = preg_replace('/\.[^.]+$/', '', $segments[$lastSegment]);
-
-        $publicId = trim(implode('/', $segments), '/');
-        return $publicId !== '' ? rawurldecode($publicId) : null;
+        $asset = CloudinaryActions::assetDetailsFromUrl($url);
+        return $asset && $asset['resource_type'] === $resourceType
+            ? $asset['public_id']
+            : null;
     }
 
     private function cleanupTargetRelations(object $target): void

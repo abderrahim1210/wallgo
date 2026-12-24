@@ -6,7 +6,6 @@ use App\Events\MessageSent;
 use App\Events\MessagesRead;
 use App\Models\Message;
 use App\Models\User;
-use Cloudinary\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -320,19 +319,23 @@ class Messages extends Controller
         $user_id = Auth::id();
         $message = Message::where('sender_id', $user_id)->findOrFail($id);
         try {
-            if ($message->media_url) {
-                $cloudinary = new Cloudinary([
-                    'cloud' => [
-                        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
-                        'api_key'    => env('CLOUDINARY_API_KEY'),
-                        'api_secret' => env('CLOUDINARY_API_SECRET'),
-                    ],
-                    'url' => [
-                        'secure' => true
-                    ]
-                ]);
+            $cloudinary = new \App\Http\Controllers\CloudinaryActions();
+            foreach ($message->medias as $media) {
+                $asset = \App\Http\Controllers\CloudinaryActions::assetDetailsFromUrl(
+                    $media->media_url,
+                    config('services.cloudinary.cloud_name')
+                );
+                $resourceType = $asset['resource_type'] ?? match ($media->type) {
+                    'video', 'audio' => 'video',
+                    'document' => 'raw',
+                    default => 'image',
+                };
 
-                $cloudinary->uploadApi()->destroy($message->public_id);
+                if ($media->public_id) {
+                    $cloudinary->destroyByPublicId($media->public_id, $resourceType);
+                } else {
+                    $cloudinary->destroy($media->media_url);
+                }
             }
             $message->delete();
             return response()->json([

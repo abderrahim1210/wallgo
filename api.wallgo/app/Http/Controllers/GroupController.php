@@ -14,7 +14,6 @@ use App\Notifications\FollowPageGroup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Notifications\AlertDeletePostFromOwner;
-use Cloudinary\Cloudinary;
 use App\Models\Page;
 
 class GroupController extends Controller
@@ -475,7 +474,7 @@ class GroupController extends Controller
         try {
             if ($post->media_url) {
                 $cloudinary = new \App\Http\Controllers\CloudinaryActions();
-                $cloudinary->destroy($post->media_url, 'wallgo_medias/');
+                $cloudinary->destroy($post->media_url);
             }
 
             $user = User::find($post->user_id);
@@ -529,45 +528,28 @@ class GroupController extends Controller
             ]);
         }
 
+        $cloudinary = new \App\Http\Controllers\CloudinaryActions();
         if ($reel->public_id) {
-            try {
-                $cloudinary = new Cloudinary([
-                    'cloud' => [
-                        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
-                        'api_key'    => env('CLOUDINARY_API_KEY'),
-                        'api_secret' => env('CLOUDINARY_API_SECRET'),
-                    ],
-                    'url' => [
-                        'secure' => true
-                    ]
-                ]);
-
-                $cloudinary->uploadApi()->destroy($reel->public_id, [
-                    'resource_type' => 'video'
-                ]);
-
-                $content = $reel->caption;
-                $user = User::find($reel->user_id);
-                $reel->likes()->delete();
-                $reel->comments()->delete();
-                $reel->bookmarks()->delete();
-                $reel->reports()->delete();
-                $reel->delete();
-
-                if ($user_id !== $user->id) {
-                    $user->notify(new AlertDeletePostFromOwner($reelable, $content));
-                }
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Reel deleted successfully'
-                ]);
-            } catch (\Exception $e) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Failed : ' . $e->getMessage()
-                ], 500);
-            }
+            $cloudinary->destroyByPublicId($reel->public_id, 'video');
+        } else {
+            $cloudinary->destroy($reel->video_url);
         }
+
+        $content = $reel->caption;
+        $user = User::find($reel->user_id);
+        $reel->likes()->delete();
+        $reel->comments()->delete();
+        $reel->bookmarks()->delete();
+        $reel->reports()->delete();
+        $reel->delete();
+
+        if ($user_id !== $user->id) {
+            $user->notify(new AlertDeletePostFromOwner($reelable, $content));
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Reel deleted successfully'
+        ]);
     }
 }

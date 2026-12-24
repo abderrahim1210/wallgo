@@ -201,21 +201,53 @@ class Post extends Controller
                 : null;
         }
         try {
-            $fn = new \App\Http\Controllers\MediaValide();
-            $res = $fn->valide($data['media_url']);
-            if ($request->filled('media_url') && str_starts_with($request->media_url, 'data:image')) {
+            $previousMediaUrl = $post->media_url;
+            if (array_key_exists('media_url', $data) && $request->filled('media_url') && str_starts_with($request->media_url, 'data:image')) {
+                $fn = new \App\Http\Controllers\MediaValide();
+                $res = $fn->valide($request->media_url);
                 if ($res) {
                     $data['media_url'] = $res['image_url'] ?? $res['secure_url'] ?? $res['url'];
-                    $cloudinary = new \App\Http\Controllers\CloudinaryActions();
-                    $cloudinary->destroy($post->media_url, 'wallgo_medias/');
                 } else {
-                    unset($data['media_url']);
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Failed to upload post media'
+                    ], 422);
                 }
-            } else {
-                unset($data['media_url']);
+            } elseif (array_key_exists('media_url', $data)) {
+                $data['media_url'] = $request->filled('media_url') ? $request->input('media_url') : null;
+                $cloudName = config('services.cloudinary.cloud_name');
+                if (
+                    $request->filled('media_url') &&
+                    $request->input('media_url') !== $previousMediaUrl &&
+                    !$cloudName
+                ) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Cloudinary is not configured'
+                    ], 500);
+                }
+                if (
+                    $request->filled('media_url') &&
+                    $request->input('media_url') !== $previousMediaUrl &&
+                    !\App\Http\Controllers\CloudinaryActions::assetDetailsFromUrl(
+                        $request->input('media_url'),
+                        $cloudName
+                    )
+                ) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid Cloudinary media URL'
+                    ], 422);
+                }
+                if (!$request->filled('media_url')) {
+                    $data['media_type'] = null;
+                }
             }
 
             $post->update($data);
+            if ($previousMediaUrl && $previousMediaUrl !== $post->media_url) {
+                (new \App\Http\Controllers\CloudinaryActions())->destroy($previousMediaUrl);
+            }
             return response()->json([
                 'success' => true,
                 'message' => 'Post updated successfully'

@@ -8,7 +8,6 @@ use App\Models\Page;
 use App\Models\Reel;
 use App\Models\ReelViews;
 use App\Models\User;
-use Cloudinary\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -263,40 +262,23 @@ class ReelController extends Controller
             ], 404);
         }
 
+        $cloudinary = new CloudinaryActions();
         if ($reel->public_id) {
-            try {
-                $cloudinary = new Cloudinary([
-                    'cloud' => [
-                        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
-                        'api_key'    => env('CLOUDINARY_API_KEY'),
-                        'api_secret' => env('CLOUDINARY_API_SECRET'),
-                    ],
-                    'url' => [
-                        'secure' => true
-                    ]
-                ]);
-
-                $cloudinary->uploadApi()->destroy($reel->public_id, [
-                    'resource_type' => 'video'
-                ]);
-
-                $reel->likes()->delete();
-                $reel->comments()->delete();
-                $reel->bookmarks()->delete();
-                $reel->reports()->delete();
-                $reel->delete();
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Reel deleted successfully'
-                ], 200);
-            } catch (\Exception $e) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Failed : ' . $e->getMessage()
-                ], 500);
-            }
+            $cloudinary->destroyByPublicId($reel->public_id, 'video');
+        } else {
+            $cloudinary->destroy($reel->video_url);
         }
+
+        $reel->likes()->delete();
+        $reel->comments()->delete();
+        $reel->bookmarks()->delete();
+        $reel->reports()->delete();
+        $reel->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Reel deleted successfully'
+        ], 200);
     }
 
     public function incrementViews($id, Request $request)

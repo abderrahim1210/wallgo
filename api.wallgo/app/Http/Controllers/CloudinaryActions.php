@@ -13,9 +13,8 @@ class CloudinaryActions extends Controller
 {
     public function upload($image, $folder)
     {
+        $tempPath = null;
         try {
-
-            $uploader = new \Cloudinary\Api\Upload\UploadApi();
             $manager = new ImageManager(new Driver());
 
             $img = $manager->read($image);
@@ -26,11 +25,9 @@ class CloudinaryActions extends Controller
 
             $tempPath = storage_path('app/temp_' . uniqid() . '.webp');
             $encodedImage->save($tempPath);
-            $result = $uploader->upload($tempPath, [
+            $result = $this->uploadApi()->upload($tempPath, [
                 'folder' => $folder
             ]);
-
-            unlink($tempPath);
 
             $imageUrl = $result['secure_url'];
             $newSize = strlen($encodedImage);
@@ -40,41 +37,124 @@ class CloudinaryActions extends Controller
                 'width' => $img->width(),
                 'height' => $img->height()
             ];
-        } catch (\Exception $e) {
-            throw $e;
+        } finally {
+            if ($tempPath && is_file($tempPath)) {
+                unlink($tempPath);
+            }
         }
     }
 
     public function destroy($url)
     {
-        $parts = parse_url($url);
-        $path = $parts['path'] ?? null;
         $cloudName = config('services.cloudinary.cloud_name');
-
-        if (
-            ($parts['host'] ?? null) !== 'res.cloudinary.com' ||
-            !$cloudName ||
-            !str_starts_with($path ?? '', "/{$cloudName}/") ||
-            !preg_match('#/(image|video)/upload/(?:v\d+/)?(.+)\.[^./]+$#', $path ?? '', $m)
-        ) {
+        if (!$cloudName) {
             return;
         }
 
-        [, $type, $publicId] = $m;
+        $asset = self::assetDetailsFromUrl($url, $cloudName);
+        if (!$asset) {
+            return;
+        }
+
+        $this->destroyByPublicId($asset['public_id'], $asset['resource_type']);
+    }
+
+    public function destroyByPublicId(string $publicId, string $resourceType = 'image'): void
+    {
+        if ($publicId === '' || !in_array($resourceType, ['image', 'video', 'raw'], true)) {
+            return;
+        }
 
         try {
-            $result = (new \Cloudinary\Api\Upload\UploadApi(config('services.cloudinary.url')))->destroy(urldecode($publicId), [
-                'resource_type' => $type,
+            $result = $this->uploadApi()->destroy($publicId, [
+                'resource_type' => $resourceType,
                 'invalidate' => true,
             ]);
 
             \Illuminate\Support\Facades\Log::info('Cloudinary destroy', [
                 'public_id' => $publicId,
+                'resource_type' => $resourceType,
                 'result' => $result['result'] ?? null,
             ]);
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Cloudinary destroy: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Cloudinary destroy: ' . $e->getMessage(), [
+                'public_id' => $publicId,
+                'resource_type' => $resourceType,
+            ]);
         }
+    }
+
+    private function uploadApi(): \Cloudinary\Api\Upload\UploadApi
+    {
+        $cloudinary = new \Cloudinary\Cloudinary([
+            'cloud' => [
+                'cloud_name' => config('services.cloudinary.cloud_name'),
+                'api_key' => config('services.cloudinary.api_key'),
+                'api_secret' => config('services.cloudinary.api_secret'),
+            ],
+            'url' => [
+                'secure' => true,
+            ],
+        ]);
+
+        return $cloudinary->uploadApi();
+    }
+
+    public static function assetDetailsFromUrl(?string $url, ?string $expectedCloudName = null): ?array
+    {
+        $parts = $url ? parse_url($url) : false;
+        if (!is_array($parts) || ($parts['host'] ?? null) !== 'res.cloudinary.com') {
+            return null;
+        }
+
+        if (!preg_match(
+            '#^/([^/]+)/(image|video|raw)/upload/(.+)$#',
+            $parts['path'] ?? '',
+            $matches
+        )) {
+            return null;
+        }
+
+        if ($expectedCloudName !== null && $matches[1] !== $expectedCloudName) {
+            return null;
+        }
+
+        $resourceType = $matches[2];
+        $segments = array_map('rawurldecode', explode('/', trim($matches[3], '/')));
+        if (!$segments || $segments === ['']) {
+            return null;
+        }
+
+        $versionIndex = null;
+        foreach ($segments as $index => $segment) {
+            if (preg_match('/^v\d+$/', $segment)) {
+                $versionIndex = $index;
+                break;
+            }
+        }
+
+        if ($versionIndex !== null) {
+            $segments = array_slice($segments, $versionIndex + 1);
+        }
+
+        if (!$segments || $segments === ['']) {
+            return null;
+        }
+
+        if ($resourceType !== 'raw') {
+            $lastSegment = count($segments) - 1;
+            $segments[$lastSegment] = preg_replace('/\.[^.]+$/', '', $segments[$lastSegment]);
+        }
+
+        $publicId = trim(implode('/', $segments), '/');
+        if ($publicId === '') {
+            return null;
+        }
+
+        return [
+            'public_id' => $publicId,
+            'resource_type' => $resourceType,
+        ];
     }
 
     public function destroyIfReplaced(?string $oldUrl, ?string $newUrl): void

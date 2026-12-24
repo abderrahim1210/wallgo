@@ -8,7 +8,6 @@ use App\Models\Page;
 use App\Models\Story;
 use App\Models\StoryView;
 use App\Models\User;
-use Cloudinary\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -274,22 +273,14 @@ class StoryController extends Controller
         }
 
         try {
-            if ($story->media_url && $story->public_id) {
+            if ($story->media_url || $story->public_id) {
                 $resourceType = $story->type === 'video' ? 'video' : 'image';
-                $cloudinary = new Cloudinary([
-                    'cloud' => [
-                        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
-                        'api_key'    => env('CLOUDINARY_API_KEY'),
-                        'api_secret' => env('CLOUDINARY_API_SECRET'),
-                    ],
-                    'url' => [
-                        'secure' => true
-                    ]
-                ]);
-
-                $cloudinary->uploadApi()->destroy($story->public_id, [
-                    'resource_type' => $resourceType
-                ]);
+                $cloudinary = new CloudinaryActions();
+                if ($story->public_id) {
+                    $cloudinary->destroyByPublicId($story->public_id, $resourceType);
+                } else {
+                    $cloudinary->destroy($story->media_url);
+                }
             }
 
             $story->views()->delete();

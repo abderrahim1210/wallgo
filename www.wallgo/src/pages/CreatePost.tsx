@@ -55,6 +55,9 @@ const CreatePost = () => {
     const contentGroup = location.state?.contentGroup;
     const isEditMode = Boolean(id);
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [videoVideoFile, setVideoFile] = useState<File | null>(null);
+    const [videoPreview, setVideoPreview] = useState<string | null>(null);
     const [privacy, setPrivacy] = useState<'regular' | 'time_capsule'>('regular');
     const [showAttachmentsMenu, setShowAttachmentsMenu] = useState(false);
     const [notification, setNotification] = useState<string | null>(null);
@@ -118,6 +121,9 @@ const CreatePost = () => {
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            setImageFile(file);
+            setVideoFile(null);
+            setVideoPreview(null);
             const reader = new FileReader();
             reader.onloadend = () => {
                 const base64String = reader.result as string;
@@ -126,6 +132,7 @@ const CreatePost = () => {
                 showNotify(t('feed.imageAttached'));
             };
             reader.readAsDataURL(file);
+            e.target.value = '';
         }
     };
 
@@ -164,10 +171,17 @@ const CreatePost = () => {
             });
             setPrivacy(data.post.post_type || 'regular');
             setVisibility(data.post.visibility || 'public');
-            if (data.post.media_url) {
+            setImageFile(null);
+            setVideoFile(null);
+            if (data.post.media_type === 'video' && data.post.media_url) {
+                setSelectedImage(null);
+                setVideoPreview(data.post.media_url);
+            } else if (data.post.media_url) {
                 setSelectedImage(data.post.media_url);
+                setVideoPreview(null);
             } else {
                 setSelectedImage(null);
+                setVideoPreview(null);
             }
         }
     }, [data]);
@@ -190,12 +204,12 @@ const CreatePost = () => {
         setPost(prev => ({ ...prev, content: prev.content + emoji }));
     };
 
-    const [videoVideoFile, setVideoFile] = useState<File | null>(null);
-    const [videoPreview, setVideoPreview] = useState<string | null>(null);
     const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             setVideoFile(file);
+            setImageFile(null);
+            setSelectedImage(null);
             const reader = new FileReader();
             reader.onloadend = () => {
                 const f = reader.result as string;
@@ -203,12 +217,13 @@ const CreatePost = () => {
                 setPost(prev => ({ ...prev, media_url: f, media_type: 'video' }))
             };
             reader.readAsDataURL(file);
+            e.target.value = '';
         }
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!post.content.trim() && !selectedImage) {
+        if (!post.content.trim() && !selectedImage && !videoPreview && !imageFile && !videoVideoFile) {
             showNotify(t('feed.invalidPostContent'));
             return;
         }
@@ -221,9 +236,9 @@ const CreatePost = () => {
         setLoading(true);
         try {
             let fileUrl = post.media_url;
-            if (videoVideoFile || selectedImage) {
+            if (videoVideoFile || imageFile) {
                 const type = videoVideoFile ? 'video' : 'image';
-                const file = type === 'video' ? videoVideoFile : selectedImage;
+                const file = type === 'video' ? videoVideoFile : imageFile;
                 const presetFile = type === 'video' ? 'wallgo_posts_video' : 'wallgo_posts_image';
                 const cloudinaryFormData = new FormData();
                 cloudinaryFormData.append('file', file!);
@@ -256,10 +271,8 @@ const CreatePost = () => {
                 formData.append('capsule_status', post.capsule_status);
             }
             formData.append('visibility', post.visibility);
-            formData.append('media_url', fileUrl!);
-            if (videoVideoFile) {
-                formData.append('media_type', 'video');
-            }
+            formData.append('media_url', fileUrl || '');
+            formData.append('media_type', post.media_type);
             if (postableId && postableType) {
                 formData.append('postable_id', String(postableId));
                 formData.append('postable_type', postableType);
@@ -268,9 +281,6 @@ const CreatePost = () => {
                 formData.append('is_anonymous', '1');
             }
 
-            if (selectedImage) {
-                formData.append('media_type', 'image');
-            }
             const url = isEditMode ? `/posts/${id}/update` : `/posts/create`;
             const method = isEditMode ? 'put' : 'post';
             const res = await api[method](url, formData, { withCredentials: true, withXSRFToken: true });
@@ -461,7 +471,11 @@ const CreatePost = () => {
                                     <img src={selectedImage} alt={t('feed.imagePreview')} className="w-full h-full object-cover max-h-72" />
                                     <button
                                         type="button"
-                                        onClick={() => setSelectedImage(null)}
+                                        onClick={() => {
+                                            setSelectedImage(null);
+                                            setImageFile(null);
+                                            setPost(prev => ({ ...prev, media_url: '', media_type: '' }));
+                                        }}
                                         className="absolute top-2 right-2 p-1.5 bg-gray-900/70 hover:bg-red-600 text-white rounded-full transition-colors cursor-pointer"
                                         title={t('feed.removeImage')}
                                     >
@@ -485,7 +499,11 @@ const CreatePost = () => {
                                         />
                                         <button
                                             type="button"
-                                            onClick={() => setVideoPreview(null)}
+                                            onClick={() => {
+                                                setVideoPreview(null);
+                                                setVideoFile(null);
+                                                setPost(prev => ({ ...prev, media_url: '', media_type: '' }));
+                                            }}
                                             className="absolute top-2 right-2 p-1.5 bg-gray-900/70 hover:bg-red-600 text-white rounded-full transition-colors cursor-pointer"
                                             title={t('feed.removeImage')}
                                         >

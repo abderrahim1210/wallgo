@@ -370,6 +370,30 @@ class ProfilePrivateContentAccessTest extends TestCase
         $this->assertSame('2030-01-02 01:04:05', $post->fresh()->unlock_time);
     }
 
+    public function test_update_persists_media_uploaded_directly_to_cloudinary(): void
+    {
+        config(['services.cloudinary.cloud_name' => 'wallgo-cloud']);
+
+        $user = $this->createUser('media-editor');
+        Auth::login($user);
+        $post = Post::create([
+            'user_id' => $user->id,
+            'content' => 'Post with uploaded media',
+        ]);
+        $mediaUrl = 'https://res.cloudinary.com/wallgo-cloud/image/upload/v1234567890/wallgo_medias/photo.webp';
+        $request = Request::create('/posts/' . $post->id . '/update', 'PUT', [
+            'content' => 'Post with new media',
+            'post_type' => 'regular',
+            'media_url' => $mediaUrl,
+            'media_type' => 'image',
+        ]);
+
+        $response = (new PostController())->update($request, $post->id)->getData(true);
+
+        $this->assertTrue($response['success']);
+        $this->assertSame($mediaUrl, $post->fresh()->media_url);
+    }
+
     public function test_home_feeds_hide_private_posts_and_reels_from_non_followers(): void
     {
         $privateProfile = $this->createUser('private-profile');
