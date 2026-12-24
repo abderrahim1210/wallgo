@@ -1,30 +1,39 @@
 import { useQuery } from "@tanstack/react-query";
-import { getUser } from "../services/api";
+import { getUser, isAxiosError } from "../services/api";
 import React, { createContext, useContext } from "react";
+import { clearUserCache } from "../services/queryClient";
 
 interface AuthProviderType {
     user: any;
     loading: boolean;
 }
 
+const fetchUser = async () => {
+    try {
+        return await getUser();
+    } catch (err) {
+        if (isAxiosError(err) && err.response?.status === 401) {
+            clearUserCache();
+            return null;
+        }
+        throw err;
+    }
+};
+
 const AuthContext = createContext<AuthProviderType | null>(null);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-    const { data, isLoading } = useQuery({
+    const { data, isPending } = useQuery({
         queryKey: ['user'],
-        queryFn: getUser,
+        queryFn: fetchUser,
         staleTime: Infinity,
-        gcTime: 1000 * 60 * 60,
+        refetchOnMount: 'always',
         refetchOnWindowFocus: false,
-        refetchOnMount: false,
         refetchOnReconnect: false,
-        refetchInterval: false,
         retry: false,
     });
 
-    const user = data || null;
-
     return (
-        <AuthContext.Provider value={{ user, loading: isLoading }}>
+        <AuthContext.Provider value={{ user:data || null, loading: isPending }}>
             {children}
         </AuthContext.Provider>
     );

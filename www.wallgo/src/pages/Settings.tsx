@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
+import { clearUserCache } from '../services/queryClient'
 
 export const Settings = () => {
   const queryClient = useQueryClient();
@@ -78,6 +79,7 @@ export const Settings = () => {
     try {
       const res = await api.delete(`/logout`, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) {
+        clearUserCache();
         queryClient.setQueryData(['user'], null);
         toast.success(t('common.logoutSuccess'));
         setTimeout(() => {

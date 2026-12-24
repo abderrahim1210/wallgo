@@ -6,6 +6,7 @@ import { api } from '../services/api';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { clearUserCache } from '../services/queryClient';
 
 interface OffcanvasProps {
     onClose: () => void;
@@ -23,6 +24,7 @@ export const Offcanvas: React.FC<OffcanvasProps> = ({ user, onClose }) => {
         try {
             const res = await api.delete(`/logout`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
+                clearUserCache();
                 queryClient.setQueryData(['user'], null);
                 toast.success(t('common.logoutSuccess'));
                 setTimeout(() => {

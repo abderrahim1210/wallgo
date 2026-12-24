@@ -7,25 +7,15 @@ import './services/echo.ts';
 import { BrowserRouter } from 'react-router-dom'
 import { ModalProvider } from './hooks/ModalProvider.tsx'
 import { AuthProvider } from './hooks/AuthProvider.tsx'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import Spinner from './templates/Spinner.tsx'
-import { useTranslation } from 'react-i18next'
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
+import { queryClient, persister } from './services/queryClient'
 import { ThemeProvider } from './hooks/useDarkMode'
-const queryClient = new QueryClient();
-
-const LoadingFallback = () => {
-  const { t } = useTranslation();
-  return (
-    <div className='flex justify-center items-center min-h-[100vh] w-full'>
-      <Spinner text={t('common.loading')} type='large' />
-    </div>
-  );
-};
+import { LoadingFallback } from './components/LoadingFallback.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <>
     <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider client={queryClient} persistOptions={{persister, maxAge: 86_400_000}}>
         <BrowserRouter>
           <AuthProvider>
             <ModalProvider>
@@ -35,7 +25,7 @@ createRoot(document.getElementById('root')!).render(
             </ModalProvider>
           </AuthProvider>
         </BrowserRouter>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </ThemeProvider>
   </>,
 )
