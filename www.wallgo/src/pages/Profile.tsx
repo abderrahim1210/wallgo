@@ -29,6 +29,8 @@ import BanUser from '../components/BanUser'
 import { api } from '../services/api'
 import toast from 'react-hot-toast'
 import Swal from 'sweetalert2'
+import { getCountryName } from '../assets/scripts/location'
+import i18n from '../config/i18n'
 
 interface User {
     id: number;
@@ -296,6 +298,8 @@ export const Profile = () => {
         }
     }
 
+    const lang: string = i18n.language;
+
     return (
         <MainLayout>
             <Helmet>
@@ -513,7 +517,7 @@ export const Profile = () => {
                                         profile?.location && (
                                             <div className="flex items-center gap-3 bg-gray-50 dark:bg-gray-800 p-3 rounded-xl border border-gray-100 dark:border-gray-800">
                                                 <FiMapPin className="text-[var(--special-purple)] w-5 h-5" />
-                                                <span>{profile.location}</span>
+                                                <span>{getCountryName(profile?.location, lang)}</span>
                                             </div>
                                         )
                                     }

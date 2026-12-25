@@ -32,6 +32,7 @@ export const Login = () => {
         setError('');
         setLoading(true);
         try {
+            await api.get('/sanctum/csrf-cookie');
             const response = await api.post(`/login`, formData, { withCredentials: true, withXSRFToken: true });
             if (!response.data.success) {
                 setError(response.data.message);

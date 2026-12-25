@@ -493,7 +493,8 @@
     "blockUser":"Block User",
     "unblock":"Unblock",
     "unblocking":"Unblocking ...",
-    "private_profile":"This profile is private"
+    "private_profile":"This profile is private",
+    "chooseLocation":"Choose your location"
   },
   "editProfile": {
     "title": "Edit Profile",

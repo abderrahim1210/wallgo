@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout';
 import { Helmet } from 'react-helmet-async';
 import { FaCamera, FaSave, FaTimes } from 'react-icons/fa';
@@ -13,10 +13,14 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 import { cloudName } from './CreateReel';
 import { uploadImageToCloudinary } from '../services/cloudinary';
+import { getCountries } from '../assets/scripts/location';
+import i18n from '../config/i18n';
 
 export const EditProfile = () => {
     const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
+    const lang: string = i18n.language;
+    const countries = useMemo(() => getCountries(lang), [lang]);
     const fetchProfile = async () => {
         try {
             const res = await api.get(`/get_user`, { withCredentials: true, withXSRFToken: true });
@@ -289,14 +293,17 @@ export const EditProfile = () => {
 
                                 <div className="md:col-span-2">
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{t('editProfile.location')}</label>
-                                    <input
-                                        type="text"
+                                    <select
                                         value={formData?.location}
                                         onChange={handleChange}
                                         name='location'
-                                        placeholder={t('editProfile.locationPlaceholder')}
                                         className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 focus:border-[var(--special-purple)] focus:ring-2 focus:ring-[var(--special-purple)]/20 outline-none transition text-sm bg-gray-50/50 dark:bg-gray-800/50"
-                                    />
+                                    >
+                                        <option value="">{user?.location ?? t('profile.chooseLocation')}</option>
+                                        {countries?.map((c) => (
+                                            <option key={c?.value} value={c?.value}>{c?.label}</option>
+                                        ))}
+                                    </select>
                                 </div>
                                 <div className="md:col-span-2">
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{t('editProfile.relationshipStatus')}</label>

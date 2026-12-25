@@ -493,7 +493,8 @@
     "blockUser": "حظر هذا المستخدم",
     "unblock": "فك الحظر",
     "unblocking": "يتم فك الحظر ...",
-    "private_profile": "هذا الملف الشخصي خاص"
+    "private_profile": "هذا الملف الشخصي خاص",
+    "chooseLocation":"اختر موقعك"
   },
   "editProfile": {
     "title": "تعديل الملف الشخصي",
