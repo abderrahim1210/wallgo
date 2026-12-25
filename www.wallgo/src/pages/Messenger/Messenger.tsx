@@ -1098,7 +1098,9 @@ export const Messenger = () => {
                 />
             )}
             <audio ref={remoteAudioRef} autoPlay playsInline />
-            <Navbar />
+            <div className='hidden md:contents'>
+                <Navbar />
+            </div>
             <main className="flex justify-center md:mt-2">
                 <Helmet>
                     <title>{`WallGo : ${t('messenger.title')}`}</title>
@@ -1113,7 +1115,7 @@ export const Messenger = () => {
                 <section
                     dir={i18n.dir()}
                     aria-label={t('messenger.title')}
-                    className="relative flex h-[calc(100dvh-115px)] min-h-[380px] w-full overflow-hidden border-y border-gray-200/70 bg-white shadow-[0_24px_80px_-32px_rgba(52,52,74,0.24)] dark:border-white/10 dark:bg-gray-900 md:h-[min(82vh,820px)] md:min-h-[560px] md:max-w-7xl md:rounded-3xl md:border"
+                    className="relative flex h-[calc(100dvh-60px)] min-h-[380px] w-full overflow-hidden border-y border-gray-200/70 bg-white shadow-[0_24px_80px_-32px_rgba(52,52,74,0.24)] dark:border-white/10 dark:bg-gray-900 md:h-[min(82vh,820px)] md:min-h-[560px] md:max-w-7xl md:rounded-3xl md:border"
                 >
                     <aside className={`h-full min-h-0 w-full shrink-0 flex-col overflow-hidden border-e border-gray-200/70 bg-white dark:border-white/10 dark:bg-gray-950/30 md:flex md:w-[360px] ${showMobileChat ? 'hidden' : 'flex'}`}>
                         <div className="shrink-0 border-b border-gray-100 px-5 py-5 dark:border-white/10">
@@ -1641,7 +1643,9 @@ export const Messenger = () => {
                     }
                 </section>
             </main>
-            <MobileCellNavbar />
+            <div className='md:hidden'>
+                <MobileCellNavbar />
+            </div>
         </>
     );
 };

@@ -9,6 +9,7 @@ import { ErrorPage } from '../components/ErrorPage';
 import { ReelGrid } from '../templates/ReelGrid';
 import { Toaster } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { MobileCellNavbar } from '../layouts/MobileCellNavbar';
 
 export const Reels = () => {
     const { t } = useTranslation();
@@ -41,7 +42,9 @@ export const Reels = () => {
             <Helmet>
                 <title>{t('pageTitles.reels')}</title>
             </Helmet>
-            <Navbar />
+            <div className='hidden md:contents'>
+                <Navbar />
+            </div>
             <Toaster position='top-right' />
             {
                 isLoading ? (
@@ -52,6 +55,9 @@ export const Reels = () => {
                     <ReelGrid reels={reels} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isLoading={isLoading} isFetchingNextPage={isFetchingNextPage} />
                 )
             }
+            <div className='md:hidden'>
+                <MobileCellNavbar />
+            </div>
         </>
     )
 }
