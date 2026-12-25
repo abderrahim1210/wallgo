@@ -15,13 +15,15 @@ const ForgotPassword = () => {
     const [email, setEmail] = useState('');
     const [error, setError] = useState('');
     const [sent, setSent] = useState(false);
+    const { i18n } = useTranslation();
 
     const sendLinkEmail = async (e: React.ChangeEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!email) return null;
         setLoading(true);
         try {
-            const res = await api.post(`/send_link_email`, { email: email }, { withCredentials: true, withXSRFToken: true });
+            const currentLang = i18n.language;
+            const res = await api.post(`/send_link_email`, { email: email, lang: currentLang }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
                 setSent(true);

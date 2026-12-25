@@ -13,13 +13,15 @@ use Illuminate\Queue\SerializesModels;
 class ResetPasswordMail extends Mailable
 {
     use Queueable, SerializesModels;
-    public $uri;
+    public string $uri;
+    public string $lang;
     /**
      * Create a new message instance.
      */
-    public function __construct($uri)
+    public function __construct($uri, $lang)
     {
         $this->uri = $uri;
+        $this->lang = $lang;
     }
 
     /**
@@ -28,7 +30,7 @@ class ResetPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Reset Password Mail',
+            subject: $this->lang === 'ar' ? 'رسالة إعادة تعيين كلمة المرور' : 'Reset Password Mail',
         );
     }
 
@@ -40,7 +42,8 @@ class ResetPasswordMail extends Mailable
         return new Content(
             view: 'vendor.emails.ResetYourPassword',
             with: [
-                'uri' => $this->uri
+                'uri' => $this->uri,
+                'lang' => $this->lang
             ]
         );
     }

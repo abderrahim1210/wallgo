@@ -1,11 +1,14 @@
+@php
+    $isAr = ($lang ?? 'en') === 'ar';
+@endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{$isAr ? 'ar' : 'en'}}" dir="{{$isAr ? 'rtl' : 'ltr'}}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <link rel="icon" type="image/svg+xml" href="/logo.webp" />
-    <title>Reset Your Password - WallGo</title>
+    <title>{{ $isAr ? 'إعادة تعيين كلمة المرور - WallGo' : 'Reset Your Password - WallGo' }}</title>
     <style>
         body {
             margin: 0;
@@ -90,36 +93,48 @@
         }
     </style>
 </head>
-<body>
+<body dir="{{$isAr ? 'rtl' : 'ltr'}}">
     <table class="email-wrapper" border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
             <td align="center">
                 <table class="email-content" border="0" cellpadding="0" cellspacing="0" width="100%">
-                    <tr style="display: flex;justify-content:center">
-                        <td>
-                           <h1 class="brand-title">WALLGO</h1>
-                        </td>
-                    </tr>
-                    
                     <tr>
-                        <td>
-                            <h1>Reset Your Password</h1>
-                            <p>You are receiving this email because we received a password reset request for your WallGo account. Click the button below to choose a new password.</p>
+                        <td align="center">
+                            <div class="brand-title">WALLGO</div>
                         </td>
                     </tr>
 
                     <tr>
-                        <td>
+                        <td align="center">
+                            <h1>{{ $isAr ? 'إعادة تعيين كلمة المرور' : 'Reset Your Password' }}</h1>
+                            <p>
+                                {{ $isAr
+                                    ? 'لقد تلقيت هذا البريد الإلكتروني لأننا توصلنا بطلب لإعادة تعيين كلمة المرور الخاصة بحسابك في WallGo. اضغط على الزر أدناه لاختيار كلمة مرور جديدة.'
+                                    : 'You are receiving this email because we received a password reset request for your WallGo account. Click the button below to choose a new password.' }}
+                            </p>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td align="center">
                             <div class="button-container">
-                                <a href="{{$uri}}" target="_blank" class="btn">Reset Password &rarr;</a>
+                                <a href="{{ $uri }}" target="_blank" class="btn">
+                                    @if ($isAr)
+                                        &larr; إعادة تعيين كلمة المرور
+                                    @else
+                                        Reset Password &rarr;
+                                    @endif
+                                </a>
                             </div>
                         </td>
                     </tr>
 
                     <tr>
-                        <td>
+                        <td align="center">
                             <p style="font-size: 13px; color: #6b7280; margin-bottom: 10px;">
-                                If you did not request a password reset, no further action is required. This link will expire in 60 minutes.
+                                {{ $isAr
+                                    ? 'إذا لم تطلب إعادة تعيين كلمة المرور، فلا داعي لاتخاذ أي إجراء. هذا الرابط صالح لمدة 60 دقيقة.'
+                                    : 'If you did not request a password reset, no further action is required. This link will expire in 60 minutes.' }}
                             </p>
                         </td>
                     </tr>
@@ -131,13 +146,19 @@
                     </tr>
 
                     <tr>
-                        <td>
+                        <td align="center">
                             <div class="footer-text">
-                                If you're having trouble clicking the "Reset Password" button, copy and paste the URL below into your web browser:<br>
-                                <a href="{{$uri}}" target="_blank" style="word-break: break-all; font-size: 12px; margin-top: 5px; display: inline-block;">{{$uri}}</a>
+                                @if ($isAr)
+                                    إذا واجهتك مشكلة في الضغط على زر «إعادة تعيين كلمة المرور»، انسخ الرابط التالي والصقه في المتصفح:<br>
+                                @else
+                                    If you're having trouble clicking the "Reset Password" button, copy and paste the URL below into your web browser:<br>
+                                @endif
+                                <a href="{{ $uri }}" target="_blank" style="font-size: 12px; margin-top: 5px; display: inline-block;">
+                                    {{ $uri }}
+                                </a>
                             </div>
                             <div class="footer-text" style="margin-top: 25px;">
-                                &copy; 2026 WallGo. All rights reserved.
+                                {{ $isAr ? '© 2026 WallGo. جميع الحقوق محفوظة.' : '© 2026 WallGo. All rights reserved.' }}
                             </div>
                         </td>
                     </tr>

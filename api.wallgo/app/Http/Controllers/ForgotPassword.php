@@ -15,6 +15,7 @@ class ForgotPassword extends Controller
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|exists:users,email',
+            'lang' => 'string|in:en,ar'
         ]);
 
         if ($validator->fails()) {
@@ -29,8 +30,8 @@ class ForgotPassword extends Controller
 
         $frontendUrl = rtrim((string) config('app.frontend_url'), '/');
         $url = $frontendUrl . "/reset-password?token=" . $token . "&email=" . urlencode($user->email);
-
-        Mail::to($user->email)->send(new ResetPasswordMail($url));
+        $lang = (string) $request->lang ?? 'en';
+        Mail::to($user->email)->send(new ResetPasswordMail($url, $lang));
 
         return response()->json(['success' => true, 'message' => 'Link sent successfully']);
     }
