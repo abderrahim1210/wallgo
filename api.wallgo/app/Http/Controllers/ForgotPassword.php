@@ -27,7 +27,7 @@ class ForgotPassword extends Controller
 
         $token = Password::createToken($user);
 
-        $url = env('FRONTEND_URL') . "/reset-password?token=" . $token . "&email=" . urlencode($user->email);
+        $url = config('frontend_url') . "/reset-password?token=" . $token . "&email=" . urlencode($user->email);
 
         Mail::to($user->email)->send(new ResetPasswordMail($url));
 
