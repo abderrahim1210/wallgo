@@ -17,15 +17,16 @@ return Application::configure(basePath: dirname(__DIR__))
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
 
-        $middleware->alias([
-            'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
+        $middleware->validateCsrfTokens(except: [
+            '/reset_password',
         ]);
 
         $middleware->alias([
+            'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'check.account.status' => \App\Http\Middleware\CheckAccountStatus::class,
         ]);
-        
+
         $middleware->append([
             \App\Http\Middleware\ExposeCsrfToken::class,
         ]);
