@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             '/reset_password',
+            '/send_link_email',
         ]);
 
         $middleware->alias([
