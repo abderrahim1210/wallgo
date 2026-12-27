@@ -708,7 +708,9 @@
     "confirmDelete": "Yes, delete it",
     "cannotRecover": "Once deleted, it cannot be recovered.",
     "deleted": "{{entity}} deleted successfully.",
-    "deleteFailed": "Failed to delete {{entity}}."
+    "deleteFailed": "Failed to delete {{entity}}.",
+    "viewAnalytics":"View Analytics",
+    "analyticsText":"See how people interact with your page and posts, and which ones get the most attention."
   },
   "report": {
     "title": "Report {{entity}}",

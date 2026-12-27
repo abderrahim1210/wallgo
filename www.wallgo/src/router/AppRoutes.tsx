@@ -101,6 +101,7 @@ export const AppRoutes = () => {
             <Route path='/admin/reports' element={<AdminOnlyRoute><AdminReportsPage /></AdminOnlyRoute>} />
             <Route path='/admin/users' element={<AdminOnlyRoute><AdminUsersPage /></AdminOnlyRoute>} />
             <Route path='/analytics' element={<Analytics />} />
+            <Route path='/pages/:id/analytics' element={<Analytics />} />
         </Routes>
     )
 }

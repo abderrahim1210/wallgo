@@ -9,6 +9,7 @@ import { t } from 'i18next';
 import { FaChartLine } from 'react-icons/fa';
 import i18n from '../config/i18n';
 import moment from 'moment';
+import { useParams } from 'react-router-dom';
 
 const VIOLET = '#7571ff';
 const RED = '#ff3b47';
@@ -84,9 +85,12 @@ export const AnalyticsSkeleton = () => (
 );
 
 export default function Analytics() {
+    const { id } = useParams();
+
     const { data, isPending, isError, refetch } = useQuery({
-        queryKey: ['analytics'],
-        queryFn: async () => (await api.get('/analytics/profile')).data,
+        queryKey: ['analytics', id ?? 'profile'],
+        queryFn: async () =>
+            (await api.get(id ? `/analytics/pages/${id}` : '/analytics/profile')).data,
     });
 
     return (

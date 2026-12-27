@@ -334,6 +334,7 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
     Route::post('/perference/{action}', [ContentPerferenceController::class, 'perference']);
 
     Route::get('/analytics/profile', [ProfileAnalyticsController::class, 'show']);
+    Route::get('/analytics/pages/{page}', [ProfileAnalyticsController::class, 'page']);
 });
 
 Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status'])->prefix('admin')->group(function () {

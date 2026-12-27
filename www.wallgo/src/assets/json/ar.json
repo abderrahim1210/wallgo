@@ -707,7 +707,9 @@
     "confirmDelete": "نعم، احذفها",
     "cannotRecover": "لا يمكن استعادة {{entity}} بعد حذفها.",
     "deleted": "تم حذف {{entity}} بنجاح.",
-    "deleteFailed": "تعذّر حذف {{entity}}."
+    "deleteFailed": "تعذّر حذف {{entity}}.",
+    "viewAnalytics":"عرض الاٍحصائيات",
+    "analyticsText":"تعرف على كيفية تفاعل الأشخاص مع صفحتك ومنشوراتك، وأي منها يحظى بأكبر قدر من الاهتمام."
   },
   "report": {
     "title": "الإبلاغ عن {{entity}}",

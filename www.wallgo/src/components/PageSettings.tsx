@@ -56,7 +56,23 @@ export const PageSettings: React.FC<PageSettingsProps> = ({ page_id, group_id, t
                     </div>
                 </div>
 
+
                 <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+                    {type === 'Page' && page_id && (
+                        <div className="bg-indigo-50/50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 rounded-2xl p-4 flex items-center justify-between gap-4">
+                            <div>
+                                <h4 className="text-sm font-bold text-indigo-700 dark:text-indigo-300">{t('common.analytics')}</h4>
+                                <p className="text-xs text-indigo-500 dark:text-indigo-400 mt-0.5">{t('pageSettings.analyticsText')}</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => navigate(`/pages/${page_id}/analytics`)}
+                                className="px-4 py-2.5 bg-[#7371FC] hover:bg-indigo-600 text-white font-semibold rounded-xl text-xs transition shadow-sm cursor-pointer whitespace-nowrap"
+                            >
+                                {t('pageSettings.viewAnalytics')}
+                            </button>
+                        </div>
+                    )}
 
                     <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
                         <div className="bg-red-50/50 dark:bg-red-950/40 border border-red-100 dark:border-red-900/60 rounded-2xl p-4 flex items-center justify-between gap-4">
