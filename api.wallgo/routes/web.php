@@ -24,6 +24,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Post;
 use App\Http\Controllers\PresenceController;
+use App\Http\Controllers\ProfileAnalyticsController;
 use App\Http\Controllers\ReelController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
@@ -331,6 +332,8 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
 
     Route::get('/perference/{target}/{targetId}', [ContentPerferenceController::class, 'index'])->whereNumber('targetId');
     Route::post('/perference/{action}', [ContentPerferenceController::class, 'perference']);
+
+    Route::get('/analytics/profile', [ProfileAnalyticsController::class, 'show']);
 });
 
 Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status'])->prefix('admin')->group(function () {

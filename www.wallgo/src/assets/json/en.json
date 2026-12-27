@@ -44,7 +44,10 @@
     "previousMedia": "Previous item",
     "nextMedia": "Next item",
     "wait": "Wait a few seconds...",
-    "toPage": "to {{name}}"
+    "toPage": "to {{name}}",
+    "analytics":"Analytics",
+    "loadAnalytic":"Your analytics could not be loaded.",
+    "tryAgain":"Try again later"
   },
   "adminNavigation": {
     "label": "Admin navigation",

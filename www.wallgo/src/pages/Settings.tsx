@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
-import { Bell, ChevronRight, Globe, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User } from 'lucide-react'
+import { Bell, ChartArea, ChevronRight, Globe, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User } from 'lucide-react'
 import { useAuth } from '../hooks/AuthProvider'
 import toast from 'react-hot-toast'
 import { Link, useNavigate } from 'react-router-dom'
@@ -201,6 +201,15 @@ export const Settings = () => {
                 }`}
             >
               <span className="flex items-center gap-3"><Globe className="w-4 h-4" /> {t('common.brandName')}</span>
+              <ChevronRight className="w-4 h-4 opacity-60" />
+            </button>
+            
+            <button
+              onClick={() => navigate('/analytics')}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition cursor-pointer ${activeTab === 'wallgo' ? 'bg-[var(--special-purple)] text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                }`}
+            >
+              <span className="flex items-center gap-3"><ChartArea className="w-4 h-4" /> {t('common.analytics')}</span>
               <ChevronRight className="w-4 h-4 opacity-60" />
             </button>
           </div>

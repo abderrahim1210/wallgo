@@ -44,7 +44,10 @@
     "previousMedia": "العنصر السابق",
     "nextMedia": "العنصر التالي",
     "wait": "انتظر بضع ثوانٍ...",
-    "toPage": "لصفحة {{name}}"
+    "toPage": "لصفحة {{name}}",
+    "analytics":"الإحصائيات",
+    "loadAnalytic":"تعذَّر تحميل تحليلاتك.",
+    "tryAgain":"أعد المحاولة لاحقا"
   },
   "adminNavigation": {
     "label": "قائمة الإدارة",

@@ -36,6 +36,7 @@ import { AdminReportsPage } from '../pages/AdminReportsPage'
 import { AdminUsersPage } from '../pages/AdminUsersPage'
 import { useAuth } from '../hooks/AuthProvider'
 import Spinner from '../templates/Spinner'
+import Analytics from '../pages/Analytics'
 
 const AdminOnlyRoute = ({ children }: { children: ReactNode }) => {
     const { user, loading } = useAuth()!;
@@ -99,6 +100,7 @@ export const AppRoutes = () => {
             <Route path='/admin/stats' element={<AdminOnlyRoute><AdminStatsPage /></AdminOnlyRoute>} />
             <Route path='/admin/reports' element={<AdminOnlyRoute><AdminReportsPage /></AdminOnlyRoute>} />
             <Route path='/admin/users' element={<AdminOnlyRoute><AdminUsersPage /></AdminOnlyRoute>} />
+            <Route path='/analytics' element={<Analytics />} />
         </Routes>
     )
 }
