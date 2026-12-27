@@ -6,7 +6,7 @@ import { api } from '../services/api';
 import { MainLayout } from '../layouts/MainLayout';
 import { Helmet } from 'react-helmet-async';
 import { t } from 'i18next';
-import { FaChartArea, FaChartLine } from 'react-icons/fa';
+import { FaChartLine } from 'react-icons/fa';
 import i18n from '../config/i18n';
 import moment from 'moment';
 
