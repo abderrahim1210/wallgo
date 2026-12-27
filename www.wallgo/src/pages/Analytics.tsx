@@ -7,6 +7,8 @@ import { MainLayout } from '../layouts/MainLayout';
 import { Helmet } from 'react-helmet-async';
 import { t } from 'i18next';
 import { FaChartArea, FaChartLine } from 'react-icons/fa';
+import i18n from '../config/i18n';
+import moment from 'moment';
 
 const VIOLET = '#7571ff';
 const RED = '#ff3b47';
@@ -14,10 +16,10 @@ const TEAL = '#10b981';
 const COLORS = [VIOLET, TEAL, '#f59e0b'];
 
 const STATS = [
-    { key: 'views', label: 'Profile views', icon: Eye, tone: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-950/50' },
-    { key: 'posts', label: 'Posts', icon: FileText, tone: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/50' },
-    { key: 'likes', label: 'Likes', icon: Heart, tone: 'text-red-500 bg-red-50 dark:bg-red-950/50' },
-    { key: 'comments', label: 'Comments', icon: MessageCircle, tone: 'text-amber-500 bg-amber-50 dark:bg-amber-950/50' },
+    { key: 'views', label: t('common.profileViews'), icon: Eye, tone: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-950/50' },
+    { key: 'posts', label: t('common.posts'), icon: FileText, tone: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/50' },
+    { key: 'likes', label: t('common.likes'), icon: Heart, tone: 'text-red-500 bg-red-50 dark:bg-red-950/50' },
+    { key: 'comments', label: t('common.comments'), icon: MessageCircle, tone: 'text-amber-500 bg-amber-50 dark:bg-amber-950/50' },
 ] as const;
 
 const card = 'rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm';
@@ -31,6 +33,14 @@ const tooltip = {
     cursor: { fill: '#7571ff14' },
 };
 const axis = { tick: { fontSize: 11, fill: '#9ca3af' }, axisLine: false, tickLine: false };
+
+const formatMonth = (value: string) => {
+    const lang = i18n.language.startsWith('ar') ? 'ar-ma' : i18n.language.slice(0, 2);
+    return moment(value, 'YYYY-MM').locale(lang).format('MMM YYYY');
+};
+
+const formatNumber = (value: number) =>
+    new Intl.NumberFormat(i18n.language.startsWith('ar') ? 'ar-EG' : i18n.language).format(value);
 
 const Card = ({ title, children }: { title: string; children: ReactElement }) => (
     <section className={`${card} p-5`}>
@@ -91,7 +101,7 @@ export default function Analytics() {
                     <div className={page}>
                         <div className={`${card} max-w-md mx-auto mt-10 p-6 text-center space-y-3 dark:text-white`}>
                             <p className="text-sm">{t('common.loadAnalytic')}</p>
-                            <button onClick={() => refetch()} className="rounded-xl bg-[#7571ff] text-white text-sm font-bold px-5 py-2 cursor-pointer">
+                            <button onClick={() => refetch()} className="rounded-xl bg-[var('--special-purple')] text-white text-sm font-bold px-5 py-2 cursor-pointer">
                                 {t('common.tryAgain')}
                             </button>
                         </div>
@@ -100,8 +110,11 @@ export default function Analytics() {
                     <>
                         <div className={page}>
                             <div className={wrap}>
-                                <div className='flex justify-start items-center'>
+                                <div className='flex justify-start flex-col'>
                                     <h1 className='font-bold text-3xl flex items-center gap-2'><FaChartLine className='w-8 h-8 text-[var(--special-purple)]' /> {t('common.analytics')}</h1>
+                                    <p className="mt-2 max-w-xl text-sm text-gray-500 dark:text-gray-400">
+                                        {t('common.analyticsText')}
+                                    </p>
                                 </div>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                                     {STATS.map(({ key, label, icon: Icon, tone }) => (
@@ -115,23 +128,23 @@ export default function Analytics() {
                                     ))}
                                 </div>
 
-                                <Card title="Activity, last 6 months">
+                                <Card title={t('common.activity6months')}>
                                     <AreaChart data={data.monthly}>
                                         <CartesianGrid vertical={false} stroke="#9ca3af33" />
-                                        <XAxis dataKey="month" {...axis} />
+                                        <XAxis dataKey="month" {...axis} tickFormatter={formatMonth} {...axis} />
                                         <YAxis allowDecimals={false} width={30} {...axis} />
-                                        <Tooltip {...tooltip} />
+                                        <Tooltip {...tooltip} labelFormatter={(v) => formatMonth(String(v))} />
                                         <Legend iconType="circle" />
-                                        <Area type="monotone" dataKey="posts" stroke={VIOLET} strokeWidth={2.5} fill={VIOLET} fillOpacity={0.15} />
-                                        <Area type="monotone" dataKey="likes" stroke={RED} strokeWidth={2.5} fill={RED} fillOpacity={0.08} />
-                                        <Area type="monotone" dataKey="comments" stroke={TEAL} strokeWidth={2.5} fill={TEAL} fillOpacity={0.08} />
+                                        <Area type="monotone" dataKey={t('common.posts')} stroke={VIOLET} strokeWidth={2.5} fill={VIOLET} fillOpacity={0.15} />
+                                        <Area type="monotone" dataKey={t('common.likes')} stroke={RED} strokeWidth={2.5} fill={RED} fillOpacity={0.08} />
+                                        <Area type="monotone" dataKey={t('common.comments')} stroke={TEAL} strokeWidth={2.5} fill={TEAL} fillOpacity={0.08} />
                                     </AreaChart>
                                 </Card>
 
                                 <div className="grid md:grid-cols-2 gap-4">
-                                    <Card title="Post types">
+                                    <Card title={t('common.postTypes')}>
                                         <PieChart>
-                                            <Pie data={data.types} dataKey="value" nameKey="name" innerRadius={60} outerRadius={90} paddingAngle={4} cornerRadius={8} stroke="none">
+                                            <Pie data={data.types} dataKey="value" nameKey={(d: { name: string }) => t(`common.${d.name}`)} innerRadius={60} outerRadius={90} paddingAngle={4} cornerRadius={8} stroke="none">
                                                 {data.types.map((_: unknown, i: number) => (
                                                     <Cell key={i} fill={COLORS[i % COLORS.length]} />
                                                 ))}
@@ -140,14 +153,14 @@ export default function Analytics() {
                                             <Legend iconType="circle" />
                                         </PieChart>
                                     </Card>
-                                    <Card title="Top 5 posts">
+                                    <Card title={t('common.top5posts')}>
                                         <BarChart data={data.top} layout="vertical">
-                                            <XAxis type="number" allowDecimals={false} {...axis} />
+                                            <XAxis type="number" tickFormatter={formatNumber} allowDecimals={false} {...axis} />
                                             <YAxis type="category" dataKey="name" width={110} {...axis} />
                                             <Tooltip {...tooltip} />
                                             <Legend iconType="circle" />
-                                            <Bar dataKey="likes" stackId="a" fill={VIOLET} barSize={14} />
-                                            <Bar dataKey="comments" stackId="a" fill={TEAL} radius={[0, 8, 8, 0]} barSize={14} />
+                                            <Bar dataKey={t('common.likes')} stackId="a" fill={VIOLET} barSize={14} />
+                                            <Bar dataKey={t('common.comments')} stackId="a" fill={TEAL} radius={[0, 8, 8, 0]} barSize={14} />
                                         </BarChart>
                                     </Card>
                                 </div>

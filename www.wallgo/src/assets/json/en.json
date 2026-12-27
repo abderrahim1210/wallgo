@@ -47,7 +47,17 @@
     "toPage": "to {{name}}",
     "analytics":"Analytics",
     "loadAnalytic":"Your analytics could not be loaded.",
-    "tryAgain":"Try again later"
+    "tryAgain":"Try again later",
+    "analyticsText":"See how people interact with your profile and posts, and which ones get the most attention.",
+    "posts":"Posts",
+    "likes":"Likes",
+    "comments":"Comments",
+    "top5posts":"Top 5 posts",
+    "postTypes":"Post types",
+    "activity6months":"Activity, last 6 months",
+    "text":"Text",
+    "video":"Video",
+    "profileViews":"Profile Views"
   },
   "adminNavigation": {
     "label": "Admin navigation",
