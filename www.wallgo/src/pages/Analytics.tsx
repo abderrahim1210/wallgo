@@ -116,8 +116,8 @@ export default function Analytics() {
                             <div className={wrap}>
                                 <div className='flex justify-start flex-col'>
                                     <h1 className='font-bold text-3xl flex items-center gap-2'><FaChartLine className='w-8 h-8 text-[var(--special-purple)]' /> {t('common.analytics')}</h1>
-                                    <p className="mt-2 max-w-xl text-sm text-gray-500 dark:text-gray-400">
-                                        {t('common.analyticsText')}
+                                    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                        {t(id ? 'pageSettings.analyticsText' : 'common.analyticsText')}
                                     </p>
                                 </div>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -139,9 +139,9 @@ export default function Analytics() {
                                         <YAxis allowDecimals={false} width={30} {...axis} />
                                         <Tooltip {...tooltip} labelFormatter={(v) => formatMonth(String(v))} />
                                         <Legend iconType="circle" />
-                                        <Area type="monotone" dataKey={t('common.posts')} stroke={VIOLET} strokeWidth={2.5} fill={VIOLET} fillOpacity={0.15} />
-                                        <Area type="monotone" dataKey={t('common.likes')} stroke={RED} strokeWidth={2.5} fill={RED} fillOpacity={0.08} />
-                                        <Area type="monotone" dataKey={t('common.comments')} stroke={TEAL} strokeWidth={2.5} fill={TEAL} fillOpacity={0.08} />
+                                        <Area type="monotone" dataKey="posts" name={t('common.posts')} stroke={VIOLET} strokeWidth={2.5} fill={VIOLET} fillOpacity={0.15} />
+                                        <Area type="monotone" dataKey="likes" name={t('common.likes')} stroke={RED} strokeWidth={2.5} fill={RED} fillOpacity={0.08} />
+                                        <Area type="monotone" dataKey="comments" name={t('common.comments')} stroke={TEAL} strokeWidth={2.5} fill={TEAL} fillOpacity={0.08} />
                                     </AreaChart>
                                 </Card>
 
@@ -163,8 +163,8 @@ export default function Analytics() {
                                             <YAxis type="category" dataKey="name" width={110} {...axis} />
                                             <Tooltip {...tooltip} />
                                             <Legend iconType="circle" />
-                                            <Bar dataKey={t('common.likes')} stackId="a" fill={VIOLET} barSize={14} />
-                                            <Bar dataKey={t('common.comments')} stackId="a" fill={TEAL} radius={[0, 8, 8, 0]} barSize={14} />
+                                            <Bar dataKey="likes" name={t('common.likes')} stackId="a" fill={VIOLET} barSize={14} />
+                                            <Bar dataKey="comments" name={t('common.comments')} stackId="a" fill={TEAL} radius={[0, 8, 8, 0]} barSize={14} />
                                         </BarChart>
                                     </Card>
                                 </div>
