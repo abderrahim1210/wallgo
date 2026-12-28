@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
-import { Bell, ChartArea, ChevronRight, Globe, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User } from 'lucide-react'
+import { Bell, ChartArea, ChevronRight, Globe, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User, UserX } from 'lucide-react'
 import { useAuth } from '../hooks/AuthProvider'
 import toast from 'react-hot-toast'
 import { Link, useNavigate } from 'react-router-dom'
-import { api } from '../services/api'
+import { api, isAxiosError } from '../services/api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
 import { clearUserCache } from '../services/queryClient'
+import Swal from 'sweetalert2'
 
 export const Settings = () => {
   const queryClient = useQueryClient();
@@ -139,6 +140,43 @@ export const Settings = () => {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
   }
+
+  const handleDeleteAccount = async () => {
+    const result = await Swal.fire({
+      title: t('common.deleteAccount'),
+      text: t('common.confirmDeleteAccount'),
+      icon: 'warning',
+      input: 'password',
+      inputPlaceholder: t('common.password'),
+      inputAttributes: { autocomplete: 'current-password' },
+      showCancelButton: true,
+      confirmButtonText: t('feed.yesDelete'),
+      confirmButtonColor: '#dc2626',
+      cancelButtonText: t('feed.cancel'),
+      showLoaderOnConfirm: true,
+      allowOutsideClick: () => !Swal.isLoading(),
+      preConfirm: async (password: string) => {
+        if (!password) {
+          Swal.showValidationMessage(t('common.passwordRequired'));
+          return false;
+        }
+        try {
+          await api.delete('/account', { data: { password } });
+          return true;
+        } catch (err) {
+          const message = isAxiosError(err) ? err.response?.data?.message : null;
+          Swal.showValidationMessage(message ?? t('common.deleteAccountFailed'));
+          return false;
+        }
+      },
+    });
+
+    if (result.isConfirmed) {
+      clearUserCache();
+      queryClient.setQueryData(['user'], null);
+      navigate('/account/login');
+    }
+  };
   return (
     <MainLayout>
       <Helmet>
@@ -203,7 +241,7 @@ export const Settings = () => {
               <span className="flex items-center gap-3"><Globe className="w-4 h-4" /> {t('common.brandName')}</span>
               <ChevronRight className="w-4 h-4 opacity-60" />
             </button>
-            
+
             <button
               onClick={() => navigate('/analytics')}
               className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition cursor-pointer ${activeTab === 'wallgo' ? 'bg-[var(--special-purple)] text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -243,6 +281,10 @@ export const Settings = () => {
                     <button onClick={handleLogOut} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl font-semibold text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all duration-200 cursor-pointer">
                       <LogOut className="w-5 h-5 flex-shrink-0" />
                       <span>{t('common.logout')}</span>
+                    </button>
+                    <button onClick={handleDeleteAccount} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl font-semibold text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all duration-200 cursor-pointer">
+                      <UserX className="w-5 h-5 flex-shrink-0" />
+                      <span>{t('common.deleteAccount')}</span>
                     </button>
                   </div>
                 </div>

@@ -166,8 +166,14 @@ class CloudinaryActions extends Controller
 
     private function isReferenced(string $url): bool
     {
+        $db = \Illuminate\Support\Facades\DB::class;
+
         return User::where('avatar_url', $url)->orWhere('banner_url', $url)->exists()
             || Page::where('logo_url', $url)->orWhere('banner_url', $url)->exists()
-            || Group::where('logo_url', $url)->orWhere('banner_url', $url)->exists();
+            || Group::where('logo_url', $url)->orWhere('banner_url', $url)->exists()
+            || $db::table('posts')->where('media_url', $url)->exists()
+            || $db::table('reels')->where('video_url', $url)->exists()
+            || $db::table('stories')->where('media_url', $url)->exists()
+            || $db::table('message_attachments')->where('media_url', $url)->exists();
     }
 }

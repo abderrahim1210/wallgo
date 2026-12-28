@@ -57,7 +57,10 @@
     "activity6months":"Activity, last 6 months",
     "text":"Text",
     "video":"Video",
-    "profileViews":"Profile Views"
+    "password":"Your password",
+    "profileViews":"Profile Views",
+    "deleteAccount":"Delete Account",
+    "confirmDeleteAccount":"Are you sure to delete your account ?"
   },
   "adminNavigation": {
     "label": "Admin navigation",

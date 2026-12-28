@@ -57,7 +57,10 @@
     "activity6months":"النشاط، الأشهر الستة الماضية",
     "text":"نص",
     "video":"فيديو",
-    "profileViews":"مشاهدات الملف الشخصي"
+    "profileViews":"مشاهدات الملف الشخصي",
+    "password":"أدخل كلمة السر",
+    "deleteAccount":"حذف الحساب",
+    "confirmDeleteAccount":"هل انت متأكد لحذف حسابك ؟"
   },
   "adminNavigation": {
     "label": "قائمة الإدارة",

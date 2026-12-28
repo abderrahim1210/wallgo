@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -326,6 +327,8 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
 
     Route::get('/perference/{target}/{targetId}', [ContentPerferenceController::class, 'index'])->whereNumber('targetId');
     Route::post('/perference/{action}', [ContentPerferenceController::class, 'perference']);
+
+    Route::delete('/account', [AccountController::class, 'destroy']);
 });
 
 Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status'])->prefix('admin')->group(function () {
