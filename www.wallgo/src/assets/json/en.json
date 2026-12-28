@@ -58,6 +58,7 @@
     "text":"Text",
     "video":"Video",
     "password":"Your password",
+    "passwordRequired":"Password required",
     "profileViews":"Profile Views",
     "deleteAccount":"Delete Account",
     "deleteAccountFailed":"Failed to delete account",

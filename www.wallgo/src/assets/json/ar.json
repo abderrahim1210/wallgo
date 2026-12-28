@@ -59,6 +59,7 @@
     "video":"فيديو",
     "profileViews":"مشاهدات الملف الشخصي",
     "password":"أدخل كلمة السر",
+    "passwordRequired":"كلمة السر ضرورية",
     "deleteAccount":"حذف الحساب",
     "deactiveAccount":"إلغاء تفعيل الحساب",
     "deleteAccountFailed":"خطأ أثناء حذف الحساب",
