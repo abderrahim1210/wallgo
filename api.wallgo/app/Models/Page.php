@@ -14,6 +14,7 @@ class Page extends Model
         'logo_url',
         'banner_url',
         'category',
+        'impressions_count',
     ];
 
     public function reports()

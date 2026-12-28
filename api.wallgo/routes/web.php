@@ -66,41 +66,6 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
 
     Route::post('/settings', [Settings::class, 'update']);
 
-    Route::post('/posts/create', [Post::class, 'create']);
-
-    Route::put('/posts/{id}/update', [Post::class, 'update']);
-
-    Route::get('/posts', [Post::class, 'index']);
-
-    Route::get('/post/{id}', function ($id) {
-        if (empty($id)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Post id required'
-            ]);
-        }
-        try {
-            $post = ModelsPost::with('user')->findOrFail($id);
-            if (!$post->user?->canBeViewedBy(Auth::user())) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Post not found.',
-                ], 404);
-            }
-            return response()->json([
-                'success' => true,
-                'post' => $post
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed : ' . $e->getMessage()
-            ]);
-        }
-    });
-
-    Route::delete('/posts/{id}', [Post::class, 'destroy']);
-
     Route::post('/send_report', [ReportController::class, 'send']);
 
     Route::get('/get_suggested_users', [GetUsers::class, 'get']);
@@ -121,27 +86,10 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
 
     Route::post('/add_like', [ControllersLike::class, 'create']);
 
-    Route::get('/comments/{type?}/{id}', [CommentController::class, 'index']);
-
-    Route::post('/comments/create', [CommentController::class, 'create']);
-
     Route::get('/my_posts', [GetUser::class, 'getPosts']);
 
     Route::get('/get_posts/{id?}', [GetUser::class, 'getPosts']);
     Route::get('/get_reels/{id?}', [GetUser::class, 'getReels']);
-
-    Route::get('/pages', [PageController::class, 'index']);
-
-    Route::get('/groups', [GroupController::class, 'index']);
-
-    Route::post('/pages/create', [PageController::class, 'store']);
-
-    Route::post('/groups/create', [GroupController::class, 'store']);
-
-    Route::put('/pages/{id}', [UpdatePageGroup::class, 'update']);
-    Route::put('/groups/{id}', [UpdatePageGroup::class, 'update']);
-
-    Route::post('/pages/follow', [PageController::class, 'follow']);
 
     Route::get('/get_my_pages', function () {
         $user_id = Auth::id();
@@ -160,10 +108,6 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
             'groups' => $groups
         ]);
     });
-
-    Route::delete('/pages/{id}', [PageController::class, 'destroy']);
-
-    Route::delete('/groups/{id}', [GroupController::class, 'destroy']);
 
     Route::get('/post_preview/{id}', function ($id) {
         if (!$id) {
@@ -201,13 +145,46 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
         }
     });
 
-    Route::post('/post/save', [BookmarkController::class, 'save']);
-
-    Route::get('/posts/saved', [BookmarkController::class, 'index']);
-
-    Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
-
     Route::get('/search', [SearchController::class, 'search']);
+
+    Route::prefix('/posts')->group(function () {
+        Route::get('/', [Post::class, 'index']);
+        Route::get('/saved', [BookmarkController::class, 'index']);
+        Route::post('/create', [Post::class, 'create']);
+        Route::post('/{id}/view', [Post::class, 'incrementViews']);
+        Route::put('/{id}/update', [Post::class, 'update']);
+        Route::delete('/{id}', [Post::class, 'destroy']);
+    });
+
+    Route::prefix('/post')->group(function () {
+        Route::get('/{id}', function ($id) {
+            if (empty($id)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Post id required'
+                ]);
+            }
+            try {
+                $post = ModelsPost::with('user')->findOrFail($id);
+                if (!$post->user?->canBeViewedBy(Auth::user())) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Post not found.',
+                    ], 404);
+                }
+                return response()->json([
+                    'success' => true,
+                    'post' => $post
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed : ' . $e->getMessage()
+                ]);
+            }
+        });
+        Route::post('/save', [BookmarkController::class, 'save']);
+    });
 
     Route::prefix('/reels')->group(function () {
         Route::post('/create', [ReelController::class, 'create']);
@@ -219,6 +196,62 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
         Route::post('/{id}/view', [ReelController::class, 'incrementViews']);
     });
 
+    Route::prefix('/groups')->group(function () {
+        Route::get('/', [GroupController::class, 'index']);
+        Route::get('/requests', [GroupController::class, 'requests']);
+        Route::get('/{group_id}/followers', [GroupController::class, 'followers']);
+        Route::post('/create', [GroupController::class, 'store']);
+        Route::put('/{id}', [UpdatePageGroup::class, 'update']);
+        Route::delete('/{id}', [GroupController::class, 'destroy']);
+        Route::delete('/{group_id}/{post_id}', [GroupController::class, 'deletePost']);
+        Route::delete('/delete_reel/{id}/{reel_id}/{type}', [GroupController::class, 'deleteReel']);
+        Route::delete('/{group_id}/remove_member/{user_id}', [GroupController::class, 'removeMember']);
+    });
+
+    Route::prefix('/pages')->group(function () {
+        Route::get('/', [PageController::class, 'index']);
+        Route::get('/{page_id}/followers', [PageController::class, 'followers']);
+        Route::post('/create', [PageController::class, 'store']);
+        Route::post('/follow', [PageController::class, 'follow']);
+        Route::put('/{id}', [UpdatePageGroup::class, 'update']);
+        Route::delete('/{id}', [PageController::class, 'destroy']);
+        Route::delete('/{page_id}/remove_member/{user_id}', [PageController::class, 'removeMember']);
+        Route::delete('/delete_comment/{page_id}/{comment_id}', [PageController::class, 'deleteComment']);
+    });
+
+    Route::prefix('/notifications')->group(function () {
+        Route::get('/', [NotificationController::class, 'index']);
+        Route::get('/all', [NotificationController::class, 'all']);
+        Route::get('/noread', [NotificationController::class, 'not_read']);
+        Route::post('/is_read/{type?}', [NotificationController::class, 'mark_as_read']);
+        Route::get('/not_read', function () {
+            if (!Auth::check()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User unauthorized'
+                ], 401);
+            }
+
+            $user_id = Auth::id();
+            $notifications = Notification::where('notifiable_id', $user_id)->whereNull('read_at')->count();
+            return response()->json([
+                'success' => true,
+                'notifications' => $notifications
+            ]);
+        });
+    });
+
+    Route::prefix('/analytics')->group(function () {
+        Route::get('/profile', [ProfileAnalyticsController::class, 'show']);
+        Route::get('/pages/{page}', [ProfileAnalyticsController::class, 'page']);
+    });
+
+    Route::prefix('/comments')->group(function () {
+        Route::get('/{type?}/{id}', [CommentController::class, 'index']);
+        Route::post('/create', [CommentController::class, 'create']);
+        Route::delete('/{id}', [CommentController::class, 'destroy']);
+    });
+
     Route::get('/searches', function () {
         $results = Search::where('searchs_count', '>=', 100)->limit(3)->get();
         return response()->json([
@@ -227,55 +260,15 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
         ]);
     });
 
-    Route::get('/notifications', [NotificationController::class, 'index']);
-
-    Route::get('/notifications/all', [NotificationController::class, 'all']);
-
-    Route::post('/notifications/is_read/{type?}', [NotificationController::class, 'mark_as_read']);
-
     Route::get('/check_follow_group', [GroupController::class, 'checkFollow']);
 
     Route::post('/send_request', [GroupController::class, 'send_req']);
 
-    Route::get('/groups/requests', [GroupController::class, 'requests']);
-
     Route::post('/request/change_status', [GroupController::class, 'changeStatus']);
-
-    Route::get('/notifications/not_read', function () {
-        if (!Auth::check()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User unauthorized'
-            ], 401);
-        }
-
-        $user_id = Auth::id();
-        $notifications = Notification::where('notifiable_id', $user_id)->whereNull('read_at')->count();
-        return response()->json([
-            'success' => true,
-            'notifications' => $notifications
-        ]);
-    });
-
-    Route::get('/notifications/noread', [NotificationController::class, 'not_read']);
-
-    Route::delete('/groups/{group_id}/remove_member/{user_id}', [GroupController::class, 'removeMember']);
-    Route::delete('/pages/{page_id}/remove_member/{user_id}', [PageController::class, 'removeMember']);
-
-    Route::get('/groups/{group_id}/followers', [GroupController::class, 'followers']);
-    Route::get('/pages/{page_id}/followers', [PageController::class, 'followers']);
-
-    Route::delete('/groups/{group_id}/{post_id}', [GroupController::class, 'deletePost']);
-
-    Route::delete('/groups/delete_reel/{id}/{reel_id}/{type}', [GroupController::class, 'deleteReel']);
-
-    Route::delete('/pages/delete_comment/{page_id}/{comment_id}', [PageController::class, 'deleteComment']);
 
     Route::get('/last_searches', [SearchController::class, 'get_searches']);
 
     Route::delete('/searches/{id}', [SearchController::class, 'deleteTerm']);
-
-    Route::post('/posts/{id}/view', [Post::class, 'incrementViews']);
 
     Route::post('/profiles/{id}/view', [GetUser::class, 'incrementViews']);
 
@@ -332,9 +325,6 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
 
     Route::get('/perference/{target}/{targetId}', [ContentPerferenceController::class, 'index'])->whereNumber('targetId');
     Route::post('/perference/{action}', [ContentPerferenceController::class, 'perference']);
-
-    Route::get('/analytics/profile', [ProfileAnalyticsController::class, 'show']);
-    Route::get('/analytics/pages/{page}', [ProfileAnalyticsController::class, 'page']);
 });
 
 Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status'])->prefix('admin')->group(function () {
@@ -355,15 +345,12 @@ Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
 
 Route::post('/reset_password', [NewPasswordController::class, 'store']);
 
+Route::get('/groups/{id}', [GroupController::class, 'show']);
 Route::get('/pages/{id}', [PageController::class, 'show']);
 
-Route::get('/groups/{id}', [GroupController::class, 'show']);
-
 Route::get('/groups/{id}/posts', [GroupController::class, 'posts']);
-
+Route::get('/groups/{id}/reels', [GroupController::class, 'reels']);
 Route::get('/pages/{id}/posts', [PageController::class, 'posts']);
 Route::get('/pages/{id}/reels', [PageController::class, 'reels']);
-
-Route::get('/groups/{id}/reels', [GroupController::class, 'reels']);
 
 require __DIR__ . '/auth.php';
