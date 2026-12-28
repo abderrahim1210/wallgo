@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
 import { clearUserCache } from '../services/queryClient'
 import Swal from 'sweetalert2'
+import { goAlert } from '../assets/scripts/alert'
 
 export const Settings = () => {
   const queryClient = useQueryClient();
@@ -178,31 +179,24 @@ export const Settings = () => {
     }
   };
   const handleDeactivateAccount = async () => {
-    const result = await Swal.fire({
+    const result = await goAlert.fire({
       title: t('common.deactiveAccount'),
       text: t('common.confirmDeactiveAccount'),
       icon: 'warning',
       input: 'password',
-      inputPlaceholder: t('common.password'),
-      inputAttributes: { autocomplete: 'current-password' },
-      showCancelButton: true,
-      confirmButtonText: t('common.deactive'),
-      confirmButtonColor: '#dc2626',
-      cancelButtonText: t('feed.cancel'),
-      showLoaderOnConfirm: true,
-      allowOutsideClick: () => !Swal.isLoading(),
+      placeholder: t('common.password'),
+      showCancel: true,
+      confirmText: t('common.deactive'),
+      confirmColor: '#dc2626',
+      cancelText: t('feed.cancel'),
       preConfirm: async (password: string) => {
-        if (!password) {
-          Swal.showValidationMessage(t('common.passwordRequired'));
-          return false;
-        }
+        if (!password) throw new Error(t('common.passwordRequired'));
+
         try {
-          await api.post('/account/deactivate', { password: password }, { withCredentials: true, withXSRFToken: true });
-          return true;
+          await api.post('/account/deactivate', { password });
         } catch (err) {
           const message = isAxiosError(err) ? err.response?.data?.message : null;
-          Swal.showValidationMessage(message ?? t('common.deactiveAccountFailed'));
-          return false;
+          throw new Error(message ?? t('common.deactiveAccountFailed'));
         }
       },
     });
@@ -210,7 +204,7 @@ export const Settings = () => {
     if (result.isConfirmed) {
       clearUserCache();
       queryClient.setQueryData(['user'], null);
-      navigate('/account/login');
+      navigate('/login');
     }
   };
   return (

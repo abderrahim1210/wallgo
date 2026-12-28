@@ -49,5 +49,8 @@ class Comment extends Model
                 $r->delete();
             }
         });
+
+        static::addGlobalScope('activeAuthor', fn($q) =>
+        $q->whereHas('user', fn($u) => $u->whereNull('deactivated_at')));
     }
 }
