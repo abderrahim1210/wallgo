@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Group;
 use App\Models\GroupQuestion;
 use App\Models\Page;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class UpdatePageGroup extends Controller
 {
@@ -137,5 +139,21 @@ class UpdatePageGroup extends Controller
                 'message' => 'Failed : ' . $e->getMessage()
             ]);
         }
+    }
+
+    public function incrementView(int $id): JsonResponse
+    {
+        $page = Page::findOrFail($id);
+        $userId = Auth::id();
+
+        if (!$userId || (int) $page->owner_id === (int) $userId) {
+            return response()->json(['success' => false]);
+        }
+
+        if (Cache::add("page_view:{$page->id}:{$userId}", 1, now()->addDay())) {
+            $page->increment('views_count');
+        }
+
+        return response()->json(['success' => true]);
     }
 }

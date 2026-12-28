@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { MainLayout } from '../layouts/MainLayout';
 import { PostGrid } from '../templates/PostGrid';
@@ -174,6 +174,40 @@ export const PageProfile = () => {
         enabled: Boolean(page?.id),
     });
 
+    const pageRef = useRef<HTMLDivElement>(null);
+
+    const incrementView = async (pageId: number) => {
+        try {
+            await api.patch(`/pages/${pageId}/impression`, {}, { withCredentials: true, withXSRFToken: true })
+        } catch (error: any) {
+            console.error(error);
+        }
+    }
+
+    useEffect(() => {
+        const el = pageRef.current;
+        if (!el || !page?.id || user?.id === page.owner_id) return;
+
+        let timer: ReturnType<typeof setTimeout> | undefined;
+
+        const observer = new IntersectionObserver(([entry]) => {
+            clearTimeout(timer);
+            if (entry.isIntersecting) {
+                timer = setTimeout(() => {
+                    incrementView(page.id);
+                    observer.disconnect();
+                }, 1500);
+            }
+        }, { threshold: 0.2 });
+
+        observer.observe(el);
+
+        return () => {
+            clearTimeout(timer);
+            observer.disconnect();
+        };
+    }, [page?.id, pageLoading]);
+
     if (!id) return <p>{t('profile.page_not_found')}</p>;
 
     return (
@@ -230,7 +264,7 @@ export const PageProfile = () => {
                         <ErrorPage error={pageQueryError} />
                     </div>
                 ) : (
-                    <div className="max-w-4xl mx-auto px-4 py-6">
+                    <div className="max-w-4xl mx-auto px-4 py-6" ref={pageRef}>
                         <div className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
                             <div className="h-48 w-full bg-gray-200 dark:bg-gray-700 relative">
                                 <Gallery items={[{ src: page?.banner_url ?? '/backgrounds/users_banner.svg', alt: page?.name ?? '' }]}>

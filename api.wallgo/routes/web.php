@@ -213,6 +213,7 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
         Route::get('/{page_id}/followers', [PageController::class, 'followers']);
         Route::post('/create', [PageController::class, 'store']);
         Route::post('/follow', [PageController::class, 'follow']);
+        Route::patch('/{id}/impression', [UpdatePageGroup::class, 'incrementView']);
         Route::put('/{id}', [UpdatePageGroup::class, 'update']);
         Route::delete('/{id}', [PageController::class, 'destroy']);
         Route::delete('/{page_id}/remove_member/{user_id}', [PageController::class, 'removeMember']);
