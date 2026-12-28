@@ -217,7 +217,7 @@ export const PageProfile = () => {
             </Helmet>
 
             {
-                show === 'pages' && (
+                show === `page-${page?.id}-settings` && (
                     <ModalTemplate show={show} closeModal={closeModal}>
                         <PageSettings page_id={page?.id} type='Page' />
                     </ModalTemplate>
@@ -319,7 +319,7 @@ export const PageProfile = () => {
                                                     items={createOptions}
                                                 />
                                                 <button
-                                                    onClick={() => openModal('pages')}
+                                                    onClick={() => openModal(`page-${page?.id}-settings`)}
                                                     className="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition shadow-sm cursor-pointer flex items-center justify-center"
                                                     title={t('profile.settings')}
                                                 >
