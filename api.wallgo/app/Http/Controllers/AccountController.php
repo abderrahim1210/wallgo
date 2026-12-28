@@ -60,4 +60,20 @@ class AccountController extends Controller
 
         return response()->json(['success' => true]);
     }
+
+    public function deactivate(Request $request)
+    {
+        $request->validate(['password' => ['required', 'current_password']]);
+
+        $request->user()->forceFill([
+            'deactivated_at' => now(),
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
+
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return response()->json(['success' => true]);
+    }
 }

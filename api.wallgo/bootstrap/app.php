@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'check.account.status' => \App\Http\Middleware\CheckAccountStatus::class,
+            'active' => \App\Http\Middleware\EnsureAccountActive::class,
         ]);
 
         $middleware->append([

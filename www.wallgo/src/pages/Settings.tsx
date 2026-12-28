@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
-import { Bell, ChartArea, ChevronRight, Globe, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User, UserX } from 'lucide-react'
+import { Bell, ChartArea, ChevronRight, Globe, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User, UserRoundMinus, UserX } from 'lucide-react'
 import { useAuth } from '../hooks/AuthProvider'
 import toast from 'react-hot-toast'
 import { Link, useNavigate } from 'react-router-dom'
@@ -161,11 +161,47 @@ export const Settings = () => {
           return false;
         }
         try {
-          await api.delete('/account', { data: { password } });
+          await api.delete('/account', { data: { password }, withCredentials: true, withXSRFToken: true });
           return true;
         } catch (err) {
           const message = isAxiosError(err) ? err.response?.data?.message : null;
           Swal.showValidationMessage(message ?? t('common.deleteAccountFailed'));
+          return false;
+        }
+      },
+    });
+
+    if (result.isConfirmed) {
+      clearUserCache();
+      queryClient.setQueryData(['user'], null);
+      navigate('/account/login');
+    }
+  };
+  const handleDeactivateAccount = async () => {
+    const result = await Swal.fire({
+      title: t('common.deactiveAccount'),
+      text: t('common.confirmDeactiveAccount'),
+      icon: 'warning',
+      input: 'password',
+      inputPlaceholder: t('common.password'),
+      inputAttributes: { autocomplete: 'current-password' },
+      showCancelButton: true,
+      confirmButtonText: t('common.deactive'),
+      confirmButtonColor: '#dc2626',
+      cancelButtonText: t('feed.cancel'),
+      showLoaderOnConfirm: true,
+      allowOutsideClick: () => !Swal.isLoading(),
+      preConfirm: async (password: string) => {
+        if (!password) {
+          Swal.showValidationMessage(t('common.passwordRequired'));
+          return false;
+        }
+        try {
+          await api.post('/account/deactivate', { password: password }, { withCredentials: true, withXSRFToken: true });
+          return true;
+        } catch (err) {
+          const message = isAxiosError(err) ? err.response?.data?.message : null;
+          Swal.showValidationMessage(message ?? t('common.deactiveAccountFailed'));
           return false;
         }
       },
@@ -281,6 +317,10 @@ export const Settings = () => {
                     <button onClick={handleLogOut} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl font-semibold text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all duration-200 cursor-pointer">
                       <LogOut className="w-5 h-5 flex-shrink-0" />
                       <span>{t('common.logout')}</span>
+                    </button>
+                    <button onClick={handleDeactivateAccount} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl font-semibold text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all duration-200 cursor-pointer">
+                      <UserRoundMinus className="w-5 h-5 flex-shrink-0" />
+                      <span>{t('common.deactiveAccount')}</span>
                     </button>
                     <button onClick={handleDeleteAccount} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl font-semibold text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all duration-200 cursor-pointer">
                       <UserX className="w-5 h-5 flex-shrink-0" />

@@ -60,7 +60,12 @@
     "profileViews":"مشاهدات الملف الشخصي",
     "password":"أدخل كلمة السر",
     "deleteAccount":"حذف الحساب",
-    "confirmDeleteAccount":"هل انت متأكد لحذف حسابك ؟"
+    "deactiveAccount":"إلغاء تفعيل الحساب",
+    "deleteAccountFailed":"خطأ أثناء حذف الحساب",
+    "deactiveAccountFailed":"خطأ أثناء إلغاء تفعيل الحساب",
+    "confirmDeleteAccount":"هل انت متأكد لحذف حسابك ؟",
+    "confirmDeactiveAccount":"هل انت متأكد لإلغاء تفعيل حسابك ؟",
+    "deactive":"نعم، ألغي تفعيله"
   },
   "adminNavigation": {
     "label": "قائمة الإدارة",

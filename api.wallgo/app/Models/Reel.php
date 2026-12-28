@@ -54,4 +54,10 @@ class Reel extends Model
     {
         return $this->hasMany(ReelViews::class);
     }
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('activeAuthor', fn($q) =>
+        $q->whereHas('user', fn($u) => $u->whereNull('deactivated_at')));
+    }
 }

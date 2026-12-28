@@ -60,7 +60,12 @@
     "password":"Your password",
     "profileViews":"Profile Views",
     "deleteAccount":"Delete Account",
-    "confirmDeleteAccount":"Are you sure to delete your account ?"
+    "deleteAccountFailed":"Failed to delete account",
+    "deactiveAccountFailed":"Failed to deactivate account",
+    "deactiveAccount":"Deactivate Account",
+    "confirmDeleteAccount":"Are you sure to delete your account ?",
+    "confirmDeactiveAccount":"Are you sure to deactivate your account ?",
+    "deactive":"yes, deactive"
   },
   "adminNavigation": {
     "label": "Admin navigation",

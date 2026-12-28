@@ -62,7 +62,7 @@ Route::get('/user', function () {
 
 Route::get('/get_user/{id?}', [GetUser::class, 'index']);
 
-Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
+Route::middleware(['auth:sanctum', 'check.account.status', 'active'])->group(function () {
     Route::post('/edit_profile', [EditProfile::class, 'edit']);
 
     Route::post('/settings', [Settings::class, 'update']);
@@ -329,9 +329,10 @@ Route::middleware(['auth:sanctum', 'check.account.status'])->group(function () {
     Route::post('/perference/{action}', [ContentPerferenceController::class, 'perference']);
 
     Route::delete('/account', [AccountController::class, 'destroy']);
+    Route::post('/account/deactivate', [AccountController::class, 'deactivate'])->middleware('throttle:5,1');
 });
 
-Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin,moderator', 'check.account.status', 'active'])->prefix('admin')->group(function () {
     Route::get('/stats', [AdminController::class, 'stats']);
 
     Route::get('/reports', [AdminController::class, 'reports']);
@@ -349,12 +350,13 @@ Route::post('/send_link_email', [ForgotPassword::class, 'send_link']);
 
 Route::post('/reset_password', [NewPasswordController::class, 'store']);
 
-Route::get('/groups/{id}', [GroupController::class, 'show']);
-Route::get('/pages/{id}', [PageController::class, 'show']);
+Route::middleware(['throttle:5,1'])->group(function () {
+    Route::get('/groups/{id}', [GroupController::class, 'show']);
+    Route::get('/pages/{id}', [PageController::class, 'show']);
 
-Route::get('/groups/{id}/posts', [GroupController::class, 'posts']);
-Route::get('/groups/{id}/reels', [GroupController::class, 'reels']);
-Route::get('/pages/{id}/posts', [PageController::class, 'posts']);
-Route::get('/pages/{id}/reels', [PageController::class, 'reels']);
-
+    Route::get('/groups/{id}/posts', [GroupController::class, 'posts']);
+    Route::get('/groups/{id}/reels', [GroupController::class, 'reels']);
+    Route::get('/pages/{id}/posts', [PageController::class, 'posts']);
+    Route::get('/pages/{id}/reels', [PageController::class, 'reels']);
+});
 require __DIR__ . '/auth.php';

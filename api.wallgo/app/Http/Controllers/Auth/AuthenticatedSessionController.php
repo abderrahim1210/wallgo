@@ -39,6 +39,10 @@ class AuthenticatedSessionController extends Controller
 
             $request->session()->regenerate();
 
+            if (Auth::user()->deactivated_at) {
+                Auth::user()->forceFill(['deactivated_at' => null])->save();
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Logged successfully'

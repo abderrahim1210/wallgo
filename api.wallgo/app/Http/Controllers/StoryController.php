@@ -19,7 +19,7 @@ class StoryController extends Controller
     {
         $user = $request->user();
 
-        $myStories = Story::with(['user:id,name,avatar_url'])
+        $myStories = Story::with(['user:id,username,name,avatar_url'])
             ->withExists([
                 'views as is_seen' => function ($q) use ($user) {
                     $q->where('viewer_id', $user->id);
@@ -31,7 +31,7 @@ class StoryController extends Controller
             ->orderBy('created_at', 'asc')
             ->get();
 
-        $friendsStories = Story::with(['user:id,name,avatar_url', 'page:id,name,logo_url'])
+        $friendsStories = Story::with(['user:id,username,name,avatar_url', 'page:id,name,logo_url'])
             ->withExists([
                 'views as is_seen' => function ($q) use ($user) {
                     $q->where('viewer_id', $user->id);

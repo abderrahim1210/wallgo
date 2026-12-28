@@ -47,4 +47,10 @@ class Story extends Model
     {
         return $this->belongsTo(Page::class);
     }
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('activeAuthor', fn($q) =>
+        $q->whereHas('user', fn($u) => $u->whereNull('deactivated_at')));
+    }
 }

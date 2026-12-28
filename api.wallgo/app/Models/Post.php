@@ -88,7 +88,6 @@ class Post extends Model
         return $this->morphMany(Bookmark::class, 'booktable');
     }
 
-
     public function getIsGroupOwnerAttribute()
     {
         if ($this->postable_type === \App\Models\Group::class && $this->relationLoaded('postable')) {
@@ -100,5 +99,11 @@ class Post extends Model
     public function postViews()
     {
         return $this->hasMany(PostView::class);
+    }
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('activeAuthor', fn($q) =>
+        $q->whereHas('user', fn($u) => $u->whereNull('deactivated_at')));
     }
 }
