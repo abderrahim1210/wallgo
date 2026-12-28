@@ -298,7 +298,7 @@ export const Messenger = () => {
     const activeChatId = activeChat?.id;
     const isBlocked = Boolean(activeChat?.user?.is_blocked);
     const activeChatPresence = activeChat
-        ? getPresenceInfo(activeChat.user.id, activeChat.user.last_seen_at)
+        ? getPresenceInfo(activeChat?.user?.id, activeChat?.user?.last_seen_at)
         : null;
 
     const navigate = useNavigate();
@@ -441,8 +441,8 @@ export const Messenger = () => {
         chat?.name?.toLowerCase().includes(term.toLowerCase())
         || chat?.latest_message?.content?.toLowerCase().includes(term.toLowerCase())
     );
-    const activeConversations = filteredConversations.filter((chat) => !chat.user.is_blocked);
-    const blockedConversations = filteredConversations.filter((chat) => chat.user.is_blocked);
+    const activeConversations = filteredConversations.filter((chat) => !chat.user?.is_blocked);
+    const blockedConversations = filteredConversations.filter((chat) => chat.user?.is_blocked);
 
     const handleUnblockChat = async () => {
         if (!activeChat?.user.is_blocked) return;
