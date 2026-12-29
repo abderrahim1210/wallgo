@@ -11,8 +11,7 @@ import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
 import { clearUserCache } from '../services/queryClient'
-import Swal from 'sweetalert2'
-import { goAlert } from '../assets/scripts/alert'
+import { goAlerts } from 'goalerts';
 
 export const Settings = () => {
   const queryClient = useQueryClient();
@@ -143,31 +142,24 @@ export const Settings = () => {
   }
 
   const handleDeleteAccount = async () => {
-    const result = await Swal.fire({
+    const result = await goAlerts.fire({
       title: t('common.deleteAccount'),
       text: t('common.confirmDeleteAccount'),
       icon: 'warning',
       input: 'password',
-      inputPlaceholder: t('common.password'),
-      inputAttributes: { autocomplete: 'current-password' },
-      showCancelButton: true,
-      confirmButtonText: t('feed.yesDelete'),
-      confirmButtonColor: '#dc2626',
-      cancelButtonText: t('feed.cancel'),
-      showLoaderOnConfirm: true,
-      allowOutsideClick: () => !Swal.isLoading(),
+      placeholder: t('common.password'),
+      showCancel: true,
+      confirmText: t('feed.yesDelete'),
+      confirmColor: '#dc2626',
+      cancelText: t('feed.cancel'),
       preConfirm: async (password: string) => {
-        if (!password) {
-          Swal.showValidationMessage(t('common.passwordRequired'));
-          return false;
-        }
+        if (!password) throw new Error(t('common.passwordRequired'));
         try {
           await api.delete('/account', { data: { password }, withCredentials: true, withXSRFToken: true });
           return true;
         } catch (err) {
           const message = isAxiosError(err) ? err.response?.data?.message : null;
-          Swal.showValidationMessage(message ?? t('common.deleteAccountFailed'));
-          return false;
+          throw new Error(message ?? t('common.deleteAccountFailed'));
         }
       },
     });
@@ -179,7 +171,7 @@ export const Settings = () => {
     }
   };
   const handleDeactivateAccount = async () => {
-    const result = await goAlert.fire({
+    const result = await goAlerts.fire({
       title: t('common.deactiveAccount'),
       text: t('common.confirmDeactiveAccount'),
       icon: 'warning',
@@ -204,7 +196,7 @@ export const Settings = () => {
     if (result.isConfirmed) {
       clearUserCache();
       queryClient.setQueryData(['user'], null);
-      navigate('/login');
+      navigate('/account/login');
     }
   };
   return (

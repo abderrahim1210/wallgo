@@ -2,7 +2,6 @@ import { Calendar, Check, CheckCheck, Flag, Pencil, Phone, PhoneCall, PhoneMisse
 import { DropdownMenu, type DropdownItem } from '../../templates/DropdownMenu';
 import { t } from 'i18next';
 import { useEffect, useState } from 'react';
-import Swal from 'sweetalert2';
 
 import { api } from '../../services/api';
 import toast from 'react-hot-toast';
@@ -17,6 +16,7 @@ import { DocumentMessage } from './DocumentMessage';
 import { VoiceMessage } from './VoiceMessage';
 import type { Call, CallType, DocumentAttachment, Story } from '../../types';
 import { useNavigate } from 'react-router-dom';
+import { goAlerts } from 'goalerts';
 
 function isDocumentAttachment(attachment: MessageAttachment): boolean {
     return attachment.type === 'document'
@@ -194,32 +194,33 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
 
     const handleDeleteMessage = async (id: number) => {
         if (!id) return;
-        Swal.fire({
+        goAlerts.fire({
             title: t('messenger.deleteMessage'),
             text: t('messenger.confirmDeleteMessage'),
             icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: t('feed.yesDelete'),
-            confirmButtonColor: '#7371FC',
-            cancelButtonText: t('feed.cancel')
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    const res = await api.delete(`/messages/${id}`, { withCredentials: true, withXSRFToken: true });
-                    if (res.data.success) {
-                        toast.success(t('messenger.messageDeleted'));
-                        queryClient.setQueryData<ChatMessage[]>(
-                            [`messages-${message.conversation_id}`],
-                            (currentMessages = []) => currentMessages.filter((m) => m.id !== id)
-                        );
-                        void queryClient.invalidateQueries({ queryKey: ['conversations'] });
-                    } else {
-                        toast.error(t('messenger.messageDeleteFailed'));
+            showCancel: true,
+            confirmText: t('feed.yesDelete'),
+            confirmColor: '#7371FC',
+            cancelText: t('feed.cancel'),
+            preConfirm: async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const res = await api.delete(`/messages/${id}`, { withCredentials: true, withXSRFToken: true });
+                        if (res.data.success) {
+                            toast.success(t('messenger.messageDeleted'));
+                            queryClient.setQueryData<ChatMessage[]>(
+                                [`messages-${message.conversation_id}`],
+                                (currentMessages = []) => currentMessages.filter((m) => m.id !== id)
+                            );
+                            void queryClient.invalidateQueries({ queryKey: ['conversations'] });
+                        } else {
+                            toast.error(t('messenger.messageDeleteFailed'));
+                        }
+                    } catch (err) {
+                        console.error(err);
                     }
-                } catch (err) {
-                    console.error(err);
                 }
-            }
+            },
         })
     }
 

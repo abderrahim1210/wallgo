@@ -9,12 +9,12 @@ import { useAuth } from '../hooks/AuthProvider';
 import { DropdownMenu, type DropdownItem } from '../templates/DropdownMenu';
 import { useModal } from '../hooks/ModalProvider';
 import toast from 'react-hot-toast';
-import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
 import useMoment from '../hooks/useMoment';
 import WallPulseIcon from '../Icons/WallPulseIcon';
 import useHasStories from '../pages/Stories/useHasStories';
 import { requestModeratedContentDeletion } from '../helpers/moderateContent';
+import { goAlerts } from 'goalerts';
 
 export interface Comment {
     id: number;
@@ -128,16 +128,15 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
             if (deleted) queryClient.invalidateQueries({ queryKey: ['comments'] });
             return;
         }
-        Swal.fire({
+        goAlerts.fire({
             title: t('feed.deleteComment'),
             text: t('feed.confirmDeleteComment'),
             icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: t('feed.yesDelete'),
-            confirmButtonColor: '#7371FC',
-            cancelButtonText: t('feed.cancel')
-        }).then(async (result) => {
-            if (result.isConfirmed) {
+            showCancel: true,
+            confirmText: t('feed.yesDelete'),
+            confirmColor: '#7371FC',
+            cancelText: t('feed.cancel'),
+            preConfirm: async () => {
                 try {
                     const url = comment?.is_page_owner && comment?.page_id
                         ? `/pages/delete_comment/${comment.page_id}/${comment.id}`
@@ -152,9 +151,10 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
                     }
                 } catch (err: any) {
                     console.error(err?.response.data);
+                    throw new Error(err ?? 'Failed to delete comment');
                 }
-            }
-        })
+            },
+        });
     }
     const commentMenuItems: DropdownItem[] = [
         {

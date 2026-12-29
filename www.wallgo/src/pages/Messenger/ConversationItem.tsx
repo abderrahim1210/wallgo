@@ -5,7 +5,6 @@ import { Flag, Phone, Trash2, Video } from 'lucide-react';
 import { useModal } from '../../hooks/ModalProvider';
 import { useEffect, useState } from 'react';
 import type { StateParams } from './Messenger';
-import Swal from 'sweetalert2';
 
 import { api } from '../../services/api';
 import toast from 'react-hot-toast';
@@ -15,6 +14,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePresence } from '../../hooks/usePresence';
 import type { Conversation } from '../../types';
 import useHasStories from '../Stories/useHasStories';
+import { goAlerts } from 'goalerts';
 
 type ConversationItemProps = {
     id?: number;
@@ -74,32 +74,32 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
 
     const deleteConversation = async (convId: number) => {
         if (!convId) return;
-        Swal.fire({
+        goAlerts.fire({
             title: t('messenger.deleteConversation'),
             text: t('messenger.confirmDeleteConversation'),
             icon: 'question',
-            showCancelButton: true,
+            showCancel: true,
             input: 'checkbox',
-            inputPlaceholder: t('messenger.deleteForEveryone'),
-            inputValue: 0,
-            confirmButtonText: t('feed.yesDelete'),
-            confirmButtonColor: '#7371FC',
-            cancelButtonText: t('feed.cancel')
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                const type = result.value ? 'everyone' : 'to_me';
-                try {
-                    const res = await api.delete(`/conversations/${convId}/${type}`, { withCredentials: true, withXSRFToken: true });
-                    if (res.data.success) {
-                        toast.success(t('messenger.deletedConversation'));
-                        await queryClient.invalidateQueries({ queryKey: ['conversations'] });
-                        queryClient.invalidateQueries({ queryKey: ['notifications'] });
+            placeholder: t('messenger.deleteForEveryone'),
+            confirmText: t('feed.yesDelete'),
+            confirmColor: '#7371FC',
+            cancelText: t('feed.cancel'),
+            preConfirm: async (result) => {
+                if (result.isConfirmed) {
+                    const type = result.value ? 'everyone' : 'to_me';
+                    try {
+                        const res = await api.delete(`/conversations/${convId}/${type}`, { withCredentials: true, withXSRFToken: true });
+                        if (res.data.success) {
+                            toast.success(t('messenger.deletedConversation'));
+                            await queryClient.invalidateQueries({ queryKey: ['conversations'] });
+                            queryClient.invalidateQueries({ queryKey: ['notifications'] });
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        toast.error(t('messenger.conversationDeleteFailed'));
                     }
-                } catch (err) {
-                    console.error(err);
-                    toast.error(t('messenger.conversationDeleteFailed'));
                 }
-            }
+            },
         })
     }
 

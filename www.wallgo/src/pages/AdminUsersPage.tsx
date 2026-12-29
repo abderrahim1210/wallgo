@@ -6,7 +6,7 @@ import { AdminNavigation } from '../components/AdminNavigation';
 import { MainLayout } from '../layouts/MainLayout';
 import { api } from '../services/api';
 import { useAuth } from '../hooks/AuthProvider';
-import Swal from 'sweetalert2';
+import { goAlerts } from 'goalerts';
 
 type AdminUserRole = 'user' | 'moderator' | 'admin';
 type AdminUserStatus = 'active' | 'banned';
@@ -142,31 +142,36 @@ const AdminUserItem = ({ user, currentUserId, canManageRoles, dateFormatter }: A
             type="button"
             onClick={async () => {
                 const isBanning = user.account_status !== 'banned';
-                const result = await Swal.fire<string>({
+                await goAlerts.fire({
                     title: t(isBanning ? 'adminModeration.accountBanTitle' : 'adminModeration.accountUnbanTitle'),
                     text: isBanning ? t('adminUsers.confirmBan', { name: user.name || user.username || user.email }) : undefined,
-                    input: 'textarea',
-                    inputLabel: t('adminModeration.reason'),
-                    inputPlaceholder: t('adminModeration.reasonPlaceholder'),
-                    inputAttributes: { maxlength: '355' },
-                    inputValidator: (value) => isBanning && !value?.trim()
-                        ? t('adminModeration.reasonRequired')
-                        : undefined,
-                    showCancelButton: true,
-                    confirmButtonText: t(isBanning ? 'adminModeration.confirmBan' : 'adminModeration.confirmUnban'),
-                    confirmButtonColor: isBanning ? '#dc2626' : '#16a34a',
-                    cancelButtonText: t('common.cancel'),
+                    inputs: [{
+                        name:'reason',
+                        type: 'textarea',
+                        label: t('adminModeration.reason'),
+                        placeholder: t('adminModeration.reasonPlaceholder'),
+                        attributes: { maxlength: '355' }
+                    }],
+                    showCancel: true,
+                    confirmText: t(isBanning ? 'adminModeration.confirmBan' : 'adminModeration.confirmUnban'),
+                    confirmColor: isBanning ? '#dc2626' : '#16a34a',
+                    cancelText: t('common.cancel'),
+                    preConfirm:async (result) => {
+                        if (result.isConfirmed) {
+                            const reason = result.value as string;
+                            mutation.mutate({ action: 'toggle-ban', reason: reason.trim() });
+                        }else{
+                            return false;
+                        }
+
+                    }
                 });
-                if (result.isConfirmed) {
-                    mutation.mutate({ action: 'toggle-ban', reason: result.value?.trim() });
-                }
             }}
             disabled={user.role === 'admin' || isCurrentUser || mutation.isPending}
-            className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                user.account_status === 'banned'
+            className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${user.account_status === 'banned'
                     ? 'border-emerald-200/80 bg-emerald-50/70 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100/80 dark:border-emerald-400/15 dark:bg-emerald-950/25 dark:text-emerald-300 dark:hover:bg-emerald-950/50'
                     : 'border-gray-200 bg-white/70 text-gray-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-300 dark:hover:border-red-400/20 dark:hover:bg-red-950/30 dark:hover:text-red-300'
-            }`}
+                }`}
         >
             {mutation.isPending
                 ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />

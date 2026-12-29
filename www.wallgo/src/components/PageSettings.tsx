@@ -3,8 +3,8 @@ import React from 'react';
 import { api } from '../services/api';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
+import { goAlerts } from 'goalerts';
 
 interface PageSettingsProps {
     page_id?: number
@@ -17,32 +17,33 @@ export const PageSettings: React.FC<PageSettingsProps> = ({ page_id, group_id, t
     const entity = t(type === 'Page' ? 'common.page' : 'common.group');
     const handleDelete = async () => {
         if (!page_id && !group_id) return null;
-        Swal.fire({
+        goAlerts.fire({
             title: t('pageSettings.deleteTitle', { entity }),
             text: t('pageSettings.deleteConfirmation', { entity }),
             icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: t('pageSettings.confirmDelete'),
-            confirmButtonColor: '#7371FC',
-            cancelButtonText: t('common.cancel')
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    const url = `/${type === 'Page' ? 'pages' : 'groups'}/${page_id ?? group_id}`
-                    const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
-                    if (res.data.success) {
-                        toast.success(t('pageSettings.deleted', { entity }));
-                        setTimeout(() => {
-                            navigate('/pages');
-                        }, 1000);
-                    } else {
-                        toast.error(t('pageSettings.deleteFailed', { entity }));
-                        console.log(res.data.message);
+            showCancel: true,
+            confirmText: t('pageSettings.confirmDelete'),
+            confirmColor: '#7371FC',
+            cancelText: t('common.cancel'),
+            preConfirm: async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const url = `/${type === 'Page' ? 'pages' : 'groups'}/${page_id ?? group_id}`
+                        const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
+                        if (res.data.success) {
+                            toast.success(t('pageSettings.deleted', { entity }));
+                            setTimeout(() => {
+                                navigate('/pages');
+                            }, 1000);
+                        } else {
+                            toast.error(t('pageSettings.deleteFailed', { entity }));
+                            console.log(res.data.message);
+                        }
+                    } catch (err: any) {
+                        console.error(err?.response.data);
                     }
-                } catch (err: any) {
-                    console.error(err?.response.data);
                 }
-            }
+            },
         })
     }
     return (

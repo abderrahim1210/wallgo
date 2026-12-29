@@ -28,9 +28,9 @@ import PostsGrid from '../templates/PostsGrid'
 import BanUser from '../components/BanUser'
 import { api } from '../services/api'
 import toast from 'react-hot-toast'
-import Swal from 'sweetalert2'
 import { getCountryName } from '../assets/scripts/location'
 import i18n from '../config/i18n'
+import { goAlerts } from 'goalerts'
 
 interface User {
     id: number;
@@ -158,25 +158,33 @@ export const Profile = () => {
     const moderateAccount = async () => {
         if (!profile?.id) return;
         const isBanned = profile.account_status === 'banned';
-        const result = await Swal.fire<string>({
+        const result = await goAlerts.fire({
             title: t(isBanned ? 'adminModeration.accountUnbanTitle' : 'adminModeration.accountBanTitle'),
-            input: 'textarea',
-            inputLabel: t('adminModeration.reason'),
-            inputPlaceholder: t('adminModeration.reasonPlaceholder'),
-            inputAttributes: { maxlength: '355' },
-            inputValidator: (value) => !isBanned && !value?.trim()
-                ? t('adminModeration.reasonRequired')
-                : undefined,
-            showCancelButton: true,
-            confirmButtonText: t(isBanned ? 'adminModeration.confirmUnban' : 'adminModeration.confirmBan'),
-            confirmButtonColor: isBanned ? '#16a34a' : '#dc2626',
-            cancelButtonText: t('common.cancel'),
+            inputs: [{
+                name: 'reason',
+                type: 'textarea',
+                label: t('adminModeration.reason'),
+                placeholder: t('adminModeration.reasonPlaceholder'),
+                attributes: { maxlength: 355 },
+            }],
+            showCancel: true,
+            confirmText: t(isBanned ? 'adminModeration.confirmUnban' : 'adminModeration.confirmBan'),
+            confirmColor: isBanned ? '#16a34a' : '#dc2626',
+            cancelText: t('common.cancel'),
+            preConfirm: async ({ reason }) => {
+                if (!reason.trim()) throw new Error(t('adminModeration.reasonRequired'));
+                return reason;
+            }
         });
-        if (!result.isConfirmed) return;
 
+        if (!result.isConfirmed) {
+            return false;
+        }
+
+        const reason = result.value as string;
         try {
             const response = await api.post(`/admin/users/${profile.id}/toggle-ban`, {
-                reason: result.value?.trim() || undefined,
+                reason: reason.trim() || undefined,
             });
             if (!response.data.success) {
                 throw new Error(response.data.message || t('adminModeration.accountActionFailed'));
@@ -189,6 +197,7 @@ export const Profile = () => {
                 : error instanceof Error ? error.message : undefined;
             toast.error(message || t('adminModeration.accountActionFailed'));
         }
+
     };
 
     const postMenuItems: DropdownItem[] = [

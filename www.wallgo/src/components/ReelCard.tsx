@@ -14,11 +14,11 @@ import { Report } from './Report';
 import ShareDropdown from './ShareDropdown';
 import { ReelOptions } from './ReelOptions';
 import toast from 'react-hot-toast';
-import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
 import WallPulseIcon from '../Icons/WallPulseIcon';
 import useHasStories from '../pages/Stories/useHasStories';
 import { requestModeratedContentDeletion } from '../helpers/moderateContent';
+import { goAlerts } from 'goalerts';
 
 interface ReelCardProps {
     reel: Reel;
@@ -131,33 +131,34 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
             if (deleted) window.location.reload();
             return;
         }
-        Swal.fire({
+        goAlerts.fire({
             title: t('reelCard.deleteTitle'),
             text: t('reelCard.deleteConfirmation'),
             icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: t('reelCard.confirmDelete'),
-            confirmButtonColor: '#7371FC',
-            cancelButtonText: t('feed.cancel')
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    const type = reel?.reelable_type.includes('Group') ? 'group' : 'page';
-                    const url = isAuthorGroup ? `/groups/delete_reel/${reel?.reelable.id}/${reel?.id}/${type}` : `/reels/${reel?.id}`;
-                    const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
-                    if (res.data.success) {
-                        toast.success(t('reelCard.deleted'));
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 1000);
-                    } else {
-                        toast.error(t('reelCard.deleteFailed'));
-                        console.log(res.data.message);
+            showCancel: true,
+            confirmText: t('reelCard.confirmDelete'),
+            confirmColor: '#7371FC',
+            cancelText: t('feed.cancel'),
+            preConfirm: async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const type = reel?.reelable_type.includes('Group') ? 'group' : 'page';
+                        const url = isAuthorGroup ? `/groups/delete_reel/${reel?.reelable.id}/${reel?.id}/${type}` : `/reels/${reel?.id}`;
+                        const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
+                        if (res.data.success) {
+                            toast.success(t('reelCard.deleted'));
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1000);
+                        } else {
+                            toast.error(t('reelCard.deleteFailed'));
+                            console.log(res.data.message);
+                        }
+                    } catch (err: any) {
+                        console.error(err?.response.data);
                     }
-                } catch (err: any) {
-                    console.error(err?.response.data);
                 }
-            }
+            },
         })
     }
 

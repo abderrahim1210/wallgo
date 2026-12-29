@@ -15,7 +15,6 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Spinner from '../../templates/Spinner';
 import { ErrorPage } from '../../components/ErrorPage';
 import moment from 'moment';
-import Swal from 'sweetalert2';
 import { cloudName } from '../CreateReel';
 import useMoment from '../../hooks/useMoment';
 import { t } from 'i18next';
@@ -35,6 +34,7 @@ import { IncomingCallModal } from './IncomingCallModal';
 import { ActiveCallModal } from './ActiveCallModal';
 import useRingtone from '../../hooks/useRingtone';
 import useHasStories from '../Stories/useHasStories';
+import { goAlerts } from 'goalerts';
 
 export type StateParams = {
     conversation: Conversation,
@@ -489,19 +489,20 @@ export const Messenger = () => {
     const handleDeleteBlockedConversation = async () => {
         if (!activeChat) return;
 
-        const result = await Swal.fire({
+        const result = await goAlerts.fire({
             title: t('messenger.deleteConversation'),
             text: t('messenger.confirmDeleteConversation'),
             icon: 'question',
-            showCancelButton: true,
+            showCancel: true,
             input: 'checkbox',
-            inputPlaceholder: t('messenger.deleteForEveryone'),
-            inputValue: 0,
-            confirmButtonText: t('feed.yesDelete'),
-            confirmButtonColor: '#7371FC',
-            cancelButtonText: t('feed.cancel'),
+            placeholder: t('messenger.deleteForEveryone'),
+            confirmText: t('feed.yesDelete'),
+            confirmColor: '#7371FC',
+            cancelText: t('feed.cancel'),
+            preConfirm: async () => {
+                if (!result.isConfirmed) return;
+            }
         });
-        if (!result.isConfirmed) return;
 
         try {
             const type = result.value ? 'everyone' : 'to_me';
@@ -1413,224 +1414,224 @@ export const Messenger = () => {
                                         </div>
                                     ) : (
                                         <>
-                                    {showAttachmentsMenu && (
-                                        <div className="absolute bottom-full start-3 z-20 mb-2 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5 rounded-2xl border border-gray-200/80 bg-white/95 p-2.5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/95">
-                                            <button
-                                                type="button"
-                                                onClick={() => fileInputRef.current?.click()}
-                                                disabled={isUploadingImage || isSending}
-                                                className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-green-500/10 hover:text-green-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
-                                                title={t('messenger.sendImage')}
-                                                aria-label={t('messenger.sendImage')}
-                                            >
-                                                <Image className="h-5 w-5" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => documentInputRef.current?.click()}
-                                                disabled={isUploadingImage || isSending}
-                                                className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-amber-500/10 hover:text-amber-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
-                                                title={t('messenger.sendDocument')}
-                                                aria-label={t('messenger.sendDocument')}
-                                            >
-                                                <FileIcon className="h-5 w-5" />
-                                            </button>
-                                        </div>
-                                    )}
-
-                                    {selectedMedia.length > 0 && (
-                                        <ImageComposerPopover
-                                            items={selectedMedia}
-                                            onAddMore={handleAddMediaFiles}
-                                            onRemoveItem={handleRemoveMediaItem}
-                                            onRotationItem={handleRotateMediaItem}
-                                            onClose={clearSelectedMedia}
-                                            onSend={handleSendFromPopover}
-                                            onError={() => showNotify(t('messenger.sendFailed'))}
-                                            isSending={isSending || isUploadingImage}
-                                        />
-                                    )}
-                                    {selectedDocuments.length > 0 && (
-                                        <DocumentComposerPopover
-                                            items={selectedDocuments}
-                                            onAddMore={handleAddDocumentFiles}
-                                            onRemoveItem={handleRemoveDocumentItem}
-                                            onClose={clearSelectedDocuments}
-                                            onSend={handleSendDocuments}
-                                            onError={() => showNotify(t('messenger.sendFailed'))}
-                                            isSending={isSending || isUploadingImage}
-                                        />
-                                    )}
-
-                                    {
-                                        messageToReply && (
-                                            <div className="border-b border-gray-200/80 bg-[#f8f9fc]/90 px-3 pt-2.5 pb-1.5 backdrop-blur-md dark:border-white/10 dark:bg-gray-900/80">
-                                                <div className="flex items-start justify-between gap-3 rounded-xl bg-white/85 px-3 py-2 shadow-xs dark:bg-gray-800/85">
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--special-purple)]">
-                                                            <Reply className="h-3.5 w-3.5 shrink-0 rtl:scale-x-[-1]" />
-                                                            <span>
-                                                                {messageToReply.sender === 'me'
-                                                                    ? t('messenger.replyingToSelf')
-                                                                    : t('messenger.replyingTo')}
-                                                            </span>
-                                                        </div>
-                                                        <p className="mt-0.5 truncate text-xs text-gray-600 dark:text-gray-300">
-                                                            {messageToReply.content ||
-                                                                (messageToReply.attachments?.length
-                                                                    ? t('messenger.photoAttachment', { count: messageToReply.attachments.length })
-                                                                    : '')}
-                                                        </p>
-                                                    </div>
-
+                                            {showAttachmentsMenu && (
+                                                <div className="absolute bottom-full start-3 z-20 mb-2 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5 rounded-2xl border border-gray-200/80 bg-white/95 p-2.5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/95">
                                                     <button
                                                         type="button"
-                                                        onClick={() => setMessageToReply(null)}
-                                                        aria-label={t('messenger.cancelReply')}
-                                                        className="mt-0.5 shrink-0 cursor-pointer rounded-full p-1 text-gray-400 transition hover:bg-red-500/10 hover:text-red-500 dark:text-gray-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                                                        onClick={() => fileInputRef.current?.click()}
+                                                        disabled={isUploadingImage || isSending}
+                                                        className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-green-500/10 hover:text-green-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
+                                                        title={t('messenger.sendImage')}
+                                                        aria-label={t('messenger.sendImage')}
                                                     >
-                                                        <X className="h-4 w-4" />
+                                                        <Image className="h-5 w-5" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => documentInputRef.current?.click()}
+                                                        disabled={isUploadingImage || isSending}
+                                                        className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-amber-500/10 hover:text-amber-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
+                                                        title={t('messenger.sendDocument')}
+                                                        aria-label={t('messenger.sendDocument')}
+                                                    >
+                                                        <FileIcon className="h-5 w-5" />
                                                     </button>
                                                 </div>
-                                            </div>
-                                        )
-                                    }
-                                    <form
-                                        ref={voiceComposerRef}
-                                        onSubmit={handleSendMessage}
-                                        onPointerUp={finishHoldToRecord}
-                                        onPointerCancel={() => {
-                                            holdToRecordRef.current = false;
-                                            suppressVoiceClickRef.current = false;
-                                            if (holdStartTimerRef.current) {
-                                                clearTimeout(holdStartTimerRef.current);
-                                                holdStartTimerRef.current = null;
+                                            )}
+
+                                            {selectedMedia.length > 0 && (
+                                                <ImageComposerPopover
+                                                    items={selectedMedia}
+                                                    onAddMore={handleAddMediaFiles}
+                                                    onRemoveItem={handleRemoveMediaItem}
+                                                    onRotationItem={handleRotateMediaItem}
+                                                    onClose={clearSelectedMedia}
+                                                    onSend={handleSendFromPopover}
+                                                    onError={() => showNotify(t('messenger.sendFailed'))}
+                                                    isSending={isSending || isUploadingImage}
+                                                />
+                                            )}
+                                            {selectedDocuments.length > 0 && (
+                                                <DocumentComposerPopover
+                                                    items={selectedDocuments}
+                                                    onAddMore={handleAddDocumentFiles}
+                                                    onRemoveItem={handleRemoveDocumentItem}
+                                                    onClose={clearSelectedDocuments}
+                                                    onSend={handleSendDocuments}
+                                                    onError={() => showNotify(t('messenger.sendFailed'))}
+                                                    isSending={isSending || isUploadingImage}
+                                                />
+                                            )}
+
+                                            {
+                                                messageToReply && (
+                                                    <div className="border-b border-gray-200/80 bg-[#f8f9fc]/90 px-3 pt-2.5 pb-1.5 backdrop-blur-md dark:border-white/10 dark:bg-gray-900/80">
+                                                        <div className="flex items-start justify-between gap-3 rounded-xl bg-white/85 px-3 py-2 shadow-xs dark:bg-gray-800/85">
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--special-purple)]">
+                                                                    <Reply className="h-3.5 w-3.5 shrink-0 rtl:scale-x-[-1]" />
+                                                                    <span>
+                                                                        {messageToReply.sender === 'me'
+                                                                            ? t('messenger.replyingToSelf')
+                                                                            : t('messenger.replyingTo')}
+                                                                    </span>
+                                                                </div>
+                                                                <p className="mt-0.5 truncate text-xs text-gray-600 dark:text-gray-300">
+                                                                    {messageToReply.content ||
+                                                                        (messageToReply.attachments?.length
+                                                                            ? t('messenger.photoAttachment', { count: messageToReply.attachments.length })
+                                                                            : '')}
+                                                                </p>
+                                                            </div>
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setMessageToReply(null)}
+                                                                aria-label={t('messenger.cancelReply')}
+                                                                className="mt-0.5 shrink-0 cursor-pointer rounded-full p-1 text-gray-400 transition hover:bg-red-500/10 hover:text-red-500 dark:text-gray-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                                                            >
+                                                                <X className="h-4 w-4" />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                )
                                             }
-                                            stopRecording();
-                                        }}
-                                        onLostPointerCapture={finishHoldToRecord}
-                                        className="flex items-center gap-1.5 p-3 sm:gap-2.5 sm:p-4"
-                                    >
-                                        <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" disabled={isUploadingImage || isSending} className="hidden" />
-                                        <input
-                                            type="file"
-                                            ref={documentInputRef}
-                                            onChange={handleDocumentSelection}
-                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.rtf,.txt,.csv,.zip,.rar,.7z,.json,.xml,.md,.sql,.epub"
-                                            multiple
-                                            disabled={isUploadingImage || isSending}
-                                            className="hidden"
-                                        />
-                                        {isRecording ? (
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="text-xs font-medium text-red-500 tabular-nums">
-                                                    {duration}s
-                                                </span>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={cancelRecording}
-                                                    className="shrink-0 rounded-xl p-2 text-gray-400 transition hover:bg-red-500/10 hover:text-red-500"
-                                                    title={t('messenger.cancelAudio')}
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        stopRecording();
-                                                    }}
-                                                    className="shrink-0 rounded-xl bg-red-500 p-2.5 text-white transition hover:bg-red-600"
-                                                    title={t('messenger.stopAudio')}
-                                                >
-                                                    <Square className="h-4 w-4" />
-                                                </button>
-                                            </div>
-                                        ) : (
-                                            <button
-                                                type="button"
-                                                disabled={isUploadingImage || isSending || Boolean(audioPreview)}
-                                                onPointerDown={(event) => {
-                                                    if (event.pointerType === 'mouse') {
-                                                        suppressVoiceClickRef.current = false;
-                                                        return;
+                                            <form
+                                                ref={voiceComposerRef}
+                                                onSubmit={handleSendMessage}
+                                                onPointerUp={finishHoldToRecord}
+                                                onPointerCancel={() => {
+                                                    holdToRecordRef.current = false;
+                                                    suppressVoiceClickRef.current = false;
+                                                    if (holdStartTimerRef.current) {
+                                                        clearTimeout(holdStartTimerRef.current);
+                                                        holdStartTimerRef.current = null;
                                                     }
-                                                    voiceComposerRef.current?.setPointerCapture(event.pointerId);
-                                                    startHoldToRecord();
+                                                    stopRecording();
                                                 }}
-                                                onClick={(event) => {
-                                                    if (event.detail !== 0 && suppressVoiceClickRef.current) {
-                                                        suppressVoiceClickRef.current = false;
-                                                        return;
-                                                    }
-                                                    void startRecording();
-                                                }}
-                                                className="shrink-0 touch-none select-none rounded-xl p-2.5 text-gray-400 transition hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)] disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
-                                                title={t('messenger.sendAudio')}
+                                                onLostPointerCapture={finishHoldToRecord}
+                                                className="flex items-center gap-1.5 p-3 sm:gap-2.5 sm:p-4"
                                             >
-                                                <Mic className="h-5 w-5" />
-                                            </button>
-                                        )}
-                                        {!isRecording && audioPreview && (
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="text-xs tabular-nums text-gray-500">
-                                                    {audioPreview.duration}s
-                                                </span>
+                                                <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" disabled={isUploadingImage || isSending} className="hidden" />
+                                                <input
+                                                    type="file"
+                                                    ref={documentInputRef}
+                                                    onChange={handleDocumentSelection}
+                                                    accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.rtf,.txt,.csv,.zip,.rar,.7z,.json,.xml,.md,.sql,.epub"
+                                                    multiple
+                                                    disabled={isUploadingImage || isSending}
+                                                    className="hidden"
+                                                />
+                                                {isRecording ? (
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className="text-xs font-medium text-red-500 tabular-nums">
+                                                            {duration}s
+                                                        </span>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={cancelRecording}
+                                                            className="shrink-0 rounded-xl p-2 text-gray-400 transition hover:bg-red-500/10 hover:text-red-500"
+                                                            title={t('messenger.cancelAudio')}
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                stopRecording();
+                                                            }}
+                                                            className="shrink-0 rounded-xl bg-red-500 p-2.5 text-white transition hover:bg-red-600"
+                                                            title={t('messenger.stopAudio')}
+                                                        >
+                                                            <Square className="h-4 w-4" />
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        disabled={isUploadingImage || isSending || Boolean(audioPreview)}
+                                                        onPointerDown={(event) => {
+                                                            if (event.pointerType === 'mouse') {
+                                                                suppressVoiceClickRef.current = false;
+                                                                return;
+                                                            }
+                                                            voiceComposerRef.current?.setPointerCapture(event.pointerId);
+                                                            startHoldToRecord();
+                                                        }}
+                                                        onClick={(event) => {
+                                                            if (event.detail !== 0 && suppressVoiceClickRef.current) {
+                                                                suppressVoiceClickRef.current = false;
+                                                                return;
+                                                            }
+                                                            void startRecording();
+                                                        }}
+                                                        className="shrink-0 touch-none select-none rounded-xl p-2.5 text-gray-400 transition hover:bg-[var(--special-purple)]/10 hover:text-[var(--special-purple)] disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-500"
+                                                        title={t('messenger.sendAudio')}
+                                                    >
+                                                        <Mic className="h-5 w-5" />
+                                                    </button>
+                                                )}
+                                                {!isRecording && audioPreview && (
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className="text-xs tabular-nums text-gray-500">
+                                                            {audioPreview.duration}s
+                                                        </span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={clearPreview}
+                                                            className="shrink-0 rounded-xl p-2 text-gray-400 transition hover:bg-red-500/10 hover:text-red-500"
+                                                            title={t('messenger.cancelAudio')}
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={onSendAudio}
+                                                            disabled={isSending}
+                                                            className="shrink-0 rounded-xl bg-[var(--special-purple)] p-2.5 text-white transition disabled:opacity-50"
+                                                            title={t('messenger.send')}
+                                                        >
+                                                            <Send className="h-4 w-4" />
+                                                        </button>
+                                                    </div>
+                                                )}
                                                 <button
                                                     type="button"
-                                                    onClick={clearPreview}
-                                                    className="shrink-0 rounded-xl p-2 text-gray-400 transition hover:bg-red-500/10 hover:text-red-500"
-                                                    title={t('messenger.cancelAudio')}
+                                                    onClick={() => setShowAttachmentsMenu(!showAttachmentsMenu)}
+                                                    className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-indigo-50 hover:text-indigo-500 dark:text-gray-500 dark:hover:bg-indigo-950/30"
+                                                    title={t('messenger.addAttachment')}
+                                                    aria-label={t('messenger.addAttachment')}
+                                                    aria-expanded={showAttachmentsMenu}
                                                 >
-                                                    <Trash2 className="h-4 w-4" />
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                                        fill="none" stroke="currentColor" stroke-width="1.8"
+                                                        stroke-linecap="round" stroke-linejoin="round">
+                                                        <path transform="translate(0.5 0) rotate(45 11.5 12)"
+                                                            d="M16 7v9.5a4.5 4.5 0 0 1-9 0V6a3 3 0 0 1 6 0v10a1.5 1.5 0 0 1-3 0V8" />
+                                                    </svg>
                                                 </button>
+                                                <input
+                                                    type="text"
+                                                    value={messageInput}
+                                                    onChange={(e) => setMessageInput(e.target.value)}
+                                                    disabled={isSending || isUploadingImage}
+                                                    placeholder={t('messenger.typeMessage')}
+                                                    aria-label={t('messenger.typeMessage')}
+                                                    className="min-w-0 flex-1 rounded-2xl border border-gray-200/80 bg-white/75 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[var(--special-purple)] focus:ring-4 focus:ring-[var(--special-purple)]/10 dark:border-white/10 dark:bg-gray-800/70 dark:text-gray-100 dark:placeholder:text-gray-500"
+                                                />
                                                 <button
-                                                    type="button"
-                                                    onClick={onSendAudio}
-                                                    disabled={isSending}
-                                                    className="shrink-0 rounded-xl bg-[var(--special-purple)] p-2.5 text-white transition disabled:opacity-50"
+                                                    type="submit"
+                                                    dir='ltr'
+                                                    disabled={isSending || isUploadingImage || !messageInput.trim()}
+                                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--special-purple)] text-white shadow-lg shadow-[var(--special-purple)]/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[var(--special-purple)]/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--special-purple)]/25 disabled:cursor-not-allowed disabled:opacity-50"
                                                     title={t('messenger.send')}
+                                                    aria-label={t('messenger.send')}
                                                 >
-                                                    <Send className="h-4 w-4" />
+                                                    <Send className="h-4 w-4 " />
                                                 </button>
-                                            </div>
-                                        )}
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowAttachmentsMenu(!showAttachmentsMenu)}
-                                            className="shrink-0 rounded-xl p-2.5 text-gray-400 transition hover:bg-indigo-50 hover:text-indigo-500 dark:text-gray-500 dark:hover:bg-indigo-950/30"
-                                            title={t('messenger.addAttachment')}
-                                            aria-label={t('messenger.addAttachment')}
-                                            aria-expanded={showAttachmentsMenu}
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                                fill="none" stroke="currentColor" stroke-width="1.8"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path transform="translate(0.5 0) rotate(45 11.5 12)"
-                                                    d="M16 7v9.5a4.5 4.5 0 0 1-9 0V6a3 3 0 0 1 6 0v10a1.5 1.5 0 0 1-3 0V8" />
-                                            </svg>
-                                        </button>
-                                        <input
-                                            type="text"
-                                            value={messageInput}
-                                            onChange={(e) => setMessageInput(e.target.value)}
-                                            disabled={isSending || isUploadingImage}
-                                            placeholder={t('messenger.typeMessage')}
-                                            aria-label={t('messenger.typeMessage')}
-                                            className="min-w-0 flex-1 rounded-2xl border border-gray-200/80 bg-white/75 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[var(--special-purple)] focus:ring-4 focus:ring-[var(--special-purple)]/10 dark:border-white/10 dark:bg-gray-800/70 dark:text-gray-100 dark:placeholder:text-gray-500"
-                                        />
-                                        <button
-                                            type="submit"
-                                            dir='ltr'
-                                            disabled={isSending || isUploadingImage || !messageInput.trim()}
-                                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--special-purple)] text-white shadow-lg shadow-[var(--special-purple)]/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[var(--special-purple)]/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--special-purple)]/25 disabled:cursor-not-allowed disabled:opacity-50"
-                                            title={t('messenger.send')}
-                                            aria-label={t('messenger.send')}
-                                        >
-                                            <Send className="h-4 w-4 " />
-                                        </button>
-                                    </form>
+                                            </form>
                                         </>
                                     )}
                                 </div>

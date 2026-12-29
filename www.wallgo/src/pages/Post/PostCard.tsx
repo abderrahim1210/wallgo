@@ -17,7 +17,6 @@ import { Link as LinkR } from 'react-router-dom'
 
 import { api, isAxiosError } from '../../services/api';
 import toast from 'react-hot-toast';
-import Swal from 'sweetalert2';
 import TimeCapsuleLocked from '../../Icons/TimeCapsule';
 import { Tooltip } from '../../templates/Tooltip';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +25,7 @@ import WallPulseIcon from '../../Icons/WallPulseIcon';
 import useHasStories from '../Stories/useHasStories';
 import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
 import { useContentPreference } from '../../hooks/useContentPreference';
+import { goAlerts } from 'goalerts';
 interface PostCardProps {
     post: Post;
 }
@@ -105,29 +105,29 @@ const PostCardContent: React.FC<PostCardProps> = ({
             return;
         }
         try {
-            Swal.fire({
+            goAlerts.fire({
                 icon: "question",
                 title: t('feed.deletePost'),
                 text: t('feed.confirmDeletePost'),
-                confirmButtonColor: "#DB5461",
-                confirmButtonText: t('feed.yes'),
-                cancelButtonText: t('feed.no'),
-                showConfirmButton: true,
-                showCancelButton: true
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    const url = isGroupOwner ? `/groups/${post?.postable?.id}/${post?.id}` : `/posts/${id}`;
-                    const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
-                    if (res.data.success) {
-                        toast.success(t('feed.postDeleted'));
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 1000);
-                    } else {
-                        toast.error(t('feed.postDeleteFailed'));
-                        console.log(res.data.message);
+                confirmColor: "#DB5461",
+                confirmText: t('feed.yes'),
+                cancelText: t('feed.no'),
+                showCancel: true,
+                preConfirm: async (result) => {
+                    if (result.isConfirmed) {
+                        const url = isGroupOwner ? `/groups/${post?.postable?.id}/${post?.id}` : `/posts/${id}`;
+                        const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
+                        if (res.data.success) {
+                            toast.success(t('feed.postDeleted'));
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1000);
+                        } else {
+                            toast.error(t('feed.postDeleteFailed'));
+                            console.log(res.data.message);
+                        }
                     }
-                }
+                },
             })
         } catch (err: unknown) {
             console.log(isAxiosError(err) ? err.response?.data : err);

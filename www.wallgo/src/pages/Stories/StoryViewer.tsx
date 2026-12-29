@@ -12,12 +12,12 @@ import { DropdownMenu } from '../../templates/DropdownMenu';
 import { useModal } from '../../hooks/ModalProvider';
 import ModalTemplate from '../../templates/ModalTemplate';
 import { Report } from '../../components/Report';
-import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
 import Spinner from '../../templates/Spinner';
 import { ErrorPage } from '../../components/ErrorPage';
 import { EmptyContent } from '../../components/EmptyContent';
 import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
+import { goAlerts } from 'goalerts';
 
 interface StoryViewerProps {
   storiesList?: Story[];
@@ -352,40 +352,41 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
   const handleDeleteStory = async () => {
     if (!currentStory?.id) return;
-    Swal.fire({
+    goAlerts.fire({
       title: t('story.deleteStory'),
       text: t('story.confirmDelete'),
       icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: t('pageSettings.confirmDelete'),
-      confirmButtonColor: '#7371FC',
-      cancelButtonText: t('common.cancel')
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          const idDeleted = currentStory?.id;
-          const res = await api.delete(`/stories/${currentStory?.id}`, { withCredentials: true, withXSRFToken: true });
-          if (res.data.success) {
-            toast.success('Story deleted successfully');
-            setDeletedIds((prev) => new Set(prev).add(idDeleted));
+      showCancel: true,
+      confirmText: t('pageSettings.confirmDelete'),
+      confirmColor: '#7371FC',
+      cancelText: t('common.cancel'),
+      preConfirm: async (result) => {
+        if (result.isConfirmed) {
+          try {
+            const idDeleted = currentStory?.id;
+            const res = await api.delete(`/stories/${currentStory?.id}`, { withCredentials: true, withXSRFToken: true });
+            if (res.data.success) {
+              toast.success('Story deleted successfully');
+              setDeletedIds((prev) => new Set(prev).add(idDeleted));
 
-            queryClient.invalidateQueries({ queryKey: [`stories-${user?.id}-all`] });
-            queryClient.invalidateQueries({ queryKey: storyQueryKey });
+              queryClient.invalidateQueries({ queryKey: [`stories-${user?.id}-all`] });
+              queryClient.invalidateQueries({ queryKey: storyQueryKey });
 
-            const remainingCount = allStories.length - 1;
-            if (remainingCount <= 0) {
-              handleClose();
+              const remainingCount = allStories.length - 1;
+              if (remainingCount <= 0) {
+                handleClose();
+              } else {
+                setActiveIndex((prev) => Math.min(prev, remainingCount - 1));
+                setProgress(0);
+              }
             } else {
-              setActiveIndex((prev) => Math.min(prev, remainingCount - 1));
-              setProgress(0);
+              toast.error('Failed to delete this story');
             }
-          } else {
-            toast.error('Failed to delete this story');
+          } catch (error) {
+            console.error(error);
           }
-        } catch (error) {
-          console.error(error);
         }
-      }
+      },
     })
   }
   return (
