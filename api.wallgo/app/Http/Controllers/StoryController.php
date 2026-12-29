@@ -92,14 +92,19 @@ class StoryController extends Controller
 
         $user = User::find(Auth::id());
 
-        $request->validate([
+        $validated = $request->validate([
             'type' => ['required', 'string', 'in:video,image,text'],
             'text_content' => ['nullable', 'string', 'max:355'],
             'caption' => ['nullable', 'string', 'max:355'],
             'media_url' => ['nullable', 'required_if:type,image,video', 'max:51200'],
             'expires_at' => ['nullable', 'string', 'in:12,24'],
             'public_id' => ['nullable', 'string', 'required_with:media_url'],
-            'page_id' => ['nullable', 'integer', 'exists:pages,id']
+            'page_id' => ['nullable', 'integer', 'exists:pages,id'],
+            'music' => 'nullable|array',
+            'music.name' => 'required_with:music|string|max:255',
+            'music.artist_name' => 'required_with:music|string|max:255',
+            'music.audio' => 'required_with:music|url:https|max:2048',
+            'music.shareurl' => 'required_with:music|url:https|max:2048',
         ]);
 
         $data = $request->all();
@@ -116,32 +121,22 @@ class StoryController extends Controller
 
         $hours = (int) ($data['expires_at'] ?? 24);
         try {
-            $textContent = null;
-            $caption = null;
-            $mediaUrl = null;
-            if (!empty(trim($data['text_content']))) {
-                $textContent = (string) trim($data['text_content']);
-            }
+            $textContent = isset($validated['text_content']) ? trim($validated['text_content']) ?: null : null;
+            $caption     = isset($validated['caption']) ? trim($validated['caption']) ?: null : null;
+            $mediaUrl    = isset($validated['media_url']) ? trim((string) $validated['media_url']) ?: null : null;
+            $hours       = (int) ($validated['expires_at'] ?? 24);
 
-            if (!empty(trim($data['caption']))) {
-                $caption = (string) trim($data['caption']);
-            }
-
-            if (!empty(trim($data['media_url']))) {
-                $mediaUrl = (string) trim($data['media_url']);
-            }
-
-            $publicId = $request->public_id;
             Story::create([
-                'user_id' => $user->id,
-                'type' => $data['type'],
-                'media_url' => $mediaUrl,
-                'public_id' => $publicId,
-                'text_content' => $textContent,
-                'caption' => $caption,
-                'expires_at' => now()->addHours($hours),
-                'gradient_class' => $data['gradient_class'] ?? null,
-                'page_id' => $page?->id
+                'user_id'        => $user->id,
+                'type'           => $validated['type'],
+                'media_url'      => $mediaUrl,
+                'public_id'      => $validated['public_id'] ?? null,
+                'text_content'   => $textContent,
+                'caption'        => $caption,
+                'expires_at'     => now()->addHours($hours),
+                'gradient_class' => $validated['gradient_class'] ?? null,
+                'page_id'        => $page?->id,
+                'music'          => $validated['music'] ?? null,
             ]);
 
             return response()->json([
@@ -160,6 +155,7 @@ class StoryController extends Controller
     {
         if (!$user_id) return;
         $user = User::findOrFail($user_id);
+        abort_unless($user->canBeViewedBy(Auth::user()), 404);
         $stories = Story::with(['user:id,username,avatar_url', 'page:id,name,logo_url'])->withCount('views')->withExists([
             'views as is_seen' => function ($q) {
                 $q->where('viewer_id', Auth::id());

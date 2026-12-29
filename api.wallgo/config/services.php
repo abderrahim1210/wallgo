@@ -42,4 +42,9 @@ return [
         'api_secret' => env('CLOUDINARY_API_SECRET'),
     ],
 
+    'jamendo' => [
+        'client_id' => env('JAMENDO_CLIENT_ID'),
+        'client_secret' => env('JAMENDO_CLIENT_SECRET')
+    ]
+
 ];

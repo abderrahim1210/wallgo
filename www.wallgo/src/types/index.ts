@@ -255,3 +255,12 @@ export type Story = {
 }
 
 export type StoryType = 'video' | 'image' | 'text';
+
+export type Track = {
+    id: number;
+    name: string;
+    artist_name: string;
+    audio: string;
+    shareurl: string;
+    image?:string;
+}

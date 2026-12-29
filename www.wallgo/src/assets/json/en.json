@@ -66,7 +66,8 @@
     "deactiveAccount":"Deactivate Account",
     "confirmDeleteAccount":"Are you sure to delete your account ?",
     "confirmDeactiveAccount":"Are you sure to deactivate your account ?",
-    "deactive":"yes, deactive"
+    "deactive":"yes, deactive",
+    "searchMusic":"Search music ..."
   },
   "adminNavigation": {
     "label": "Admin navigation",

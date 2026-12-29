@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { MainLayout } from '../../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
 import { t } from 'i18next'
-import type { StoryType } from '../../types'
+import type { StoryType, Track } from '../../types'
 import { Camera, Clock, ImagePlus, Send, Sparkles, Type, Video, X } from 'lucide-react'
 import { useAuth } from '../../hooks/AuthProvider'
 import StoryIcon from '../../Icons/StoryIcon'
@@ -12,6 +12,7 @@ import { uploadToCloudinary } from '../../services/cloudinary'
 import toast from 'react-hot-toast'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
+import StoryMusic from './StoryMusic'
 
 interface CreateStoryPayload {
     type: StoryType;
@@ -67,6 +68,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
     const [caption, setCaption] = useState<string>('');
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [music, setMusic] = useState<Track | null>(null);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const navigate = useNavigate();
@@ -179,6 +181,12 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
             }
             if (pageId) formData.append('page_id', pageId);
 
+            if (music && storyType !== 'image') {
+                (['name', 'artist_name', 'audio', 'shareurl'] as const).forEach((key) =>
+                    formData.append(`music[${key}]`, music[key])
+                );
+            }
+
             const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 void queryClient.invalidateQueries({ queryKey: ['has-story'] });
@@ -255,7 +263,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
 
                         <button
                             type="button"
-                            onClick={onCancel}
+                            onClick={onCancel ?? (() => navigate(-1))}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <X className="h-4 w-4" />
@@ -438,6 +446,8 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                 </div>
                             )}
 
+                            <StoryMusic value={music} onChange={setMusic} />
+
                             {errorMsg && (
                                 <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400">
                                     {errorMsg}
@@ -475,6 +485,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
                                         src={previewUrl}
                                         controls
                                         playsInline
+                                        muted={!!music}
                                         className="h-full w-full object-cover"
                                     />
                                 ) : storyType === 'image' && previewUrl ? (

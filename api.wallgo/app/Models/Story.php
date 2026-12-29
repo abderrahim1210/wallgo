@@ -16,6 +16,7 @@ class Story extends Model
         'public_id',
         'page_id',
         'gradient_class',
+        'music',
     ];
 
     public function user()
@@ -53,4 +54,6 @@ class Story extends Model
         static::addGlobalScope('activeAuthor', fn($q) =>
         $q->whereHas('user', fn($u) => $u->whereNull('deactivated_at')));
     }
+
+    protected $casts = ['music' => 'array'];
 }

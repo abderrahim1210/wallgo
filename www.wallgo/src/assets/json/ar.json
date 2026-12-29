@@ -66,7 +66,8 @@
     "deactiveAccountFailed":"خطأ أثناء إلغاء تفعيل الحساب",
     "confirmDeleteAccount":"هل انت متأكد لحذف حسابك ؟",
     "confirmDeactiveAccount":"هل انت متأكد لإلغاء تفعيل حسابك ؟",
-    "deactive":"نعم، ألغي تفعيله"
+    "deactive":"نعم، ألغي تفعيله",
+    "searchMusic":"البحث عن موسيقى ..."
   },
   "adminNavigation": {
     "label": "قائمة الإدارة",

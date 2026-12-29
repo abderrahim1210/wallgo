@@ -38,7 +38,9 @@ use App\Models\Page;
 use App\Models\Post as ModelsPost;
 use App\Models\Search;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function () {
@@ -359,4 +361,15 @@ Route::middleware(['throttle:5,1'])->group(function () {
     Route::get('/pages/{id}/posts', [PageController::class, 'posts']);
     Route::get('/pages/{id}/reels', [PageController::class, 'reels']);
 });
+
+Route::get('/music', function (Request $request) {
+    return Http::get('https://api.jamendo.com/v3.0/tracks/', [
+        'client_id' => config('services.jamendo.client_id'),
+        'format' => 'json',
+        'limit' => 20,
+        'search' => $request->query('q'),
+        'ccnd' => 'false',
+    ])->throw()->json('results');
+})->middleware('throttle:30,1');
+
 require __DIR__ . '/auth.php';

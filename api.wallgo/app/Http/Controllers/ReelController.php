@@ -77,7 +77,7 @@ class ReelController extends Controller
             'visibility' => ['nullable', 'string', 'in:public,private'],
             'reelable_id' => ['nullable', 'exists:groups,id'],
             'reelable_type' => ['nullable', 'string', 'in:group'],
-            'type' => ['string', 'in:group,page']
+            'type' => ['string', 'in:group,page'],
         ]);
 
         $type = $request->type;

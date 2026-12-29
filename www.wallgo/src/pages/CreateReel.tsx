@@ -8,6 +8,8 @@ import { api } from '../services/api';
 import { uploadToCloudinary } from '../services/cloudinary';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import type { Track } from '../types';
+import MusicList from '../helpers/MusicList';
 
 export const cloudName = "dhysaozog";
 
@@ -102,13 +104,19 @@ export const CreateReel = () => {
     }
 
     const navigate = useNavigate();
-    const sampleTracks = [
-        { id: 1, title: 'Coding Beats - LoFi', artist: 'Lofi Records', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
-        { id: 2, title: 'Summer Vibes', artist: 'Audio Library', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
-        { id: 3, title: 'Energetic Workout', artist: 'BeatMaker', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
-    ];
+    const [musicQuery, setMusicQuery] = useState('');
 
+    const selectTrack = (track: Track) => {
+        setSelectedTrack({ title: track.name, artist: track.artist_name, url: track.audio });
+        setReel(prev => ({ ...prev, audio_url: track.audio, audio_name: `${track.name} - ${track.artist_name}` }));
+        setIsDropdownOpen(false);
 
+        audioElement?.pause();
+        const audio = new Audio(track.audio);
+        audio.loop = true;
+        setAudioElement(audio);
+        audio.play();
+    };
 
     const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -310,29 +318,17 @@ export const CreateReel = () => {
                             </div>
 
                             {isDropdownOpen && (
-                                <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-xl shadow-xl z-20 max-h-48 overflow-y-auto divide-y divide-gray-50 dark:divide-gray-800">
-                                    {sampleTracks.map((track) => (
-                                        <div
-                                            key={track.id}
-                                            onClick={() => {
-                                                setSelectedTrack(track);
-                                                setReel(prev => ({ ...prev, audio_url: track.url, audio_name: `${track.title} - ${track.artist}` }))
-                                                setIsDropdownOpen(false);
-
-                                                if (audioElement) audioElement.pause();
-                                                const audio = new Audio(track.url);
-                                                setAudioElement(audio);
-                                                audio.play();
-                                            }}
-                                            className="px-4 py-2.5 hover:bg-purple-50/50 dark:hover:bg-purple-950/35 cursor-pointer flex items-center justify-between text-xs transition"
-                                        >
-                                            <div>
-                                                <p className="font-bold text-gray-800 dark:text-gray-200">{track.title}</p>
-                                                <p className="text-gray-400 dark:text-gray-500 text-[10px]">{track.artist}</p>
-                                            </div>
-                                            <Music className="w-3.5 h-3.5 text-[var(--special-purple)]" />
-                                        </div>
-                                    ))}
+                                <div className="absolute top-full left-0 right-0 mt-1 p-2 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 text-xs border border-gray-100 dark:border-gray-800 rounded-xl shadow-xl z-20">
+                                    <input
+                                        type="search"
+                                        autoFocus
+                                        value={musicQuery}
+                                        onChange={(e) => setMusicQuery(e.target.value)}
+                                        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                                        placeholder={t('common.searchMusic')}
+                                        className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent outline-none"
+                                    />
+                                    <MusicList query={musicQuery} onSelect={selectTrack} />
                                 </div>
                             )}
 

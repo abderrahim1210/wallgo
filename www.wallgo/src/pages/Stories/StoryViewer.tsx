@@ -25,6 +25,7 @@ interface StoryViewerProps {
 }
 
 const DEFAULT_DURATION_MS = 5000;
+const MUSIC_DURATION_MS = 15000;
 
 export const StoryViewer: React.FC<StoryViewerProps> = ({
   storiesList,
@@ -49,6 +50,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const canModerate = user?.role === 'admin' || user?.role === 'moderator';
   const queryClient = useQueryClient();
   const storyQueryKey = ['stories-viewer', page_id ? `page-${page_id}` : user_id] as const;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: storyQueryKey,
@@ -158,7 +160,8 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     if (!currentStory || effectivePaused || currentStory.type === 'video') return;
 
     const tickMs = 50;
-    const step = (tickMs / DEFAULT_DURATION_MS) * 100;
+    const duration = currentStory.music ? MUSIC_DURATION_MS : DEFAULT_DURATION_MS;
+    const step = (tickMs / duration) * 100;
 
     const timer = window.setInterval(() => {
       setProgress((prev) => {
@@ -174,16 +177,30 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     return () => window.clearInterval(timer);
   }, [currentStory, effectivePaused, handleNext]);
 
-  useEffect(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl || currentStory?.type !== 'video') return;
+  // useEffect(() => {
+  //   const videoEl = videoRef.current;
+  //   if (!videoEl || currentStory?.type !== 'video') return;
 
-    if (effectivePaused) {
-      videoEl.pause();
-    } else {
-      videoEl.play().catch(() => { });
-    }
-  }, [effectivePaused, currentStory?.id, currentStory?.type]);
+  //   if (effectivePaused) {
+  //     videoEl.pause();
+  //   } else {
+  //     videoEl.play().catch(() => { });
+  //   }
+  // }, [effectivePaused, currentStory?.id, currentStory?.type]);
+
+  useEffect(() => {
+    [videoRef.current, audioRef.current].forEach((el) => {
+      if (!el) return;
+      if (effectivePaused) return el.pause();
+      el.play().catch((err) => {
+        if (err.name === 'NotAllowedError') {
+          setIsMuted(true);
+          el.muted = true;
+          el.play().catch(() => { });
+        }
+      });
+    });
+  }, [effectivePaused, currentStory?.id]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -219,9 +236,9 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     event.stopPropagation();
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
-    if (videoRef.current) {
-      videoRef.current.muted = nextMuted;
-    }
+    // if (videoRef.current) {
+    //   videoRef.current.muted = nextMuted;
+    // }
   };
 
   const handleToggleReaction = async () => {
@@ -352,7 +369,9 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
   const handleDeleteStory = async () => {
     if (!currentStory?.id) return;
-    goAlerts.fire({
+    const idDeleted = currentStory.id;
+
+    const result = await goAlerts.fire({
       title: t('story.deleteStory'),
       text: t('story.confirmDelete'),
       icon: 'question',
@@ -360,35 +379,29 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       confirmText: t('pageSettings.confirmDelete'),
       confirmColor: '#7371FC',
       cancelText: t('common.cancel'),
-      preConfirm: async (result) => {
-        if (result.isConfirmed) {
-          try {
-            const idDeleted = currentStory?.id;
-            const res = await api.delete(`/stories/${currentStory?.id}`, { withCredentials: true, withXSRFToken: true });
-            if (res.data.success) {
-              toast.success('Story deleted successfully');
-              setDeletedIds((prev) => new Set(prev).add(idDeleted));
-
-              queryClient.invalidateQueries({ queryKey: [`stories-${user?.id}-all`] });
-              queryClient.invalidateQueries({ queryKey: storyQueryKey });
-
-              const remainingCount = allStories.length - 1;
-              if (remainingCount <= 0) {
-                handleClose();
-              } else {
-                setActiveIndex((prev) => Math.min(prev, remainingCount - 1));
-                setProgress(0);
-              }
-            } else {
-              toast.error('Failed to delete this story');
-            }
-          } catch (error) {
-            console.error(error);
-          }
-        }
+      preConfirm: async () => {
+        const res = await api.delete(`/stories/${idDeleted}`, { withCredentials: true, withXSRFToken: true });
+        // الـ error كيبان وسط الـ dialog
+        if (!res.data.success) throw new Error('Failed to delete this story');
       },
-    })
-  }
+    });
+
+    if (!result.isConfirmed) return setIsPaused(false);
+
+    toast.success('Story deleted successfully');
+    setDeletedIds((prev) => new Set(prev).add(idDeleted));
+    queryClient.invalidateQueries({ queryKey: [`stories-${user?.id}-all`] });
+    queryClient.invalidateQueries({ queryKey: storyQueryKey });
+
+    const remainingCount = allStories.length - 1;
+    if (remainingCount <= 0) {
+      handleClose();
+    } else {
+      setActiveIndex((prev) => Math.min(prev, remainingCount - 1));
+      setProgress(0);
+      setIsPaused(false);
+    }
+  };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2 sm:p-4">
       {
@@ -525,7 +538,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5">
-              {currentStory.type === 'video' && (
+              {(currentStory.type === 'video' || currentStory.music) && (
                 <button
                   type="button"
                   onClick={handleToggleMute}
@@ -596,7 +609,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               src={currentStory.media_url}
               playsInline
               autoPlay
-              muted={isMuted}
+              muted={isMuted || !!currentStory.music}
               onTimeUpdate={() => {
                 if (!videoRef.current?.duration) return;
                 const pct =
@@ -618,6 +631,19 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
         </div>
 
         <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pt-8 pb-3.5">
+          {currentStory.music && (
+            <>
+              <audio key={currentStory.id} ref={audioRef} src={currentStory.music.audio} muted={isMuted} loop />
+              <a
+                href={currentStory.music.shareurl}
+                target="_blank"
+                rel="noreferrer"
+                className="mx-auto mb-2 flex w-fit max-w-full items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-[11px] backdrop-blur-md"
+              >
+                <span className="truncate">♪ {currentStory.music.name} · {currentStory.music.artist_name} · Jamendo</span>
+              </a>
+            </>
+          )}
           {currentStory.caption && (
             <p className="mb-3 text-center text-xs font-medium text-white/95 drop-shadow">
               {currentStory.caption}
