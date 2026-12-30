@@ -91,7 +91,9 @@ class BookmarkController extends Controller
                 $q->where('user_id', $user_id);
             }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
-            }])->paginate(10);
+            }])
+            ->where('visibility', 'public')
+            ->paginate(10);
 
             $reels = Reel::whereHas('bookmarks', function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
@@ -99,7 +101,9 @@ class BookmarkController extends Controller
                 $q->where('user_id', $user_id);
             }])->withExists(['bookmarks as is_saved' => function ($q) use ($user_id) {
                 $q->where('user_id', $user_id);
-            }])->latest()->paginate(10);
+            }])
+            ->where('visibility', 'public')
+            ->latest()->paginate(10);
 
             return response()->json([
                 'success' => true,
