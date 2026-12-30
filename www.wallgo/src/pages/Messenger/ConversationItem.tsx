@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import type { StateParams } from './Messenger';
 
 import { api } from '../../services/api';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import ModalTemplate from '../../templates/ModalTemplate';
 import { Report } from '../../components/Report';
 import { useQueryClient } from '@tanstack/react-query';
@@ -90,13 +90,13 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
                     try {
                         const res = await api.delete(`/conversations/${convId}/${type}`, { withCredentials: true, withXSRFToken: true });
                         if (res.data.success) {
-                            toast.success(t('messenger.deletedConversation'));
+                            crumblet.success(t('messenger.deletedConversation'));
                             await queryClient.invalidateQueries({ queryKey: ['conversations'] });
                             queryClient.invalidateQueries({ queryKey: ['notifications'] });
                         }
                     } catch (err) {
                         console.error(err);
-                        toast.error(t('messenger.conversationDeleteFailed'));
+                        crumblet.error(t('messenger.conversationDeleteFailed'));
                     }
                 }
             },

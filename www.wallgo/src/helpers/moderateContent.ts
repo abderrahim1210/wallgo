@@ -1,6 +1,6 @@
 
 import type { TFunction } from 'i18next';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { api, isAxiosError } from '../services/api';
 import { goAlerts } from 'goalerts';
 
@@ -47,13 +47,13 @@ export async function requestModeratedContentDeletion(
             throw new Error(response.data.message || t('adminModeration.deleteFailed'));
         }
 
-        toast.success(t('adminModeration.deleteSuccess'));
+        crumblet.success(t('adminModeration.deleteSuccess'));
         return true;
     } catch (error: unknown) {
         const message = isAxiosError<{ message?: string }>(error)
             ? error.response?.data?.message
             : error instanceof Error ? error.message : undefined;
-        toast.error(message || t('adminModeration.deleteFailed'));
+        crumblet.error(message || t('adminModeration.deleteFailed'));
         return false;
     }
 }

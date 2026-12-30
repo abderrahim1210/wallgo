@@ -13,7 +13,7 @@ import { CommentSection } from './CommentSection';
 import { Report } from './Report';
 import ShareDropdown from './ShareDropdown';
 import { ReelOptions } from './ReelOptions';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useTranslation } from 'react-i18next';
 import WallPulseIcon from '../Icons/WallPulseIcon';
 import useHasStories from '../pages/Stories/useHasStories';
@@ -111,7 +111,7 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
         try {
             await api.post(`/post/save`, { reel_id: reel.id, type: 'reel' }, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (res.data.success) {
-                    toast.success(saved ? t('reelCard.removedFromSaved') : t('reelCard.saved'));
+                    crumblet.success(saved ? t('reelCard.removedFromSaved') : t('reelCard.saved'));
                 }
             });
         } catch (err: any) {
@@ -146,12 +146,12 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
                         const url = isAuthorGroup ? `/groups/delete_reel/${reel?.reelable.id}/${reel?.id}/${type}` : `/reels/${reel?.id}`;
                         const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                         if (res.data.success) {
-                            toast.success(t('reelCard.deleted'));
+                            crumblet.success(t('reelCard.deleted'));
                             setTimeout(() => {
                                 window.location.reload();
                             }, 1000);
                         } else {
-                            toast.error(t('reelCard.deleteFailed'));
+                            crumblet.error(t('reelCard.deleteFailed'));
                             console.log(res.data.message);
                         }
                     } catch (err: any) {

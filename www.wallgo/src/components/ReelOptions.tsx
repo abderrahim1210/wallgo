@@ -1,6 +1,6 @@
 import { BookmarkPlus, Check, Copy, Edit3, Eye, EyeOff, Flag, Heart, Trash2, MessageCircle } from 'lucide-react';
 import React, { type Dispatch, type SetStateAction } from 'react';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useModal } from '../hooks/ModalProvider';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/AuthProvider';
@@ -38,10 +38,10 @@ export const ReelOptions: React.FC<ReelOptionsProps> = ({ reel_id, setOpenReport
     const interest = async (action: 'interested' | 'not_interested') => {
         const savedPreference = await setPreference(action);
         if (!savedPreference) {
-            toast.error(t('errors.badRequestMessage'));
+            crumblet.error(t('errors.badRequestMessage'));
             return;
         }
-        toast.success(action === 'not_interested' ? t('reelOptions.lessLikeThis') : t('feed.interested'));
+        crumblet.success(action === 'not_interested' ? t('reelOptions.lessLikeThis') : t('feed.interested'));
     };
 
     return (
@@ -84,7 +84,7 @@ export const ReelOptions: React.FC<ReelOptionsProps> = ({ reel_id, setOpenReport
                 <button
                     onClick={() => {
                         navigator.clipboard.writeText(`${window.location.origin}/reel/${reel_id}`);
-                        toast.success(t('feed.linkCopied'));
+                        crumblet.success(t('feed.linkCopied'));
                     }}
                     className="w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-[var(--special-purple)] transition-all cursor-pointer group"
                 >

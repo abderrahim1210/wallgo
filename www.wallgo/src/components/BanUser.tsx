@@ -3,7 +3,7 @@ import React, { useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingButton from '../Icons/LoadingButton';
 import { api } from '../services/api';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 
 interface BanUserProps {
     user_id: number;
@@ -26,13 +26,13 @@ const BanUser: React.FC<BanUserProps> = ({ user_id, closeModal }) => {
             const res = await api.post('/ban', data, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success('User banned successfully');
+                crumblet.success('User banned successfully');
                 closeModal();
                 setTimeout(() => {
                     window.location.reload();
                 }, 1000);
             } else {
-                toast.error('Failed to block user');
+                crumblet.error('Failed to block user');
                 setLoading(false);
             }
         } catch (error) {

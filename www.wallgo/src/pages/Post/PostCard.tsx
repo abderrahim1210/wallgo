@@ -16,7 +16,6 @@ import { Report } from '../../components/Report';
 import { Link as LinkR } from 'react-router-dom'
 
 import { api, isAxiosError } from '../../services/api';
-import toast from 'react-hot-toast';
 import TimeCapsuleLocked from '../../Icons/TimeCapsule';
 import { Tooltip } from '../../templates/Tooltip';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +25,7 @@ import useHasStories from '../Stories/useHasStories';
 import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
 import { useContentPreference } from '../../hooks/useContentPreference';
 import { goAlerts } from 'goalerts';
+import { crumblet } from 'crumblet';
 interface PostCardProps {
     post: Post;
 }
@@ -98,7 +98,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
     const isAuthorGroupOwner = post?.user?.id === post?.postable?.owner_id;
     const isGroupOwner = user?.id === post?.postable?.owner_id;
     const deletePost = async (id: number) => {
-        if (!id) return toast.error(t('feed.postIdNotFound'));
+        if (!id) return crumblet.error(t('feed.postIdNotFound'));
         if (canModerate && !isOwner) {
             const deleted = await requestModeratedContentDeletion('post', id, t);
             if (deleted) window.location.reload();
@@ -118,12 +118,12 @@ const PostCardContent: React.FC<PostCardProps> = ({
                         const url = isGroupOwner ? `/groups/${post?.postable?.id}/${post?.id}` : `/posts/${id}`;
                         const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                         if (res.data.success) {
-                            toast.success(t('feed.postDeleted'));
+                            crumblet.success(t('feed.postDeleted'));
                             setTimeout(() => {
                                 window.location.reload();
                             }, 1000);
                         } else {
-                            toast.error(t('feed.postDeleteFailed'));
+                            crumblet.error(t('feed.postDeleteFailed'));
                             console.log(res.data.message);
                         }
                     }
@@ -137,9 +137,9 @@ const PostCardContent: React.FC<PostCardProps> = ({
     const interest = async (action: 'interested' | 'not_interested') => {
         const saved = await setPreference(action);
         if (saved) {
-            toast.success(t(action === 'interested' ? 'feed.interested' : 'feed.notInterested'));
+            crumblet.success(t(action === 'interested' ? 'feed.interested' : 'feed.notInterested'));
         } else {
-            toast.error(t('errors.badRequestMessage'));
+            crumblet.error(t('errors.badRequestMessage'));
         }
     }
 
@@ -149,7 +149,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
             icon: <Link className="w-4 h-4 text-blue-500 dark:text-blue-400" />,
             onClick: () => {
                 navigator.clipboard.writeText(`${window.location.href}post/${post?.id}`);
-                toast.success(t('feed.linkCopied'))
+                crumblet.success(t('feed.linkCopied'))
             }
         },
 

@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { api } from '../services/api';
 import { uploadToCloudinary } from '../services/cloudinary';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useTranslation } from 'react-i18next';
 import type { Track } from '../types';
 import MusicList from '../helpers/MusicList';
@@ -179,13 +179,13 @@ export const CreateReel = () => {
                     queryClient.invalidateQueries({ queryKey: ['reels'] }),
                 ]);
                 setLoading(false);
-                toast.success(edit ? t('reelCreation.updated') : t('reelCreation.created'));
+                crumblet.success(edit ? t('reelCreation.updated') : t('reelCreation.created'));
                 setTimeout(() => {
                     navigate('/reels');
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error(edit ? t('reelCreation.updateFailed') : t('reelCreation.createFailed'));
+                crumblet.error(edit ? t('reelCreation.updateFailed') : t('reelCreation.createFailed'));
                 console.log(res.data.message);
             }
         } catch (err: any) {

@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { Skeleton } from '../templates/Skeleton';
 import { ErrorPage } from '../components/ErrorPage';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
@@ -120,19 +120,19 @@ export const EditProfile = () => {
             const res = await api.post(`/edit_profile`, profileData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(t('editProfile.updatedSuccessfully'));
+                crumblet.success(t('editProfile.updatedSuccessfully'));
                 setTimeout(() => {
                     window.location.reload();
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error(t('editProfile.updateFailed'));
+                crumblet.error(t('editProfile.updateFailed'));
                 console.log(res.data.message);
             }
         } catch (err: any) {
             console.log(err?.response?.data);
             setLoading(false);
-            toast.error(t('editProfile.updateFailed'));
+            crumblet.error(t('editProfile.updateFailed'));
         }
     }
 

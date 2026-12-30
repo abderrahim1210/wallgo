@@ -3,7 +3,7 @@ import { Bookmark, Layers, LogOut, Settings, Users, X } from 'lucide-react';
 import React from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { clearUserCache } from '../services/queryClient';
@@ -26,7 +26,7 @@ export const Offcanvas: React.FC<OffcanvasProps> = ({ user, onClose }) => {
             if (res.data.success) {
                 clearUserCache();
                 queryClient.setQueryData(['user'], null);
-                toast.success(t('common.logoutSuccess'));
+                crumblet.success(t('common.logoutSuccess'));
                 setTimeout(() => {
                     navigate('/account/login');
                 }, 1000);

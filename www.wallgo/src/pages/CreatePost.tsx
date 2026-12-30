@@ -6,7 +6,7 @@ import { Navbar } from '../layouts/Navbar';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../hooks/AuthProvider';
 
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useQuery } from '@tanstack/react-query';
 import LoadingButton from '../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
@@ -286,18 +286,18 @@ const CreatePost = () => {
             const res = await api[method](url, formData, { withCredentials: true, withXSRFToken: true });
             if (!res.data.success) {
                 setLoading(false);
-                toast.error(t('feed.postUploadFailed'));
+                crumblet.error(t('feed.postUploadFailed'));
                 console.error(res.data.message);
                 return;
             }
 
             setLoading(false);
-            toast.success(t('feed.postUploaded'));
+            crumblet.success(t('feed.postUploaded'));
             setTimeout(() => navigate('/account/profile'), 1000);
         } catch (err: any) {
             setLoading(false);
             console.error(err?.response?.data);
-            toast.error(t('feed.postUploadFailed'));
+            crumblet.error(t('feed.postUploadFailed'));
             return;
         }
     };

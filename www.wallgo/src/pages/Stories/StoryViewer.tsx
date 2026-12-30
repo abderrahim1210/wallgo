@@ -12,7 +12,7 @@ import { DropdownMenu } from '../../templates/DropdownMenu';
 import { useModal } from '../../hooks/ModalProvider';
 import ModalTemplate from '../../templates/ModalTemplate';
 import { Report } from '../../components/Report';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import Spinner from '../../templates/Spinner';
 import { ErrorPage } from '../../components/ErrorPage';
 import { EmptyContent } from '../../components/EmptyContent';
@@ -279,12 +279,12 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       if (res.data.success) {
         const conversationId = Number(res.data.conversation_user_id);
         setReplyText('');
-        toast.success('Message sent!');
+        crumblet.success('Message sent!');
         setTimeout(() => {
           navigate(`/messenger/${conversationId}`);
         }, 1000);
       } else {
-        toast.error('Failed to sent message');
+        crumblet.error('Failed to sent message');
       }
     } catch (error) {
       console.error(error);
@@ -388,7 +388,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
     if (!result.isConfirmed) return setIsPaused(false);
 
-    toast.success('Story deleted successfully');
+    crumblet.success('Story deleted successfully');
     setDeletedIds((prev) => new Set(prev).add(idDeleted));
     queryClient.invalidateQueries({ queryKey: [`stories-${user?.id}-all`] });
     queryClient.invalidateQueries({ queryKey: storyQueryKey });

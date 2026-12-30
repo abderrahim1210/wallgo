@@ -27,10 +27,11 @@ import StoryIcon from '../Icons/StoryIcon'
 import PostsGrid from '../templates/PostsGrid'
 import BanUser from '../components/BanUser'
 import { api } from '../services/api'
-import toast from 'react-hot-toast'
+
 import { getCountryName } from '../assets/scripts/location'
 import i18n from '../config/i18n'
 import { goAlerts } from 'goalerts'
+import { crumblet } from 'crumblet'
 
 interface User {
     id: number;
@@ -189,13 +190,13 @@ export const Profile = () => {
             if (!response.data.success) {
                 throw new Error(response.data.message || t('adminModeration.accountActionFailed'));
             }
-            toast.success(response.data.message || t(isBanned ? 'adminModeration.accountUnbanned' : 'adminModeration.accountBanned'));
+            crumblet.success(response.data.message || t(isBanned ? 'adminModeration.accountUnbanned' : 'adminModeration.accountBanned'));
             await queryClient.invalidateQueries({ queryKey: ['user_data', id] });
         } catch (error: any) {
             const message = axios.isAxiosError<{ message?: string }>(error)
                 ? error.response?.data?.message
                 : error instanceof Error ? error.message : undefined;
-            toast.error(message || t('adminModeration.accountActionFailed'));
+            crumblet.error(message || t('adminModeration.accountActionFailed'));
         }
 
     };
@@ -293,13 +294,13 @@ export const Profile = () => {
             const res = await api.delete('/unblock', { data: { blocked_id: profile.id }, withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success('Unblocked successfully');
+                crumblet.success('Unblocked successfully');
                 setTimeout(() => {
                     window.location.reload();
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error('Failed to unblock');
+                crumblet.error('Failed to unblock');
             }
         } catch (error) {
             setLoading(false);

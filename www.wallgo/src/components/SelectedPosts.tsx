@@ -3,7 +3,7 @@ import React from 'react';
 import { useAuth } from '../hooks/AuthProvider';
 import { DropdownMenu, type DropdownItem } from '../templates/DropdownMenu';
 import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useTranslation } from 'react-i18next';
 import Gallery from '../templates/Gallery';
 import useMoment from '../hooks/useMoment';
@@ -40,7 +40,7 @@ export const SelectedPosts: React.FC<SelectedPostsProps> = ({ post, onClose ,onD
         {
             label: t('postDetails.copyLink'),
             icon: <Link className="w-4 h-4 text-blue-500 dark:text-blue-400" />,
-            onClick: () => toast.success(t('postDetails.linkCopied')),
+            onClick: () => crumblet.success(t('postDetails.linkCopied')),
         },
 
         ...(isOwner ? [

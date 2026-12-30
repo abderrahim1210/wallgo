@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { Post, User } from '../types';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { PostGrid } from '../templates/PostGrid';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useFollow } from '../hooks/useFollow';
 import { FollowUser } from '../components/FollowUser';
 import Spinner from '../templates/Spinner';
@@ -119,16 +119,16 @@ export const Home = () => {
   }
 
   const handleSubmit = async () => {
-    if (content === '') return toast.error(t('feed.typeTextToPost'));
+    if (content === '') return crumblet.error(t('feed.typeTextToPost'));
     try {
       const res = await api.post(`/posts/create`, { content: content }, { withCredentials: true, withXSRFToken: true });
       if (res.data.success) {
-        toast.success(t('feed.postUploaded'));
+        crumblet.success(t('feed.postUploaded'));
         setTimeout(() => {
           navigate('/account/profile');
         }, 1000);
       } else {
-        toast.error(t('feed.postUploadFailed'));
+        crumblet.error(t('feed.postUploadFailed'));
         console.error(res.data.message);
       }
     } catch (err: any) {

@@ -4,7 +4,7 @@ import { t } from 'i18next';
 import { useEffect, useState } from 'react';
 
 import { api } from '../../services/api';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useQueryClient } from '@tanstack/react-query';
 import { useModal } from '../../hooks/ModalProvider';
 import ModalTemplate from '../../templates/ModalTemplate';
@@ -207,14 +207,14 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
                     try {
                         const res = await api.delete(`/messages/${id}`, { withCredentials: true, withXSRFToken: true });
                         if (res.data.success) {
-                            toast.success(t('messenger.messageDeleted'));
+                            crumblet.success(t('messenger.messageDeleted'));
                             queryClient.setQueryData<ChatMessage[]>(
                                 [`messages-${message.conversation_id}`],
                                 (currentMessages = []) => currentMessages.filter((m) => m.id !== id)
                             );
                             void queryClient.invalidateQueries({ queryKey: ['conversations'] });
                         } else {
-                            toast.error(t('messenger.messageDeleteFailed'));
+                            crumblet.error(t('messenger.messageDeleteFailed'));
                         }
                     } catch (err) {
                         console.error(err);
@@ -230,10 +230,10 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
             const res = await api.put(`/messages/edit`, { message_id: message?.id, content: newContent }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setMessageToEdit(false);
-                toast.success(res.data.message);
+                crumblet.success(res.data.message);
                 queryClient.invalidateQueries({ queryKey: [`messages-${message?.conversation_id}`] });
             } else {
-                toast.error(t('messenger.messageEditFailed'));
+                crumblet.error(t('messenger.messageEditFailed'));
             }
         } catch (err) {
             console.error(err);
@@ -251,7 +251,7 @@ export const MessageBubble = ({ message, attachmentAlt, onReply, onJumpToMessage
 
     const handleOpenStoryContext = () => {
         if (!isStoryAvailable) {
-            toast(t('story.notFoundOrExpired'));
+            crumblet.error(t('story.notFoundOrExpired'));
             return;
         }
         if (storyUserId) {

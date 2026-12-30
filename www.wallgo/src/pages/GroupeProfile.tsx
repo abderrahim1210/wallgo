@@ -21,7 +21,7 @@ import { Report } from '../components/Report';
 import { Skeleton } from '../templates/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { ErrorPage } from '../components/ErrorPage';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import LoadingButton from '../Icons/LoadingButton';
 import type { Reel } from '../types';
 import PostsGrid from '../templates/PostsGrid';
@@ -117,7 +117,7 @@ export const GroupeProfile = () => {
             const res = await api.post(`/send_request`, { answer: answer, group_id: group?.id }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 queryClient.invalidateQueries({ queryKey: ['status_group', group?.id] });
-                toast.success(t('profile.request_sent_successfully'));
+                crumblet.success(t('profile.request_sent_successfully'));
                 setTimeout(() => {
                     closeModal?.();
                 }, 1000);

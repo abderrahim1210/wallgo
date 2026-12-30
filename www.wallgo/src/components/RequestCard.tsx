@@ -4,7 +4,7 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 
 import { api } from '../services/api';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
@@ -24,11 +24,11 @@ export const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
             const res = await api.post(`/request/change_status`, { group_id: request?.group.id, request_id: request.id, user_id: request?.user.id, status: status }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(t('requests.statusChanged'));
+                crumblet.success(t('requests.statusChanged'));
                 queryClient.invalidateQueries({ queryKey: ['groups_requests'] });
             } else {
                 setLoading(false);
-                toast.error(t('requests.statusChangeFailed'));
+                crumblet.error(t('requests.statusChangeFailed'));
                 console.log(res.data.message);
             }
         } catch (err: any) {

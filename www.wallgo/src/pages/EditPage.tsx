@@ -5,13 +5,14 @@ import { FaCamera, FaSave, FaTimes } from 'react-icons/fa'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../services/api'
 import { useQuery } from '@tanstack/react-query'
-import toast from 'react-hot-toast'
+
 import { Skeleton } from '../templates/Skeleton'
 import { ErrorPage } from '../components/ErrorPage'
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
 import { cloudName } from './CreateReel'
 import { uploadImageToCloudinary } from '../services/cloudinary'
+import { crumblet } from 'crumblet'
 
 
 export const EditPage = () => {
@@ -139,19 +140,19 @@ export const EditPage = () => {
             const res = await api.put(`/${type}/${id}`, submitData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(t('pageForm.updateSuccess', { entity }));
+                crumblet.success(t('pageForm.updateSuccess', { entity }));
                 setTimeout(() => {
                     navigate(`/${type}/${id}`);
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error(t('pageForm.updateFailed', { entity }));
+                crumblet.error(t('pageForm.updateFailed', { entity }));
                 console.log(res.data.message);
             }
         } catch (err: any) {
             console.error(err?.response?.data ?? err);
             setLoading(false);
-            toast.error(t('pageForm.updateFailed', { entity }));
+            crumblet.error(t('pageForm.updateFailed', { entity }));
         }
     }
 

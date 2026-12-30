@@ -4,11 +4,12 @@ import { Helmet } from 'react-helmet-async'
 import { ArrowLeft, Camera, ImageIcon, PlusCircle } from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../services/api'
-import toast from 'react-hot-toast'
+
 import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
 import { cloudName } from './CreateReel'
 import { uploadImageToCloudinary } from '../services/cloudinary'
+import { crumblet } from 'crumblet'
 
 export const CreatePage = () => {
     const { t } = useTranslation();
@@ -95,7 +96,7 @@ export const CreatePage = () => {
             const res = await api.post(url, submitData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(t('pageForm.createSuccess', { entity }));
+                crumblet.success(t('pageForm.createSuccess', { entity }));
                 setTimeout(() => {
                     if (currentBranch === 'Page') {
                         navigate('/pages');
@@ -105,7 +106,7 @@ export const CreatePage = () => {
                 }, 1000);
             } else {
                 setLoading(false);
-                toast.error(t('pageForm.createFailed'));
+                crumblet.error(t('pageForm.createFailed'));
                 console.error(res.data.message);
                 setError(res.data.message);
             }

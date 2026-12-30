@@ -20,7 +20,7 @@ import useMoment from '../../hooks/useMoment';
 import { t } from 'i18next';
 import i18n from '../../config/i18n';
 import useDarkMode from '../../hooks/useDarkMode';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import type { SelectedMediaItem } from './ImageComposerPopover';
 import ImageComposerPopover from './ImageComposerPopover';
 import DocumentComposerPopover, { type SelectedDocumentItem } from './DocumentComposerPopover';
@@ -479,10 +479,10 @@ export const Messenger = () => {
                 : current);
             await queryClient.invalidateQueries({ queryKey: ['conversations'] });
             await queryClient.invalidateQueries({ queryKey: [`conversation-${otherUserId}`, otherUserId] });
-            toast.success(t('messenger.unblocked'));
+            crumblet.success(t('messenger.unblocked'));
         } catch (err) {
             console.error(err);
-            toast.error(t('messenger.unblockFailed'));
+            crumblet.error(t('messenger.unblockFailed'));
         }
     };
 
@@ -512,14 +512,14 @@ export const Messenger = () => {
             });
             if (!res.data.success) throw new Error('Failed to delete conversation');
 
-            toast.success(t('messenger.deletedConversation'));
+            crumblet.success(t('messenger.deletedConversation'));
             setChatSelection(null);
             await queryClient.invalidateQueries({ queryKey: ['conversations'] });
             await queryClient.invalidateQueries({ queryKey: [`conversation-${activeChat.user.id}`, activeChat.user.id] });
             navigate('/messenger', { replace: true });
         } catch (err) {
             console.error(err);
-            toast.error(t('messenger.conversationDeleteFailed'));
+            crumblet.error(t('messenger.conversationDeleteFailed'));
         }
     };
 
@@ -542,7 +542,7 @@ export const Messenger = () => {
                 }
             } catch (err) {
                 console.error(err);
-                toast.error(t('messenger.themeUpdateFailed'));
+                crumblet.error(t('messenger.themeUpdateFailed'));
             }
         };
 
@@ -716,7 +716,7 @@ export const Messenger = () => {
             await api.put(`/messenger/change_theme`, { conversation_id: activeChat?.id, theme: file }, { withCredentials: true, withXSRFToken: true }).then(res => {
                 if (res.data.success) {
 
-                    toast.success(t('messenger.themeUpdated'));
+                    crumblet.success(t('messenger.themeUpdated'));
 
                     if (currentSelection) {
                         setChatSelection({
@@ -741,7 +741,7 @@ export const Messenger = () => {
                             : conversation);
                     }
                 } else {
-                    toast.error(t('messenger.themeUpdateFailed'));
+                    crumblet.error(t('messenger.themeUpdateFailed'));
                 }
             });
         } catch (err) {
@@ -765,7 +765,7 @@ export const Messenger = () => {
         );
 
         if (!targetEl) {
-            toast(t('messenger.messageNotLoaded'));
+            crumblet.error(t('messenger.messageNotLoaded'));
             return;
         }
 
@@ -851,7 +851,7 @@ export const Messenger = () => {
         const conversationId = activeChat?.id;
         if (!audioPreview || !conversationId || isBlocked) return;
         if (audioError) {
-            toast.error(audioError);
+            crumblet.error(audioError);
             return;
         }
 
@@ -975,7 +975,7 @@ export const Messenger = () => {
 
     useEffect(() => {
         if (callError && callState === 'idle') {
-            toast.error(callError);
+            crumblet.error(callError);
         }
     }, [callError, callState]);
 

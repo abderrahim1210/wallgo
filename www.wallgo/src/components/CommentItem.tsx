@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../hooks/AuthProvider';
 import { DropdownMenu, type DropdownItem } from '../templates/DropdownMenu';
 import { useModal } from '../hooks/ModalProvider';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useTranslation } from 'react-i18next';
 import useMoment from '../hooks/useMoment';
 import WallPulseIcon from '../Icons/WallPulseIcon';
@@ -143,10 +143,10 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
                         : `/comments/${comment?.id}`;
                     const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                     if (res.data.success) {
-                        toast.success(t('feed.commentDeleted'));
+                        crumblet.success(t('feed.commentDeleted'));
                         queryClient.invalidateQueries({ queryKey: ['comments'] });
                     } else {
-                        toast.error(t('feed.commentDeleteFailed'));
+                        crumblet.error(t('feed.commentDeleteFailed'));
                         console.log(res.data.message);
                     }
                 } catch (err: any) {
@@ -162,7 +162,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
             icon: <Link className="w-4 h-4 text-blue-500 dark:text-blue-400" />,
             onClick: () => {
                 navigator.clipboard.writeText(comment?.content);
-                toast.success(t('feed.commentCopied'));
+                crumblet.success(t('feed.commentCopied'));
             },
         },
 

@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { api } from '../services/api';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { goAlerts } from 'goalerts';
@@ -31,12 +31,12 @@ export const PageSettings: React.FC<PageSettingsProps> = ({ page_id, group_id, t
                         const url = `/${type === 'Page' ? 'pages' : 'groups'}/${page_id ?? group_id}`
                         const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
                         if (res.data.success) {
-                            toast.success(t('pageSettings.deleted', { entity }));
+                            crumblet.success(t('pageSettings.deleted', { entity }));
                             setTimeout(() => {
                                 navigate('/pages');
                             }, 1000);
                         } else {
-                            toast.error(t('pageSettings.deleteFailed', { entity }));
+                            crumblet.error(t('pageSettings.deleteFailed', { entity }));
                             console.log(res.data.message);
                         }
                     } catch (err: any) {

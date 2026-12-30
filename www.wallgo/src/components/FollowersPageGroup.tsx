@@ -3,7 +3,7 @@ import type { User } from '../types';
 import { t } from 'i18next';
 
 import { api } from '../services/api';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 
@@ -24,11 +24,11 @@ const FollowersPageGroup: React.FC<FollowersPageGroupProps> = ({ u, user, obj, t
             const res = await api.delete(`/${type}/${obj?.id}/remove_member/${id}`, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(t('profile.member_removed_successfully'));
+                crumblet.success(t('profile.member_removed_successfully'));
                 queryClient.invalidateQueries({ queryKey: [`${type}-followers`, obj?.id] });
             } else {
                 setLoading(false);
-                toast.error(t('profile.something_went_wrong'));
+                crumblet.error(t('profile.something_went_wrong'));
                 console.log(res.data.message);
             }
         } catch (err: any) {

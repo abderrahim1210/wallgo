@@ -4,7 +4,7 @@ import { CommentItem, type Comment } from './CommentItem';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '../services/api';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import Spinner from '../templates/Spinner';
 import { EmptyContent } from './EmptyContent';
 import { FaComments } from 'react-icons/fa';
@@ -79,11 +79,11 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId, type, se
             const res = await api.post(`/comments/create`, { type: type, id: postId, content: newComment }, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(t('feed.commentAdded'));
+                crumblet.success(t('feed.commentAdded'));
                 queryClient.invalidateQueries({ queryKey: ['comments'] });
             } else {
                 setLoading(false);
-                toast.error(t('feed.commentAddFailed'));
+                crumblet.error(t('feed.commentAddFailed'));
                 console.error(res.data.message);
             }
         } catch (err: any) {

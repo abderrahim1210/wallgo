@@ -1,7 +1,7 @@
 
 import { AlertTriangle } from 'lucide-react';
 import React, { useState, type ChangeEvent } from 'react';
-import toast from 'react-hot-toast';
+import { crumblet } from 'crumblet';
 import LoadingButton from '../Icons/LoadingButton';
 import { useModal } from '../hooks/ModalProvider';
 import { useTranslation } from 'react-i18next';
@@ -34,13 +34,13 @@ export const Report: React.FC<ReportProps> = ({ type, id, onClose }) => {
             const res = await api.post(`/send_report`, data, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 setLoading(false);
-                toast.success(t('report.success'));
+                crumblet.success(t('report.success'));
 
                 closeModal?.();
                 if (onClose) onClose();
             } else {
                 setLoading(false);
-                toast.error(t('report.failure'));
+                crumblet.error(t('report.failure'));
                 console.error(res.data.message);
             }
         } catch (err: any) {

@@ -9,10 +9,11 @@ import StoryIcon from '../../Icons/StoryIcon'
 import { cloudName } from '../CreateReel'
 import { api } from '../../services/api'
 import { uploadToCloudinary } from '../../services/cloudinary'
-import toast from 'react-hot-toast'
+
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import StoryMusic from './StoryMusic'
+import { crumblet } from 'crumblet'
 
 interface CreateStoryPayload {
     type: StoryType;
@@ -190,12 +191,12 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
             const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 void queryClient.invalidateQueries({ queryKey: ['has-story'] });
-                toast.success('Story Created Successfully');
+                crumblet.success('Story Created Successfully');
                 setTimeout(() => {
                     return navigate('/');
                 }, 1000);
             } else {
-                toast.error('Failed to create story');
+                crumblet.error('Failed to create story');
                 console.log(res.data);
                 setErrorMsg(res.data.message);
             }

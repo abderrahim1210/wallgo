@@ -3,7 +3,7 @@ import { MainLayout } from '../layouts/MainLayout'
 import { Helmet } from 'react-helmet-async'
 import { Bell, ChartArea, ChevronRight, Globe, LogOut, Moon, Settings as SettingsIcon, Shield, ShieldOff, User, UserRoundMinus, UserX } from 'lucide-react'
 import { useAuth } from '../hooks/AuthProvider'
-import toast from 'react-hot-toast'
+
 import { Link, useNavigate } from 'react-router-dom'
 import { api, isAxiosError } from '../services/api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
 import { clearUserCache } from '../services/queryClient'
 import { goAlerts } from 'goalerts';
+import { crumblet } from 'crumblet'
 
 export const Settings = () => {
   const queryClient = useQueryClient();
@@ -58,20 +59,20 @@ export const Settings = () => {
       await api.post(`/settings`, data, { withCredentials: true, withXSRFToken: true }).then(res => {
         if (res.data.success) {
           setLoading(false);
-          toast.success(t('settings.updatedSuccessfully'));
+          crumblet.success(t('settings.updatedSuccessfully'));
           setTimeout(() => {
             window.location.reload();
           }, 1000);
         }
         else {
           setLoading(false);
-          toast.error(t('settings.updateFailed'));
+          crumblet.error(t('settings.updateFailed'));
           console.log(res.data.message);
         }
       });
     } catch (err: any) {
       setLoading(false);
-      toast.error(err?.response?.data?.message || t('settings.updateFailed'));
+      crumblet.error(err?.response?.data?.message || t('settings.updateFailed'));
       console.log(err?.response?.data);
     }
   }
@@ -82,14 +83,14 @@ export const Settings = () => {
       if (res.data.success) {
         clearUserCache();
         queryClient.setQueryData(['user'], null);
-        toast.success(t('common.logoutSuccess'));
+        crumblet.success(t('common.logoutSuccess'));
         setTimeout(() => {
           navigate('/account/login');
         }, 1000);
       }
     } catch (err: any) {
       console.error(err?.response?.data);
-      toast.error(t('settings.logoutFailed'));
+      crumblet.error(t('settings.logoutFailed'));
     }
   }
 
@@ -117,11 +118,11 @@ export const Settings = () => {
         { data: { blocked_id: blockedId }, withCredentials: true, withXSRFToken: true }
       );
       if (!res.data.success) throw new Error('Failed to unblock user');
-      toast.success(t('settings.userUnblocked'));
+      crumblet.success(t('settings.userUnblocked'));
       await refetchBlockedUsers();
     } catch (err) {
       console.error(err);
-      toast.error(t('settings.unblockFailed'));
+      crumblet.error(t('settings.unblockFailed'));
     } finally {
       setUnblockingUserId(null);
     }
