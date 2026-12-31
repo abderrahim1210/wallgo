@@ -7,9 +7,9 @@ import { useAuth } from '../hooks/AuthProvider';
 import { MainLayout } from '../layouts/MainLayout';
 import { Helmet } from 'react-helmet-async';
 import { PostGrid } from '../templates/PostGrid';
-import type { Post } from '../types';
+import type { Post, User } from '../types';
 import { EmptyContent } from '../components/EmptyContent';
-import { Clapperboard, Flag, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share2, Timer, User, Users, X } from 'lucide-react';
+import { Clapperboard, Flag, Lock, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share2, Timer, UserIcon, Users, X } from 'lucide-react';
 import { FaGlobe, FaLock } from 'react-icons/fa';
 import { useFollowPG } from '../hooks/useFollowPG';
 import { useModal } from '../hooks/ModalProvider';
@@ -306,10 +306,10 @@ export const GroupeProfile = () => {
                     <ModalTemplate show={show} closeModal={closeModal}>
                         <div>
                             {
-                                followersList?.length > 0 ? followersList.map((u: { id: number; username: string; name: string; avatar_url: string; }) => (
+                                followersList?.length > 0 ? followersList.map((u: User) => (
                                     <FollowersPageGroup u={u} user={user} obj={group} type='groups' />
                                 )) : (
-                                    <EmptyContent text={t('profile.no_followers_group')} icon={<User />} />
+                                    <EmptyContent text={t('profile.no_followers_group')} icon={<UserIcon />} />
                                 )
                             }
                         </div>

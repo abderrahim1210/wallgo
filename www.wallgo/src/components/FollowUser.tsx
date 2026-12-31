@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/AuthProvider';
 import { useTranslation } from 'react-i18next';
-// import useHasStories from '../pages/Stories/useHasStories';
 
 interface User {
     id: number;
@@ -36,7 +35,6 @@ export const FollowUser: React.FC<FollowUserProps> = ({ user, onFollow, closeMod
         navigate(0);
     }
 
-    // const { isExist, hasUnseen } = useHasStories({ user_id: user?.id });
     const isExist = Boolean(user?.has_stories);
     const hasUnseen = Boolean(user?.has_unseen);
     return (

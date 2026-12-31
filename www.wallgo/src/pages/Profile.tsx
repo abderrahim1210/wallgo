@@ -33,7 +33,7 @@ import i18n from '../config/i18n'
 import { goAlerts } from 'goalerts'
 import { crumblet } from 'crumblet'
 
-interface User {
+type User = {
     id: number;
     name: string;
     username: string;
@@ -51,6 +51,8 @@ interface User {
     views_count: number;
     blocked: boolean;
     account_status?: 'active' | 'banned' | 'suspended';
+    has_stories:boolean;
+    has_unseen:boolean;
 }
 
 type PaginatedResult<T> = {

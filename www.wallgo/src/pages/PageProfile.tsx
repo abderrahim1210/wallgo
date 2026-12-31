@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { MainLayout } from '../layouts/MainLayout';
 import { PostGrid } from '../templates/PostGrid';
-import { Check, Clapperboard, Flag, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share2, User, Users } from 'lucide-react';
+import { Check, Clapperboard, Flag, MoreHorizontal, Pencil, PlusIcon, PlusSquare, Settings, Share2, UserIcon, Users } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { api, isAxiosError } from '../services/api';
@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import PostsGrid from '../templates/PostsGrid';
 import FollowersPageGroup from '../components/FollowersPageGroup';
 import Gallery from '../templates/Gallery';
-import type { Post, Reel } from '../types';
+import type { Post, Reel, User } from '../types';
 import StoryIcon from '../Icons/StoryIcon';
 import useHasStories from './Stories/useHasStories';
 
@@ -245,10 +245,10 @@ export const PageProfile = () => {
                     <ModalTemplate show={show} closeModal={closeModal}>
                         <div>
                             {
-                                followersList?.length > 0 ? followersList.map((u: { id: number; username: string; name: string; avatar_url: string; }) => (
+                                followersList?.length > 0 ? followersList.map((u: User) => (
                                     <FollowersPageGroup u={u} user={user} obj={page} type='pages' />
                                 )) : (
-                                    <EmptyContent text={t('profile.no_followers_group')} icon={<User />} />
+                                    <EmptyContent text={t('profile.no_followers_group')} icon={<UserIcon />} />
                                 )
                             }
                         </div>
