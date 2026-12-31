@@ -15,57 +15,43 @@ class GetUser extends Controller
 {
     public function index($id = null)
     {
-        try {
-            $viewer = Auth::user();
-            $authenticated_user = $viewer?->id;
-            $user_id = empty($id) ? $authenticated_user : $id;
-            $user = User::withCount(['followers', 'followings'])->findOrFail($user_id);
-            $posts = Post::where('user_id', $user_id)->count();
-            $blocked = $this->checkBlock($user_id, $authenticated_user);
-            $canViewConnections = $user->canBeViewedBy($viewer);
-            $followers_list = $canViewConnections
-                ? $user->followers()->get()->map(function ($follower) use ($authenticated_user) {
-                    return [
-                        'id' => $follower->id,
-                        'name' => $follower->name,
-                        'username' => $follower->username,
-                        'avatar_url' => $follower->avatar_url,
-                        'is_following' => Follow::where('follower_id', $authenticated_user)->where('following_id', $follower->id)->exists()
-                    ];
-                })
-                : [];
-            $followings_list = $canViewConnections
-                ? $user->followings()->get()->map(function ($following) use ($authenticated_user) {
-                    return [
-                        'id' => $following->id,
-                        'name' => $following->name,
-                        'username' => $following->username,
-                        'avatar_url' => $following->avatar_url,
-                        'is_following' => Follow::where('follower_id', $authenticated_user)->where('following_id', $following->id)->exists()
-                    ];
-                })
-                : [];
-            return response()->json([
-                'success' => true,
-                'user' => $user,
-                'stats' => [
-                    'postsCount' => $posts,
-                    'followers_count' => $user->followers_count,
-                    'followings_count' => $user->followings_count,
-                ],
-                'followers_list' => $followers_list,
-                'followings_list' => $followings_list,
-                'can_view_connections' => $canViewConnections,
-                'blocked' => $blocked
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ]);
-        }
-    }
+        $viewer = Auth::user();
+        $userId = $id ?: $viewer->id;
+        $user = User::withCount(['followers', 'followings'])->findOrFail($userId);
 
+        $isOwner = (int) $user->id === (int) $viewer->id;
+        $isModerator = in_array($viewer->role, ['admin', 'moderator'], true);
+        $canView = $isOwner || $isModerator || $user->canBeViewedBy($viewer);
+
+        $myFollowings = Follow::where('follower_id', $viewer->id)->pluck('following_id')->flip();
+        $map = fn($u) => [
+            'id' => $u->id,
+            'name' => $u->name,
+            'username' => $u->username,
+            'avatar_url' => $u->avatar_url,
+            'is_following' => $myFollowings->has($u->id),
+        ];
+
+        $profile = $isOwner || $isModerator
+            ? $user
+            : $user->only($canView
+                ? ['id', 'name', 'username', 'avatar_url', 'banner_url', 'bio', 'visibility', 'views_count', 'location', 'birth', 'status', 'gender']
+                : ['id', 'name', 'username', 'avatar_url', 'banner_url', 'bio', 'visibility', 'views_count']);
+
+        return response()->json([
+            'success' => true,
+            'user' => $profile,
+            'stats' => [
+                'postsCount' => Post::where('user_id', $user->id)->whereNull('postable_id')->count(),
+                'followers_count' => $user->followers_count,
+                'followings_count' => $user->followings_count,
+            ],
+            'followers_list' => $canView ? $user->followers()->get()->map($map) : [],
+            'followings_list' => $canView ? $user->followings()->get()->map($map) : [],
+            'can_view_connections' => $canView,
+            'blocked' => $this->checkBlock($user->id, $viewer->id),
+        ]);
+    }
     public function getPosts($id = null)
     {
         $viewer = Auth::user();

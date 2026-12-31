@@ -51,8 +51,8 @@ type User = {
     views_count: number;
     blocked: boolean;
     account_status?: 'active' | 'banned' | 'suspended';
-    has_stories:boolean;
-    has_unseen:boolean;
+    has_stories: boolean;
+    has_unseen: boolean;
 }
 
 type PaginatedResult<T> = {
@@ -74,12 +74,25 @@ export const Profile = () => {
     const [follow, setFollow] = useState(false);
     const [loading, setLoading] = useState<boolean>(false);
 
+    // useEffect(() => {
+    //     if (id) {
+    //         api.get(`/check_follow/${id}`, { withCredentials: true, withXSRFToken: true }).then((res: any) => {
+    //             if (res.data.success) setFollow(Boolean(res.data.is_followed));
+    //         });
+    //     }
+    // }, [id]);
+
     useEffect(() => {
+        let cancelled = false;
+        setFollow(false);
+
         if (id) {
-            api.get(`/check_follow/${id}`, { withCredentials: true, withXSRFToken: true }).then((res: any) => {
-                if (res.data.success) setFollow(Boolean(res.data.is_followed));
+            api.get(`/check_follow/${id}`).then((res) => {
+                if (!cancelled && res.data.success) setFollow(Boolean(res.data.is_followed));
             });
         }
+
+        return () => { cancelled = true; };
     }, [id]);
 
     const fetchInfos = async () => {
@@ -147,16 +160,23 @@ export const Profile = () => {
     const profile: User = data?.user;
     const blocked: boolean = data?.blocked || false;
     const canViewConnections: boolean = data?.can_view_connections || false;
-    const canViewPrivateProfile = user?.id === profile?.id || canModerate || follow;
+    // const canViewPrivateProfile = user?.id === profile?.id || canModerate || follow;
+    const canViewPrivateProfile = canViewConnections;
     const stats = data?.stats || [];
     const followers = data?.followers_list || [];
     const followings = data?.followings_list || [];
 
     const { add_follow } = useFollow();
-    const set_follow = (following_id: number) => {
-        add_follow(following_id);
-        setFollow(prev => !prev);
-    }
+
+    const set_follow = async (following_id: number) => {
+        await add_follow(following_id);
+        const res = await api.get(`/check_follow/${following_id}`);
+        setFollow(Boolean(res.data.is_followed));
+
+        await queryClient.resetQueries({ queryKey: ['posts', id] });
+        await queryClient.resetQueries({ queryKey: ['personal_reels', id] });
+        await queryClient.invalidateQueries({ queryKey: ['user_data', id] });
+    };
 
     const moderateAccount = async () => {
         if (!profile?.id) return;
@@ -511,7 +531,7 @@ export const Profile = () => {
 
                                 <div className="flex items-center gap-6 py-4 border-y border-gray-100 dark:border-gray-800 mb-6 text-sm">
                                     <div>
-                                        <span className="font-bold text-gray-900 dark:text-gray-100 text-base">{posts_list.length}</span> <span className="text-gray-500 dark:text-gray-400">{t('profile.posts')}</span>
+                                        <span className="font-bold text-gray-900 dark:text-gray-100 text-base">{stats.postsCount}</span> <span className="text-gray-500 dark:text-gray-400">{t('profile.posts')}</span>
                                     </div>
                                     <div>
                                         <span className={`font-bold text-gray-900 dark:text-gray-100 text-base ${canViewConnections ? 'cursor-pointer' : ''}`} onClick={canViewConnections ? () => openModal('followers') : undefined}>{stats?.followers_count} </span><span className="text-gray-500 dark:text-gray-400">{t('profile.followers')}</span>
