@@ -167,7 +167,7 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
                 </span>
                 <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{conversation?.user?.name}</span>
+                        <span className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{conversation?.user?.name || `@${conversation?.user?.username}`}</span>
                         {
                             messageTime?.isValid() && (
                                 <span className="shrink-0 text-[10px] text-gray-400 dark:text-gray-500">

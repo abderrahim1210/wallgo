@@ -1069,6 +1069,7 @@ export const Messenger = () => {
     };
 
     const { isExist, hasUnseen } = useHasStories({ user_id: activeChat?.user?.id });
+    const isInsideChat = showMobileChat && Boolean(activeChat);
 
     return (
         <>
@@ -1116,7 +1117,7 @@ export const Messenger = () => {
                 <section
                     dir={i18n.dir()}
                     aria-label={t('messenger.title')}
-                    className="relative flex h-[calc(100dvh-60px)] min-h-[380px] w-full overflow-hidden border-y border-gray-200/70 bg-white shadow-[0_24px_80px_-32px_rgba(52,52,74,0.24)] dark:border-white/10 dark:bg-gray-900 md:h-[min(82vh,820px)] md:min-h-[560px] md:max-w-7xl md:rounded-3xl md:border"
+                    className={`relative flex ${isInsideChat ? 'h-dvh' : 'h-[calc(100dvh-60px)]'} min-h-[380px] w-full overflow-hidden border-y border-gray-200/70 bg-white shadow-[0_24px_80px_-32px_rgba(52,52,74,0.24)] dark:border-white/10 dark:bg-gray-900 md:h-[min(82vh,820px)] md:min-h-[560px] md:max-w-7xl md:rounded-3xl md:border`}
                 >
                     <aside className={`h-full min-h-0 w-full shrink-0 flex-col overflow-hidden border-e border-gray-200/70 bg-white dark:border-white/10 dark:bg-gray-950/30 md:flex md:w-[360px] ${showMobileChat ? 'hidden' : 'flex'}`}>
                         <div className="shrink-0 border-b border-gray-100 px-5 py-5 dark:border-white/10">
@@ -1208,7 +1209,7 @@ export const Messenger = () => {
                             <ErrorPage error={conversationQueryError} />
                         ) : activeChat ? (
                             <div className={`h-full min-h-0 min-w-0 flex-1 flex flex-col overflow-hidden bg-[#fafaff] dark:bg-gray-900/50 ${showMobileChat ? 'flex' : 'hidden md:flex'} custom-scrollbar`}>
-                                <header className="relative flex shrink-0 items-center justify-between border-b border-gray-200/70 bg-white px-4 py-4 dark:border-white/10 dark:bg-gray-900 sm:px-6">
+                                <header className="relative flex shrink-0 items-center justify-between border-b border-gray-200/70 bg-white px-4 py-3 dark:border-white/10 dark:bg-gray-900 sm:px-6">
                                     <div className="flex min-w-0 items-center gap-3">
                                         <button
                                             type="button"
@@ -1228,8 +1229,7 @@ export const Messenger = () => {
                                             {activeChatPresence?.isOnline && <span className="absolute bottom-0 end-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-gray-900" />}
                                         </span>
                                         <div className="min-w-0">
-                                            <h2 className="truncate text-sm font-bold text-gray-900 dark:text-white cursor-pointer" onClick={() => navigate(`/profile/${activeChat.user.id}/${activeChat.user.username}`)}>{activeChat?.user?.name}</h2>
-                                            <span className='text-[10px]'>@{activeChat?.user?.username}</span>
+                                            <h2 className="truncate text-sm font-bold text-gray-900 dark:text-white cursor-pointer" onClick={() => navigate(`/profile/${activeChat.user.id}/${activeChat.user.username}`)}>{activeChat?.user?.name || `@${activeChat?.user?.username}`}</h2>
                                             {activeChatPresence && (
                                                 <p className={`mt-0.5 flex items-center gap-1.5 text-[11px] font-medium ${activeChatPresence.isOnline ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'}`}>
                                                     {activeChatPresence.isOnline && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
@@ -1510,7 +1510,7 @@ export const Messenger = () => {
                                                     stopRecording();
                                                 }}
                                                 onLostPointerCapture={finishHoldToRecord}
-                                                className="flex items-center gap-1.5 p-3 sm:gap-2.5 sm:p-4"
+                                                className="flex items-center gap-1.5 p-2 sm:gap-2.5 sm:p-4"
                                             >
                                                 <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" disabled={isUploadingImage || isSending} className="hidden" />
                                                 <input
@@ -1644,9 +1644,13 @@ export const Messenger = () => {
                     }
                 </section>
             </main>
-            <div className='md:hidden'>
-                <MobileCellNavbar />
-            </div>
+            {
+                !isInsideChat && (
+                    <div className='md:hidden'>
+                        <MobileCellNavbar />
+                    </div>
+                )
+            }
         </>
     );
 };

@@ -131,35 +131,31 @@ export const ReelCard: React.FC<ReelCardProps> = ({ reel }) => {
             if (deleted) window.location.reload();
             return;
         }
-        goAlerts.fire({
+        await goAlerts.fire({
             title: t('reelCard.deleteTitle'),
             text: t('reelCard.deleteConfirmation'),
             icon: 'question',
             showCancel: true,
             confirmText: t('reelCard.confirmDelete'),
-            confirmColor: '#7371FC',
+            confirmColor: '#dc2626',
             cancelText: t('feed.cancel'),
-            preConfirm: async (result) => {
-                if (result.isConfirmed) {
-                    try {
-                        const type = reel?.reelable_type.includes('Group') ? 'group' : 'page';
-                        const url = isAuthorGroup ? `/groups/delete_reel/${reel?.reelable.id}/${reel?.id}/${type}` : `/reels/${reel?.id}`;
-                        const res = await api.delete(url, { withCredentials: true, withXSRFToken: true });
-                        if (res.data.success) {
-                            crumblet.success(t('reelCard.deleted'));
-                            setTimeout(() => {
-                                window.location.reload();
-                            }, 1000);
-                        } else {
-                            crumblet.error(t('reelCard.deleteFailed'));
-                            console.log(res.data.message);
-                        }
-                    } catch (err: any) {
-                        console.error(err?.response.data);
-                    }
+            preConfirm: async () => {
+                const type = reel.reelable_type?.includes('Group') ? 'group' : 'page';
+                const url = isAuthorGroup
+                    ? `/groups/delete_reel/${reel.reelable.id}/${reel.id}/${type}`
+                    : `/reels/${reel.id}`;
+
+                try {
+                    const res = await api.delete(url);
+                    if (!res.data.success) throw new Error();
+                } catch {
+                    throw new Error(t('reelCard.deleteFailed'));
                 }
+
+                crumblet.success(t('reelCard.deleted'));
+                setTimeout(() => window.location.reload(), 1000);
             },
-        })
+        });
     }
 
     const handleVideoPlay = async () => {
