@@ -50,7 +50,8 @@ export const EditProfile = () => {
         gender: '',
         status: '',
         bio: '',
-        location: ''
+        location: '',
+        visibility:''
     });
     useEffect(() => {
         if (data) {
@@ -66,6 +67,7 @@ export const EditProfile = () => {
                 location: data.location || '',
                 avatar_url: data.avatar_url || '',
                 banner_url: data.banner_url || '',
+                visibility: data.visibility || ''
             });
         }
     }, [data?.id]);
@@ -303,6 +305,18 @@ export const EditProfile = () => {
                                         {countries?.map((c) => (
                                             <option key={c?.value} value={c?.value}>{c?.label}</option>
                                         ))}
+                                    </select>
+                                </div>
+                                <div className="md:col-span-2">
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{t('editProfile.visibility')}</label>
+                                    <select
+                                        value={formData?.visibility}
+                                        onChange={handleChange}
+                                        name='visibility'
+                                        className="w-full px-4 py-3 capitalize rounded-xl border border-gray-200 dark:border-gray-700 focus:border-[var(--special-purple)] focus:ring-2 focus:ring-[var(--special-purple)]/20 outline-none transition text-sm bg-gray-50/50 dark:bg-gray-800/50"
+                                    >
+                                        <option value="private">{t('editProfile.private')}</option>
+                                        <option value="public">{t('editProfile.public')}</option>
                                     </select>
                                 </div>
                                 <div className="md:col-span-2">

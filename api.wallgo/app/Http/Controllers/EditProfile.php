@@ -48,6 +48,7 @@ class EditProfile extends Controller
             'status',
             'phone',
             'location',
+            'visibility'
         ]));
 
         foreach (['avatar_url', 'banner_url'] as $field) {

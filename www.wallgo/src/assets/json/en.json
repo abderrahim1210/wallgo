@@ -517,7 +517,8 @@
     "unblock":"Unblock",
     "unblocking":"Unblocking ...",
     "private_profile":"This profile is private",
-    "chooseLocation":"Choose your location"
+    "chooseLocation":"Choose your location",
+    "chooseVisibility":"Choose your visibility"
   },
   "editProfile": {
     "title": "Edit Profile",
@@ -544,7 +545,10 @@
     "engaged": "Engaged",
     "divorced": "Divorced",
     "bio": "Bio",
-    "bioPlaceholder": "Type bio ..."
+    "bioPlaceholder": "Type bio ...",
+    "visibility":"Visibility",
+    "public":"Public",
+    "private":"Private"
   },
   "reelOptions": {
     "title": "Reel Options",

@@ -517,7 +517,8 @@
     "unblock": "فك الحظر",
     "unblocking": "يتم فك الحظر ...",
     "private_profile": "هذا الملف الشخصي خاص",
-    "chooseLocation":"اختر موقعك"
+    "chooseLocation":"اختر موقعك",
+    "chooseVisibility":"حدد ظهور الملف الشخصي"
   },
   "editProfile": {
     "title": "تعديل الملف الشخصي",
@@ -544,7 +545,10 @@
     "engaged": "مخطوب",
     "divorced": "مطلق",
     "bio": "نبذة",
-    "bioPlaceholder": "اكتب نبذة ..."
+    "bioPlaceholder": "اكتب نبذة ...",
+    "visibility":"ظهور الملف الشخصي",
+    "public":"عام",
+    "private":"خاص"
   },
   "reelOptions": {
     "title": "خيارات الريل",

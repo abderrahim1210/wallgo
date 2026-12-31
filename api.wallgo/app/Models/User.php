@@ -41,7 +41,8 @@ class User extends Authenticatable
         'suspended_until',
         'role',
         'ban_reason',
-        'deactivated_at'
+        'deactivated_at',
+        'visibility'
     ];
 
     /**
