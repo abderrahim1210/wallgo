@@ -1290,6 +1290,7 @@
     "replyTo": "الرد على",
     "confirmDelete": "هل أنت متأكد لحذف هذه القصة ؟",
     "createStory": "إنشاء قصة",
+    "storyCreated":"تم نشر القصة بنجاح",
     "visible": "يظهر لمدة 24 ساعة على WallGo",
     "cancel": "إلغاء",
     "storyType": "نوع القصة",

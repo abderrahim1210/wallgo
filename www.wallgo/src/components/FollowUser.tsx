@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/AuthProvider';
 import { useTranslation } from 'react-i18next';
-import useHasStories from '../pages/Stories/useHasStories';
+// import useHasStories from '../pages/Stories/useHasStories';
 
 interface User {
     id: number;
@@ -10,6 +10,8 @@ interface User {
     username: string;
     avatar_url?: string;
     is_following?: boolean;
+    has_stories: boolean;
+    has_unseen: boolean;
 }
 
 interface FollowUserProps {
@@ -34,7 +36,9 @@ export const FollowUser: React.FC<FollowUserProps> = ({ user, onFollow, closeMod
         navigate(0);
     }
 
-    const { isExist, hasUnseen } = useHasStories({ user_id: user?.id });
+    // const { isExist, hasUnseen } = useHasStories({ user_id: user?.id });
+    const isExist = Boolean(user?.has_stories);
+    const hasUnseen = Boolean(user?.has_unseen);
     return (
         <div className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200">
             <div className="flex items-center gap-3 min-w-0">

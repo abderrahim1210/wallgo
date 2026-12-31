@@ -1285,6 +1285,7 @@
     "replyTo": "Reply to",
     "confirmDelete": "Are you sure to delete this story ?",
     "createStory": "Create story",
+    "createdStory":"Story created successfully",
     "visible": "Visible for 24 hours on WallGo",
     "cancel": "Cancel",
     "storyType": "Story Type",

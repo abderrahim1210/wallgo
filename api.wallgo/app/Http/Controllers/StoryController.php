@@ -359,14 +359,7 @@ class StoryController extends Controller
     {
         $user = $request->user();
 
-        $story = Story::where('id', $story_id)->where('user_id', $user->id)->first();
-
-        if (!$story) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Story by this id not exist'
-            ], 404);
-        }
+        $story = Story::where('user_id', $user->id)->findOrFail($story_id);
 
         $views = StoryView::forStoryWithViewers($story->id)->get();
 

@@ -21,7 +21,7 @@ import { Tooltip } from '../../templates/Tooltip';
 import { useTranslation } from 'react-i18next';
 import Gallery from '../../templates/Gallery';
 import WallPulseIcon from '../../Icons/WallPulseIcon';
-import useHasStories from '../Stories/useHasStories';
+// import useHasStories from '../Stories/useHasStories';
 import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
 import { useContentPreference } from '../../hooks/useContentPreference';
 import { goAlerts } from 'goalerts';
@@ -305,7 +305,9 @@ const PostCardContent: React.FC<PostCardProps> = ({
         };
     }, [post.id]);
 
-    const { isExist, hasUnseen } = useHasStories({ user_id: post.user?.id });
+    // const { isExist, hasUnseen } = useHasStories({ user_id: post.user?.id });
+    const isExist = Boolean(post?.user?.has_stories);
+    const hasUnseen = Boolean(post?.user?.has_unseen);
 
     return (
         <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-sm mb-6 transition-all duration-200 hover:shadow-md" ref={postRef}>

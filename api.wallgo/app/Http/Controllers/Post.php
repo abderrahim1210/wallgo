@@ -19,7 +19,7 @@ class Post extends Controller
     public function create(Request $request)
     {
         $request->validate([
-            'content' => ['nullable','string', 'max:255', 'required_without:media_url'],
+            'content' => ['nullable', 'string', 'max:255', 'required_without:media_url'],
             'post_type' => ['string', 'in:regular,time_capsule,schedule_time'],
             'schedule_time' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date'],
@@ -166,6 +166,22 @@ class Post extends Controller
                 $posts = ContentPerfernce::personalizeFeed($postsQuery, $user_id)
                     ->orderByRaw('views_count DESC, RANDOM()')
                     ->paginate(10);
+
+                $stories = \App\Models\Story::query()
+                    ->select('id', 'user_id')
+                    ->whereIn('user_id', $posts->pluck('user_id')->unique())
+                    ->whereNull('page_id')
+                    ->where('expires_at', '>', now())
+                    ->withExists(['views as is_seen' => fn($q) => $q->where('viewer_id', $user_id)])
+                    ->get()
+                    ->groupBy('user_id');
+
+                $posts->getCollection()->each(function ($post) use ($stories) {
+                    $mine = $stories->get($post->user_id);
+
+                    $post->user?->setAttribute('has_stories', (bool) $mine);
+                    $post->user?->setAttribute('has_unseen', (bool) $mine?->contains(fn($s) => !$s->is_seen));
+                });
                 return response()->json([
                     'success' => true,
                     'posts' => $posts
@@ -363,5 +379,55 @@ class Post extends Controller
                 'message' => 'Error : ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    public function view(int $id)
+    {
+        $post = ModelsPost::with(['user', 'postable'])->findOrFail($id);
+        $viewer = Auth::user();
+
+        $isOwner = (int) $post->user_id === (int) $viewer->id;
+        $canModerate = in_array($viewer->role, ['admin', 'moderator'], true);
+
+        $allowed = $isOwner || $canModerate;
+
+        if (!$allowed) {
+            $group = $post->postable instanceof Group ? $post->postable : null;
+
+            $allowed = $post->user?->canBeViewedBy($viewer)
+                && $post->visibility === 'public'
+                && (!$post->schedule_time || Carbon::parse($post->schedule_time)->isPast())
+                && (!$group
+                    || $group->visibility === 'public'
+                    || (int) $group->owner_id === (int) $viewer->id
+                    || $group->followers()->where('users.id', $viewer->id)->exists());
+        }
+
+        if (!$allowed) {
+            return response()->json(['success' => false, 'message' => 'Post not found.'], 404);
+        }
+
+        $post->setAttribute('is_owner', $isOwner);
+
+        if (!$isOwner && $post->unlock_time && Carbon::parse($post->unlock_time)->isFuture()) {
+            $post->content = null;
+            $post->media_url = null;
+        }
+
+        if ($post->is_anonymous && !$isOwner && !$canModerate) {
+            $post->setRelation('user', null);
+            $post->makeHidden('user_id');
+        } elseif ($post->user) {
+            $stories = \App\Models\Story::where('user_id', $post->user_id)
+                ->whereNull('page_id')
+                ->where('expires_at', '>', now());
+
+            $post->user->setAttribute('has_stories', (clone $stories)->exists());
+            $post->user->setAttribute('has_unseen', (clone $stories)
+                ->whereDoesntHave('views', fn($q) => $q->where('viewer_id', $viewer->id))
+                ->exists());
+        }
+
+        return response()->json(['success' => true, 'post' => $post]);
     }
 }

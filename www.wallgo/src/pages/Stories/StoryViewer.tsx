@@ -177,17 +177,6 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     return () => window.clearInterval(timer);
   }, [currentStory, effectivePaused, handleNext]);
 
-  // useEffect(() => {
-  //   const videoEl = videoRef.current;
-  //   if (!videoEl || currentStory?.type !== 'video') return;
-
-  //   if (effectivePaused) {
-  //     videoEl.pause();
-  //   } else {
-  //     videoEl.play().catch(() => { });
-  //   }
-  // }, [effectivePaused, currentStory?.id, currentStory?.type]);
-
   useEffect(() => {
     [videoRef.current, audioRef.current].forEach((el) => {
       if (!el) return;
@@ -236,9 +225,6 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     event.stopPropagation();
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
-    // if (videoRef.current) {
-    //   videoRef.current.muted = nextMuted;
-    // }
   };
 
   const handleToggleReaction = async () => {
@@ -381,7 +367,6 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       cancelText: t('common.cancel'),
       preConfirm: async () => {
         const res = await api.delete(`/stories/${idDeleted}`, { withCredentials: true, withXSRFToken: true });
-        // الـ error كيبان وسط الـ dialog
         if (!res.data.success) throw new Error('Failed to delete this story');
       },
     });

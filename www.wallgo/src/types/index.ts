@@ -6,6 +6,8 @@ export type User = {
     username: string;
     avatar_url: string;
     followers_count?: number;
+    has_stories:boolean;
+    has_unseen:boolean;
 };
 
 export interface Post {
@@ -15,6 +17,8 @@ export interface Post {
         name: string;
         username: string;
         avatar_url: string;
+        has_stories:boolean;
+        has_unseen:boolean;
     } | null;
     content: string;
     media_url: string;

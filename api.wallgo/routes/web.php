@@ -160,32 +160,7 @@ Route::middleware(['auth:sanctum', 'check.account.status', 'active'])->group(fun
     });
 
     Route::prefix('/post')->group(function () {
-        Route::get('/{id}', function ($id) {
-            if (empty($id)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Post id required'
-                ]);
-            }
-            try {
-                $post = ModelsPost::with('user')->findOrFail($id);
-                if (!$post->user?->canBeViewedBy(Auth::user())) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Post not found.',
-                    ], 404);
-                }
-                return response()->json([
-                    'success' => true,
-                    'post' => $post
-                ]);
-            } catch (\Exception $e) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Failed : ' . $e->getMessage()
-                ]);
-            }
-        });
+        Route::get('/{id}', [Post::class, 'view']);
         Route::post('/save', [BookmarkController::class, 'save']);
     });
 

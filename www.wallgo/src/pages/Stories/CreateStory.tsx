@@ -191,7 +191,7 @@ export const CreateStory: React.FC<CreateStoryPageProps> = ({
             const res = await api.post('/stories/create', formData, { withCredentials: true, withXSRFToken: true });
             if (res.data.success) {
                 void queryClient.invalidateQueries({ queryKey: ['has-story'] });
-                crumblet.success('Story Created Successfully');
+                crumblet.success(t('story.storyCreated'));
                 setTimeout(() => {
                     return navigate('/');
                 }, 1000);

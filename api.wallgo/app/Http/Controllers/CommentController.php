@@ -101,23 +101,63 @@ class CommentController extends Controller
         } else {
             $obj = Post::find($id);
         }
-        if (!$obj) return response()->json(['success' => false, 'message' => 'Post by this id not found']);
+        if (!$obj) {
+            return response()->json(['success' => false, 'message' => 'Post by this id not found']);
+        }
 
         try {
-            $comments = Comment::with(['user', 'replies.user'])->withCount(['likes'])->withExists(['likes as is_liked' => function ($q) use ($id) {
-                $q->where('commentable_id', $id);
-            }])->where('commentable_id', $id)->where('commentable_type', get_class($obj))->whereNull('reply_to')->latest()->paginate(10);
+            $authId = (int) Auth::id();
+
+            $comments = Comment::with(['user', 'replies.user'])
+                ->withCount(['likes'])
+                ->withExists(['likes as is_liked' => function ($q) use ($id, $authId) {
+                    $q->where('commentable_id', $id)
+                        ->where('user_id', $authId);
+                }])
+                ->where('commentable_id', $id)
+                ->where('commentable_type', get_class($obj))
+                ->whereNull('reply_to')
+                ->latest()
+                ->paginate(10);
+
+            $commentUserIds = $comments->getCollection()
+                ->flatMap(function ($comment) {
+                    return collect([$comment->user_id])
+                        ->merge($comment->replies->pluck('user_id'));
+                })
+                ->filter()
+                ->unique()
+                ->values();
+
+            $storiesByUser = $commentUserIds->isEmpty()
+                ? collect()
+                : \App\Models\Story::query()
+                ->select('id', 'user_id')
+                ->whereIn('user_id', $commentUserIds)
+                ->whereNull('page_id')
+                ->where('expires_at', '>', now())
+                ->withExists(['views as is_seen' => fn($q) => $q->where('viewer_id', $authId)])
+                ->get()
+                ->groupBy('user_id');
+
+            $attachStoryFlags = function ($user) use ($storiesByUser) {
+                if (!$user) {
+                    return;
+                }
+                $mine = $storiesByUser->get($user->id);
+                $user->setAttribute('has_stories', (bool) $mine?->isNotEmpty());
+                $user->setAttribute('has_unseen', (bool) $mine?->contains(fn($s) => !$s->is_seen));
+            };
 
             $postPage = null;
             if ($obj->postable_type && str_contains($obj->postable_type, 'Page')) {
                 $postPage = $obj->postable;
             }
 
-            $authId = (int) Auth::id();
             $pageOwnerId = $postPage ? (int) $postPage->owner_id : null;
             $postOwnerId = $obj instanceof Post ? (int) $obj->user_id : null;
 
-            $decorate = function ($comment) use ($postPage, $authId, $pageOwnerId, $postOwnerId) {
+            $decorate = function ($comment) use ($postPage, $authId, $pageOwnerId, $postOwnerId, $attachStoryFlags) {
                 $isPageAuthor = $postPage && (int) $comment->user_id === $pageOwnerId;
                 $isPageOwner = $pageOwnerId !== null && $pageOwnerId === $authId;
 
@@ -135,13 +175,19 @@ class CommentController extends Controller
                     (int) $comment->user_id === $authId ||
                     $isPageOwner ||
                     ($postOwnerId !== null && $postOwnerId === $authId);
+
+                $attachStoryFlags($comment->user);
             };
 
-            $comments->getCollection()->transform(function ($comment) use ($decorate) {
+            $comments->getCollection()->transform(function ($comment) use ($decorate, $attachStoryFlags) {
                 $decorate($comment);
-                $comment->replies->each($decorate);
+                $comment->replies->each(function ($reply) use ($decorate, $attachStoryFlags) {
+                    $decorate($reply);
+                    $attachStoryFlags($reply->user);
+                });
                 return $comment;
             });
+
             return response()->json(['success' => true, 'comments' => $comments]);
         } catch (\Exception $e) {
             return response()->json([

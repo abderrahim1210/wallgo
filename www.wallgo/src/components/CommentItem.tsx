@@ -12,7 +12,7 @@ import { crumblet } from 'crumblet';
 import { useTranslation } from 'react-i18next';
 import useMoment from '../hooks/useMoment';
 import WallPulseIcon from '../Icons/WallPulseIcon';
-import useHasStories from '../pages/Stories/useHasStories';
+// import useHasStories from '../pages/Stories/useHasStories';
 import { requestModeratedContentDeletion } from '../helpers/moderateContent';
 import { goAlerts } from 'goalerts';
 
@@ -31,6 +31,8 @@ export interface Comment {
         name: string;
         username: string;
         avatar_url: string;
+        has_stories: boolean;
+        has_unseen: boolean;
     };
     is_page_author: boolean;
     is_page_owner: boolean;
@@ -197,7 +199,8 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, type, postId,
         ] : [])
     ];
 
-    const { isExist } = useHasStories({ user_id: comment?.user_id });
+    // const { isExist } = useHasStories({ user_id: comment?.user_id });
+    const isExist = Boolean(comment?.user?.has_stories);
 
     return (
         <div key={comment?.id} className="pt-3 first:pt-0 flex items-start gap-3">
