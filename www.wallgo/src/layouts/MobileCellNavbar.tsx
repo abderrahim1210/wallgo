@@ -19,22 +19,20 @@ export const MobileCellNavbar = () => {
     }
 
 
-    const fetchNewMessages = async () => {
-        try {
-            const res = await api.get(`/notifications`, { withCredentials: true, withXSRFToken: true });
-            if (res.data && res.data.success) {
-                return res.data.messages;
-            }
-            return 0;
-        } catch (err: any) {
-            console.error(err?.response.data);
-            return 0;
-        }
+    const fetchNewMessages = async (): Promise<number> => {
+        const res = await api.get<{ success: boolean; messages: number }>(
+            `/notifications/noread`,
+            { withCredentials: true, withXSRFToken: true }
+        );
+        if (!res.data.success) throw new Error('Failed to fetch unread messages');
+        return res.data.messages;
     }
 
     const { data: messages = 0 } = useQuery({
-        queryKey: ['messages_count'],
-        queryFn: fetchNewMessages
+        queryKey: ['messages_count', user?.id],
+        queryFn: fetchNewMessages,
+        enabled: Boolean(user?.id),
+        refetchInterval: 30_000,
     });
 
     return (
@@ -57,10 +55,10 @@ export const MobileCellNavbar = () => {
                 </Link>
             </Tooltip>
             <Tooltip label={t('common.messages')} position={position}>
-                <Link to="/messenger" className={getLinkClass('/messenger')}>
+                <Link to="/messenger" className={`${getLinkClass('/messenger')} relative`}>
                     <MessageCircle className="w-6 h-6" />
                     {messages > 0 && (
-                        <span className="absolute bottom-4.5 right-1 w-3 h-3 p-2 pt-2 flex justify-center items-center bg-red-500 rounded-full text-white text-xs text-center font-bold">{messages}</span>
+                        <span className="absolute -top-2 -end-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{messages}</span>
                     )}
                 </Link>
             </Tooltip>

@@ -10,6 +10,7 @@ import { Bell } from 'lucide-react'
 import { NotificationCard } from '../components/NotificationCard'
 import { FiCheck } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../hooks/AuthProvider';
 
 type PaginatedResult<T> = {
     current_page: number;
@@ -19,17 +20,14 @@ type PaginatedResult<T> = {
 
 const NotificationsView = () => {
     const { t } = useTranslation();
+    const { user } = useAuth()!;
     const fetchNotifications = async ({ pageParam = 1 }: { pageParam?: number }) => {
-        try {
-            const res = await api.get<{ success: boolean; notifications: PaginatedResult<Notification> }>(`/notifications/all?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
-            if (res.data.success) return res.data.notifications;
-        } catch (err: unknown) {
-            console.error(isAxiosError(err) ? err.response?.data : err);
-            throw err;
-        }
+        const res = await api.get<{ success: boolean; notifications: PaginatedResult<Notification> }>(`/notifications/all?page=${pageParam}`, { withCredentials: true, withXSRFToken: true });
+        if (!res.data.success) throw new Error('Failed to fetch notifications');
+        return res.data.notifications;
     }
     const { data: nts, isLoading, isError, error, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
-        queryKey: ['notificationas_all'],
+        queryKey: ['notifications_all', user?.id],
         queryFn: fetchNotifications,
         getNextPageParam: (lastPage) => {
             if (lastPage && lastPage.current_page < lastPage.last_page) {
@@ -66,11 +64,13 @@ const NotificationsView = () => {
     const queryClient = useQueryClient();
     const handleReadAll = async () => {
         try {
-            await api.post(`/notifications/is_read/all`, {}, { withCredentials: true, withXSRFToken: true }).then(res => {
-                if (res.data.success) {
-                    queryClient.invalidateQueries({ queryKey: ['notifications_all'] })
-                }
-            });
+            const res = await api.post(`/notifications/is_read/all`, {}, { withCredentials: true, withXSRFToken: true });
+            if (!res.data.success) throw new Error('Failed to mark notifications as read');
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['notifications_all'] }),
+                queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+                queryClient.invalidateQueries({ queryKey: ['notifications_navbar'] }),
+            ]);
         } catch (err: unknown) {
             console.error(isAxiosError(err) ? err.response?.data : err);
         }

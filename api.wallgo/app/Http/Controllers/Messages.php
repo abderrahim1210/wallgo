@@ -103,7 +103,17 @@ class Messages extends Controller
 
         $conversation->touch();
 
-        broadcast(new MessageSent($this->messagePayload($message, (int) $user->id), (int) $conversation->id))->toOthers();
+        $recipientIds = $conversation->users()
+            ->where('users.id', '!=', $user->id)
+            ->pluck('users.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        broadcast(new MessageSent(
+            $this->messagePayload($message, (int) $user->id),
+            (int) $conversation->id,
+            $recipientIds,
+        ))->toOthers();
 
         return response()->json([
             'success' => true,
@@ -159,7 +169,12 @@ class Messages extends Controller
 
             $conversation->touch();
             $messagePayload = $this->messagePayload($message, (int) $user->id);
-            broadcast(new MessageSent($messagePayload, (int) $conversation->id))->toOthers();
+            $recipientIds = $conversation->users()
+                ->where('users.id', '!=', $user->id)
+                ->pluck('users.id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+            broadcast(new MessageSent($messagePayload, (int) $conversation->id, $recipientIds))->toOthers();
 
             return response()->json([
                 'success' => true,
