@@ -3,7 +3,7 @@ import type { CallPeer, CallState, CallType, SignalMessage } from '../types';
 import { t } from 'i18next';
 import type { Call } from '../types';
 
-import { api } from '../services/api';
+import { api, isAxiosError } from '../services/api';
 import type { ChatMessage } from '../pages/Messenger/MessageBubble';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -493,7 +493,13 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
         } else {
           cleanupCall();
         }
-        setError(getCallSetupErrorMessage(err, t('calls.errorStart')));
+        if (isAxiosError(err)) {
+          setError(err.response?.status === 409
+            ? t('calls.busy')
+            : t('calls.errorServer'));
+        } else {
+          setError(getCallSetupErrorMessage(err, t('calls.errorStart')));
+        }
       }
     },
     [
@@ -650,7 +656,21 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
     async (senderId: number | string, signal: SignalMessage) => {
       switch (signal.type) {
         case 'call-invite':
-          if (callStateRef.current !== 'idle') return;
+          if (callStateRef.current !== 'idle') {
+            void Promise.resolve(onSendSignal(senderId, {
+              type: 'call-busy',
+              callId: signal.callId,
+            })).catch((err: unknown) => {
+              console.error('Failed to send busy-call signal:', err);
+            });
+            void api.patch('/calls/reject', { call_id: signal.callId }, {
+              withCredentials: true,
+              withXSRFToken: true,
+            }).catch((err: unknown) => {
+              console.error('Failed to reject a call while busy:', err);
+            });
+            return;
+          }
           updateCallId(signal.callId);
           conversationIdRef.current = signal.conversationId;
           setActivePeer(signal.from);
@@ -692,6 +712,13 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
               });
             }
             cleanupCall();
+          }
+          break;
+
+        case 'call-busy':
+          if (callIdRef.current === signal.callId) {
+            setError(t('calls.busy'));
+            await finishCall('cancelled', 0);
           }
           break;
 
@@ -747,6 +774,7 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
       cleanupCall,
       clearRingTimeout,
       callDuration,
+      finishCall,
       onSendSignal,
       updateCallId,
       updateCallMessageStatus,

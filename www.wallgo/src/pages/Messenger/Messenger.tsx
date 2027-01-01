@@ -28,11 +28,8 @@ import { usePresence } from '../../hooks/usePresence';
 import { useConversationTyping } from '../../hooks/useConversationTyping';
 import { useAuth } from '../../hooks/AuthProvider';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
-import { useWebRTC } from '../../hooks/useWebRTC';
-import type { Call, CallPeer, CallType, SignalMessage } from '../../types';
-import { IncomingCallModal } from './IncomingCallModal';
-import { ActiveCallModal } from './ActiveCallModal';
-import useRingtone from '../../hooks/useRingtone';
+import type { Call, CallType } from '../../types';
+import { useCall } from '../../hooks/useCall';
 import useHasStories from '../Stories/useHasStories';
 import { goAlerts } from 'goalerts';
 
@@ -41,6 +38,20 @@ export type StateParams = {
     x: number;
     y: number;
 }
+
+const mergeMessages = (serverMessages: ChatMessage[], cachedMessages: ChatMessage[]) => {
+    const messagesById = new Map<string, ChatMessage>();
+    serverMessages.forEach((message) => messagesById.set(String(message.id), message));
+    cachedMessages.forEach((message) => {
+        const id = String(message.id);
+        if (!messagesById.has(id)) messagesById.set(id, message);
+    });
+
+    return [...messagesById.values()].sort((a, b) => {
+        const timeDifference = new Date(a.created_at ?? 0).getTime() - new Date(b.created_at ?? 0).getTime();
+        return timeDifference || Number(a.id) - Number(b.id);
+    });
+};
 
 const uploadDocumentToCloudinary = async (file: File): Promise<{ media_url: string; public_id: string }> => {
     const formData = new FormData();
@@ -67,6 +78,7 @@ export const Messenger = () => {
     const m = useMoment();
     const { user } = useAuth()!;
     const { getPresenceInfo } = usePresence(user?.id ?? null);
+    const { startCall, callState } = useCall();
 
     const [conversationActivities, setConversationActivities] = useState<Map<number, 'typing' | 'recording'>>(() => new Map());
     const typingTimeoutsRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
@@ -85,7 +97,7 @@ export const Messenger = () => {
     const appendMessage = useCallback((conversationId: number | string, msg: ChatMessage) => {
         queryClient.setQueryData<ChatMessage[]>(
             [`messages-${conversationId}`],
-            (current = []) => current.some((m) => m.id === msg.id) ? current : [...current, msg]
+            (current = []) => mergeMessages(current, [msg])
         );
     }, [queryClient]);
 
@@ -306,13 +318,16 @@ export const Messenger = () => {
     const fetchMessages = async () => {
         const res = await api.get(`/messages/conversation`, { params: { conversation_id: activeChatId }, withCredentials: true, withXSRFToken: true });
         if (!res.data.success) throw new Error('Failed to fetch messages');
-        return res.data.messages as ChatMessage[];
+        const queryKey = [`messages-${activeChatId}`];
+        const cachedMessages = queryClient.getQueryData<ChatMessage[]>(queryKey) ?? [];
+        return mergeMessages(res.data.messages as ChatMessage[], cachedMessages);
     };
 
     const { data: messages = [], isLoading: messagesLoading, isError: messagesError } = useQuery({
         queryKey: [`messages-${activeChatId}`],
         queryFn: fetchMessages,
         enabled: Boolean(activeChatId),
+        refetchOnMount: 'always',
     })
 
     useEffect(() => {
@@ -573,6 +588,28 @@ export const Messenger = () => {
             } satisfies ChatMessage;
             appendMessage(activeChatId, message);
             void queryClient.invalidateQueries({ queryKey: ['conversations'] });
+
+            if (String(e.message.sender_id) !== currentUserId) {
+                void api.put(
+                    '/messenger/read_conversation',
+                    { conversation_id: activeChatId },
+                    { withCredentials: true, withXSRFToken: true }
+                ).then(() => {
+                    queryClient.setQueryData<ChatMessage[]>(
+                        [`messages-${activeChatId}`],
+                        (current) => current?.map((item) => (
+                            String(item.sender_id) !== currentUserId
+                                ? { ...item, is_read: true }
+                                : item
+                        ))
+                    );
+                    void queryClient.invalidateQueries({ queryKey: ['messages_count', user.id] });
+                    void queryClient.invalidateQueries({ queryKey: ['conversations'] });
+                }).catch((error: unknown) => {
+                    console.error('Failed to mark incoming message as read:', error);
+                    crumblet.error(t('messenger.markReadFailed'));
+                });
+            }
         };
 
         const handleCallStatusUpdated = (event: {
@@ -622,6 +659,12 @@ export const Messenger = () => {
         channel.listen('.message.sent', handleMessageSent);
         channel.listen('.call.status.updated', handleCallStatusUpdated);
         channel.listen('.messages.read', handleMessagesRead);
+        channel.subscribed(() => {
+            void queryClient.invalidateQueries({
+                queryKey: [`messages-${activeChatId}`],
+                exact: true,
+            });
+        });
 
         return () => {
             channel.stopListening('.message.sent', handleMessageSent);
@@ -900,85 +943,6 @@ export const Messenger = () => {
         }
     }
 
-    const currentCallPeer: CallPeer | null = user
-        ? {
-            id: user.id,
-            name: user.name,
-            avatar: user.avatar_url,
-        }
-        : null;
-
-    const handleSendCallSignal = useCallback(
-        async (targetUserId: number | string, payload: SignalMessage) => {
-            try {
-                const socketId = window.Echo?.socketId();
-                await api.post(
-                    '/calls/signal',
-                    {
-                        to_user_id: targetUserId,
-                        signal: payload,
-                    },
-                    {
-                        withCredentials: true,
-                        withXSRFToken: true,
-                        ...(socketId ? { headers: { 'X-Socket-ID': socketId } } : {}),
-                    }
-                );
-            } catch (err) {
-                console.error('Call signaling error:', err);
-                throw err;
-            }
-        },
-        []
-    );
-
-    const {
-        callState,
-        callType,
-        activePeer,
-        isMuted,
-        isCameraOff,
-        callDuration,
-        error: callError,
-        mediaWarning,
-        localVideoRef,
-        remoteVideoRef,
-        remoteAudioRef,
-        startCall,
-        acceptCall,
-        rejectCall,
-        endCall,
-        toggleMute,
-        toggleCamera,
-        handleIncomingSignal,
-    } = useWebRTC({
-        currentUser: currentCallPeer ?? { id: 0, name: 'User' },
-        onSendSignal: handleSendCallSignal,
-    });
-
-    useRingtone({
-        active: callState === 'calling',
-        src: '/sounds/ringback.mp3',
-        volume: 0.7,
-    });
-
-    useRingtone({
-        active: callState === 'ringing',
-        src: '/sounds/ringtone.mp3',
-        volume: 0.7
-    });
-
-    const incomingSignalRef = useRef(handleIncomingSignal);
-    useEffect(() => {
-        incomingSignalRef.current = handleIncomingSignal;
-    }, [handleIncomingSignal]);
-
-    useEffect(() => {
-        if (callError && callState === 'idle') {
-            crumblet.error(callError);
-        }
-    }, [callError, callState]);
-
     useEffect(() => {
         const echo = window.Echo;
         if (!user?.id || !echo) return;
@@ -986,14 +950,6 @@ export const Messenger = () => {
         const typingTimeouts = typingTimeoutsRef.current;
         const channelName = `user.${user.id}`;
         const channel = echo.private(channelName);
-
-        const onSignal = (event: { senderId: number | string; signal: SignalMessage }) => {
-            if (!event?.signal) return;
-            if (String(event.senderId) === String(user.id)) return;
-            void incomingSignalRef.current(event.senderId, event.signal).catch((err: unknown) => {
-                console.error('Failed to process call signal:', err);
-            });
-        };
 
         const onConversationTyping = (event: {
             conversation_id?: number | string;
@@ -1043,20 +999,17 @@ export const Messenger = () => {
             }
         };
 
-        channel.listen('.call.signal', onSignal);
         channel.listen('.user.typing', onConversationTyping);
 
         return () => {
-            channel.stopListening('.call.signal', onSignal);
             channel.stopListening('.user.typing', onConversationTyping);
             typingTimeouts.forEach(clearTimeout);
             typingTimeouts.clear();
-            echo.leave(channelName);
         };
     }, [user?.id]);
 
     const handleTriggerCall = (type: CallType) => {
-        if (!activeChat?.user || isBlocked || !currentCallPeer || callState !== 'idle') return;
+        if (!activeChat?.user || isBlocked || callState !== 'idle') return;
 
         void startCall(
             {
@@ -1073,33 +1026,6 @@ export const Messenger = () => {
 
     return (
         <>
-            {callState === 'ringing' && activePeer && (
-                <IncomingCallModal
-                    peer={activePeer}
-                    callType={callType}
-                    onAccept={() => void acceptCall()}
-                    onReject={rejectCall}
-                />
-            )}
-
-            {(callState === 'calling' || callState === 'connecting' || callState === 'connected') && activePeer && (
-                <ActiveCallModal
-                    peer={activePeer}
-                    callType={callType}
-                    callState={callState}
-                    duration={callDuration}
-                    isMuted={isMuted}
-                    isCameraOff={isCameraOff}
-                    error={callError}
-                    warning={mediaWarning}
-                    localVideoRef={localVideoRef}
-                    remoteVideoRef={remoteVideoRef}
-                    onToggleMute={toggleMute}
-                    onToggleCamera={toggleCamera}
-                    onEndCall={endCall}
-                />
-            )}
-            <audio ref={remoteAudioRef} autoPlay playsInline />
             <div className='hidden md:contents'>
                 <Navbar />
             </div>

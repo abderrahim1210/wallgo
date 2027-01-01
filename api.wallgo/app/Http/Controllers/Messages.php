@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Events\MessageSent;
 use App\Events\MessagesRead;
+use App\Events\CallStatusUpdated;
+use App\Models\Call;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -73,32 +75,123 @@ class Messages extends Controller
             ], 422);
         }
 
-        $message = $conversation->messages()->create([
-            'sender_id' => $user->id,
-            'content'   => $content,
-            'is_read'   => false,
-            'reply_to'  => $reply_to,
-        ]);
-
-        foreach ($attachments as $index => $att) {
-            $message->medias()->create([
-                'media_url' => $att['media_url'],
-                'public_id' => $att['public_id'],
-                'position'  => $att['position'] ?? $index,
-            ]);
-        }
-
         $call = null;
         if ($isCall) {
-            $call = $message->call()->create([
-                'caller_id'   => $user->id,
-                'receiver_id' => (int) $data['receiver_id'],
-                'type'        => $data['type'] ?? 'audio',
-                'status'      => $data['status'],
-                'started_at'  => isset($data['started_at'])
-                    ? \Carbon\Carbon::parse($data['started_at'])
-                    : now(),
+            $participantIds = [(int) $user->id, (int) $data['receiver_id']];
+            sort($participantIds);
+
+            $callData = DB::transaction(function () use ($conversation, $user, $data, $content, $reply_to, $participantIds) {
+                User::whereKey($participantIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get(['id']);
+
+                $ringTimeoutCutoff = now()->subSeconds(60);
+                $staleCalls = Call::where('status', 'ringing')
+                    ->whereNull('accepted_at')
+                    ->where('created_at', '<', $ringTimeoutCutoff)
+                    ->where(function ($query) use ($participantIds) {
+                        $query->whereIn('caller_id', $participantIds)
+                            ->orWhereIn('receiver_id', $participantIds);
+                    })
+                    ->with('message')
+                    ->get();
+                $staleCallUpdates = [];
+
+                foreach ($staleCalls as $staleCall) {
+                    $staleCall->update([
+                        'status' => 'missed',
+                        'ended_at' => now(),
+                    ]);
+                    $conversationId = $staleCall->message?->conversation_id;
+                    if ($conversationId !== null) {
+                        $staleCallUpdates[] = [
+                            'conversation_id' => (int) $conversationId,
+                            'call' => [
+                                'id' => (int) $staleCall->id,
+                                'message_id' => (int) $staleCall->message_id,
+                                'status' => 'missed',
+                                'duration' => 0,
+                                'ended_at' => $staleCall->ended_at,
+                            ],
+                        ];
+                    }
+                }
+
+                $hasActiveCall = Call::where('status', 'ringing')
+                    ->where(function ($query) use ($participantIds) {
+                        $query->whereIn('caller_id', $participantIds)
+                            ->orWhereIn('receiver_id', $participantIds);
+                    })
+                    ->where(function ($query) use ($ringTimeoutCutoff) {
+                        $query->whereNotNull('accepted_at')
+                            ->orWhere('created_at', '>=', $ringTimeoutCutoff);
+                    })
+                    ->exists();
+
+                if ($hasActiveCall) {
+                    return [
+                        'busy' => true,
+                        'stale_call_updates' => $staleCallUpdates,
+                    ];
+                }
+
+                $message = $conversation->messages()->create([
+                    'sender_id' => $user->id,
+                    'content' => $content,
+                    'is_read' => false,
+                    'reply_to' => $reply_to,
+                ]);
+                $call = $message->call()->create([
+                    'caller_id' => $user->id,
+                    'receiver_id' => (int) $data['receiver_id'],
+                    'type' => $data['type'] ?? 'audio',
+                    'status' => $data['status'],
+                    'started_at' => isset($data['started_at'])
+                        ? \Carbon\Carbon::parse($data['started_at'])
+                        : now(),
+                ]);
+
+                return [
+                    'busy' => false,
+                    'message' => $message,
+                    'call' => $call,
+                    'stale_call_updates' => $staleCallUpdates,
+                ];
+            });
+
+            foreach ($callData['stale_call_updates'] as $staleCallUpdate) {
+                broadcast(new CallStatusUpdated(
+                    $staleCallUpdate['conversation_id'],
+                    $staleCallUpdate['call']
+                ));
+            }
+
+            if ($callData['busy']) {
+                return response()->json([
+                    'success' => false,
+                    'code' => 'CALL_BUSY',
+                    'message' => 'One of the participants is already on a call.',
+                ], 409);
+            }
+
+            $message = $callData['message'];
+            $call = $callData['call'];
+        } else {
+            $message = $conversation->messages()->create([
+                'sender_id' => $user->id,
+                'content' => $content,
+                'is_read' => false,
+                'reply_to' => $reply_to,
             ]);
+
+            foreach ($attachments as $index => $att) {
+                $message->medias()->create([
+                    'media_url' => $att['media_url'],
+                    'public_id' => $att['public_id'],
+                    'position' => $att['position'] ?? $index,
+                ]);
+            }
         }
 
         $conversation->touch();
