@@ -793,6 +793,41 @@ export function useWebRTC({ currentUser, onSendSignal }: UseWebRTCOptions) {
   }, [callState, callType, playRemoteAudio]);
 
   useEffect(() => {
+    if (callState !== 'connected' || !callId) return;
+
+    const activeCallId = callId;
+    const sendHeartbeat = async () => {
+      if (
+        callIdRef.current !== activeCallId ||
+        pcRef.current?.connectionState !== 'connected'
+      ) {
+        return;
+      }
+
+      try {
+        await api.patch('/calls/heartbeat', {
+          call_id: activeCallId,
+        }, { withCredentials: true, withXSRFToken: true });
+      } catch (heartbeatError) {
+        if (isAxiosError(heartbeatError) && heartbeatError.response?.status === 409) {
+          setError(t('calls.callExpired'));
+          cleanupCall();
+          return;
+        }
+
+        console.warn('Call heartbeat failed:', heartbeatError);
+      }
+    };
+
+    void sendHeartbeat();
+    const heartbeatInterval = window.setInterval(() => {
+      void sendHeartbeat();
+    }, 15000);
+
+    return () => window.clearInterval(heartbeatInterval);
+  }, [callId, callState, cleanupCall]);
+
+  useEffect(() => {
     return () => cleanupCall();
   }, [cleanupCall]);
 

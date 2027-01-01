@@ -281,6 +281,7 @@ Route::middleware(['auth:sanctum', 'check.account.status', 'active'])->group(fun
 
     Route::prefix('/calls')->group(function () {
         Route::patch('/accept', [CallController::class, 'accept']);
+        Route::patch('/heartbeat', [CallController::class, 'heartbeat']);
         Route::patch('/reject', [CallController::class, 'reject']);
         Route::patch('/missed', [CallController::class, 'missed']);
         Route::patch('/end', [CallController::class, 'end']);
