@@ -224,6 +224,7 @@ export type Conversation = {
         avatar_url: string;
         username: string;
         online: boolean;
+        show_online: boolean;
         last_seen_at: string | null;
         is_blocked: boolean;
     }

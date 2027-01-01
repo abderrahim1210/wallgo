@@ -8,6 +8,7 @@ export type PresenceUser = {
     id: number;
     name?: string;
     last_seen_at: string | null;
+    show_online?: boolean;
 }
 
 export type UserPresenceInfo = {
@@ -18,6 +19,7 @@ export type UserPresenceInfo = {
 
 let onlineIds = new Set<number>();
 let lastSeenMap: Record<number, string | null> = {};
+let showOnlineMap: Record<number, boolean> = {};
 let activeChannelName: string | null = null;
 let subscribedUserId: number | null = null;
 let pingTimer: number | null = null;
@@ -36,6 +38,10 @@ const setUsersLastSeen = (users: PresenceUser[]) => {
             const id = Number(u.id);
             if (lastSeenMap[id] !== u.last_seen_at) {
                 lastSeenMap = { ...lastSeenMap, [id]: u.last_seen_at ?? null };
+                changed = true;
+            }
+            if (u.show_online !== undefined && showOnlineMap[id] !== u.show_online) {
+                showOnlineMap = { ...showOnlineMap, [id]: u.show_online };
                 changed = true;
             }
         }
@@ -107,6 +113,9 @@ const ensureSubscribed = (currentUserId?: number | null, channelName = 'online')
                 if (user.last_seen_at !== undefined) {
                     lastSeenMap = { ...lastSeenMap, [id]: user.last_seen_at ?? null };
                 }
+                if (user.show_online !== undefined) {
+                    showOnlineMap = { ...showOnlineMap, [id]: user.show_online };
+                }
                 emitChange();
             })
             .leaving((user: PresenceUser) => {
@@ -172,7 +181,7 @@ export const usePresence = (currentUserId?: number | null, channelName = 'online
 
     const isUserOnline = useCallback((userId?: number | null): boolean => {
         if (!userId) return false;
-        return onlineIds.has(Number(userId));
+        return showOnlineMap[Number(userId)] !== false && onlineIds.has(Number(userId));
     }, []);
 
     const getUserLastSeen = useCallback(
@@ -184,7 +193,14 @@ export const usePresence = (currentUserId?: number | null, channelName = 'online
     );
 
     const getPresenceInfo = useCallback(
-        (userId?: number | null, fallbackLastSeen?: string | null): UserPresenceInfo => {
+        (userId?: number | null, fallbackLastSeen?: string | null, showOnline = true): UserPresenceInfo => {
+            if (showOnlineMap[Number(userId)] === false || !showOnline) {
+                return {
+                    isOnline: false,
+                    lastSeen: null,
+                    statusLabel: t('messenger.offline', { defaultValue: 'Offline' }),
+                };
+            }
             const online = isUserOnline(userId);
             const lastSeen = getUserLastSeen(userId, fallbackLastSeen);
 

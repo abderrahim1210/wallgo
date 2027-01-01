@@ -104,7 +104,7 @@ const ConversationItem = ({ conversation, activity, active, yesterdayLabel, star
     }
 
     const { getPresenceInfo } = usePresence();
-    const { isOnline } = getPresenceInfo(conversation?.user?.id, conversation?.user?.last_seen_at);
+    const { isOnline } = getPresenceInfo(conversation?.user?.id, conversation?.user?.last_seen_at, conversation?.user?.show_online);
     const latestMessage = conversation.latest_message;
     const latestCall = latestMessage?.call;
 

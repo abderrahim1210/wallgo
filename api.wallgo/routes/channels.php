@@ -21,6 +21,7 @@ Broadcast::channel('online', function ($user) {
         'id' => $user->id,
         'name' => $user->name,
         'last_seen_at' => $user->last_seen_at?->toISOString(),
+        'show_online' => (bool) $user->show_online,
     ];
 });
 

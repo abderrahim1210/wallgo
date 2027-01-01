@@ -298,7 +298,7 @@ export const Messenger = () => {
     const activeChatId = activeChat?.id;
     const isBlocked = Boolean(activeChat?.user?.is_blocked);
     const activeChatPresence = activeChat
-        ? getPresenceInfo(activeChat?.user?.id, activeChat?.user?.last_seen_at)
+        ? getPresenceInfo(activeChat?.user?.id, activeChat?.user?.last_seen_at, activeChat?.user?.show_online)
         : null;
 
     const navigate = useNavigate();

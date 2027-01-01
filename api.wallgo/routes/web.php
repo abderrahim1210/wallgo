@@ -55,6 +55,7 @@ Route::get('/user', function () {
         'name' => $user->name,
         'avatar_url' => $user->avatar_url,
         'visibility' => $user->visibility,
+        'show_online' => (bool) $user->show_online,
         'emails_likes_notifications' => $user->emails_likes_notifications,
         'new_follower_alerts' => $user->new_follower_alerts,
         'role' => $user->role,

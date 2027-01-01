@@ -123,8 +123,9 @@ class Messenger extends Controller
             'name' => $otherUser->name,
             'username' => $otherUser->username,
             'avatar_url' => $otherUser->avatar_url,
-            'online' => (bool) ($otherUser->online ?? false),
-            'last_seen_at' => $otherUser->last_seen_at?->toISOString(),
+            'online' => (bool) ($otherUser->online ?? false) && (bool) $otherUser->show_online,
+            'last_seen_at' => $otherUser->show_online ? $otherUser->last_seen_at?->toISOString() : null,
+            'show_online' => (bool) $otherUser->show_online,
             'is_blocked' => UserBlock::where('blocker_id', Auth::id())->where('blocked_id', $otherUser->id)->exists(),
         ] : null;
 
@@ -134,7 +135,7 @@ class Messenger extends Controller
             'avatar_url' => $otherUser?->avatar_url,
             'latest_message' => $latestMessage,
             'time' => $latestMessage?->created_at?->toIso8601String() ?? '',
-            'online' => (bool) ($otherUser?->online ?? false),
+            'online' => (bool) ($otherUser?->online ?? false) && (bool) $otherUser?->show_online,
             'user' => $user,
             'unread' => (int) ($conversation->unread ?? 0),
             'created_at' => $conversation->created_at,

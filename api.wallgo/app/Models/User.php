@@ -35,6 +35,7 @@ class User extends Authenticatable
         'avatar_url',
         'banner_url',
         'online',
+        'show_online',
         'last_seen_at',
         'status',
         'account_status',
@@ -173,6 +174,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'show_online' => 'boolean',
             'password' => 'hashed',
         ];
     }

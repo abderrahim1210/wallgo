@@ -16,13 +16,14 @@ class Settings extends Controller
             'currentPassword' => ['nullable', 'string', 'min:6'],
             'password' => ['nullable', 'string', 'min:6'],
             'emails_likes_notifications' => ['nullable', 'boolean'],
-            'new_follower_alerts' => ['nullable', 'boolean']
+            'new_follower_alerts' => ['nullable', 'boolean'],
+            'show_online' => ['nullable', 'boolean']
         ]);
         $user = User::findOrFail(Auth::id());
         if (!$user) return response()->json(['success' => false, 'message' => 'User unauthorized'], 401);
 
         try {
-            if (empty($request->visibility) && empty($request->password) && empty($request->currentPassword)) {
+            if (empty($request->visibility) && empty($request->password) && empty($request->currentPassword) && !$request->has('show_online')) {
                 return response()->json([
                     'success' => true,
                     'message' => 'No updates detected'
@@ -62,6 +63,10 @@ class Settings extends Controller
 
             if ($request->has('new_follower_alerts') && (bool)$user->new_follower_alerts !== (bool)$request->new_follower_alerts) {
                 $user->new_follower_alerts = $request->new_follower_alerts;
+            }
+
+            if ($request->has('show_online')) {
+                $user->show_online = $request->boolean('show_online');
             }
 
             if ($user->isDirty()){

@@ -413,6 +413,8 @@
     "currentPassword": "Current password",
     "newPassword": "New password",
     "accountVisibility": "Account visibility",
+    "showOnline": "Show online status",
+    "showOnlineDescription": "Let others see when you are online.",
     "publicAccount": "Public account",
     "privateAccount": "Private account",
     "themeMode": "Theme mode",

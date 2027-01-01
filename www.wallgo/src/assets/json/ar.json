@@ -413,6 +413,8 @@
     "currentPassword": "كلمة المرور الحالية",
     "newPassword": "كلمة المرور الجديدة",
     "accountVisibility": "خصوصية الحساب",
+    "showOnline": "إظهار حالة الاتصال",
+    "showOnlineDescription": "اسمح للآخرين برؤية وقت اتصالك.",
     "publicAccount": "حساب عام",
     "privateAccount": "حساب خاص",
     "themeMode": "نمط المظهر",

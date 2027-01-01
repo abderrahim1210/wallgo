@@ -25,7 +25,8 @@ export const Settings = () => {
     currentPassword: '',
     password: '',
     emails_likes_notifications: false,
-    new_follower_alerts: false
+    new_follower_alerts: false,
+    show_online: true
   });
 
   useEffect(() => {
@@ -35,7 +36,8 @@ export const Settings = () => {
         password: '',
         currentPassword: '',
         emails_likes_notifications: Boolean(user?.emails_likes_notifications),
-        new_follower_alerts: Boolean(user?.new_follower_alerts)
+        new_follower_alerts: Boolean(user?.new_follower_alerts),
+        show_online: Boolean(user?.show_online ?? true)
       })
     }
   }, [user]);
@@ -300,6 +302,24 @@ export const Settings = () => {
                       <option value="private">{t('settings.privateAccount')}</option>
                     </select>
                   </div>
+                  <label className="flex items-center justify-between gap-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-xl cursor-pointer">
+                    <span>
+                      <span className="block text-sm font-medium text-gray-700 dark:text-gray-300">{t('settings.showOnline')}</span>
+                      <span className="block text-xs text-gray-500 dark:text-gray-400">{t('settings.showOnlineDescription')}</span>
+                    </span>
+                    <span className="relative inline-flex shrink-0 items-center">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        name="show_online"
+                        checked={data.show_online}
+                        onChange={handleChange}
+                        className="peer sr-only"
+                      />
+                      <span className="h-6 w-11 rounded-full bg-gray-300 transition peer-checked:bg-[var(--special-purple)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--special-purple)] dark:bg-gray-600" />
+                      <span className="pointer-events-none absolute start-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5 rtl:peer-checked:-translate-x-5" />
+                    </span>
+                  </label>
                   <div>
                     <button onClick={handleLogOut} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl font-semibold text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all duration-200 cursor-pointer">
                       <LogOut className="w-5 h-5 flex-shrink-0" />
