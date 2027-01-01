@@ -13,8 +13,13 @@ class Call extends Model
         'type',
         'status',
         'started_at',
+        'accepted_at',
         'ended_at',
         'duration',
+    ];
+
+    protected $casts = [
+        'accepted_at' => 'datetime',
     ];
 
     public function message()

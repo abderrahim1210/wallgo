@@ -169,6 +169,7 @@ export type SignalMessage =
     | { type: 'call-invite'; callId: string; conversationId: number; callType: CallType; from: CallPeer }
     | { type: 'call-accept'; callId: string; callType?: CallType }
     | { type: 'call-reject'; callId: string }
+    | { type: 'call-busy'; callId: string }
     | {
         type: 'call-end';
         callId: string;

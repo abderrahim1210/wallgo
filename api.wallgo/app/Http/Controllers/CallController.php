@@ -18,9 +18,20 @@ class CallController extends Controller
             return $resolved;
         }
         try {
-            $resolved->update([
-                'started_at' => $resolved->started_at ?? now(),
-            ]);
+            $updated = Call::whereKey($resolved->getKey())
+                ->where('status', 'ringing')
+                ->whereNull('accepted_at')
+                ->update([
+                    'accepted_at' => now(),
+                    'started_at' => $resolved->started_at ?? now(),
+                ]);
+
+            if ($updated === 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This call is no longer available.',
+                ], 409);
+            }
 
             return response()->json([
                 'success' => true,
