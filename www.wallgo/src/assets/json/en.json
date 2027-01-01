@@ -897,6 +897,7 @@
     "errorStart": "Unable to start the call; please check your camera and audio permissions.",
     "errorServer": "The call could not be started because of a server error. Please try again later.",
     "busy": "You or this user is already on another call. Please try again later.",
+    "callExpired": "The call ended because the connection was lost.",
     "errorAccess": "Unable to access the microphone or camera.",
     "deviceInUse": "The microphone or camera is already in use. Close other apps using it and try again.",
     "deviceUnavailable": "The required microphone or camera could not be found.",

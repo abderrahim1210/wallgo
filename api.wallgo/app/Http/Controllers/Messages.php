@@ -87,9 +87,17 @@ class Messages extends Controller
                     ->get(['id']);
 
                 $ringTimeoutCutoff = now()->subSeconds(60);
+                $activeCallCutoff = now()->subSeconds(60);
                 $staleCalls = Call::where('status', 'ringing')
-                    ->whereNull('accepted_at')
-                    ->where('created_at', '<', $ringTimeoutCutoff)
+                    ->where(function ($query) use ($ringTimeoutCutoff, $activeCallCutoff) {
+                        $query->where(function ($query) use ($ringTimeoutCutoff) {
+                            $query->whereNull('accepted_at')
+                                ->where('created_at', '<', $ringTimeoutCutoff);
+                        })->orWhere(function ($query) use ($activeCallCutoff) {
+                            $query->whereNotNull('accepted_at')
+                                ->where('updated_at', '<', $activeCallCutoff);
+                        });
+                    })
                     ->where(function ($query) use ($participantIds) {
                         $query->whereIn('caller_id', $participantIds)
                             ->orWhereIn('receiver_id', $participantIds);
@@ -99,8 +107,9 @@ class Messages extends Controller
                 $staleCallUpdates = [];
 
                 foreach ($staleCalls as $staleCall) {
+                    $staleStatus = $staleCall->accepted_at ? 'cancelled' : 'missed';
                     $staleCall->update([
-                        'status' => 'missed',
+                        'status' => $staleStatus,
                         'ended_at' => now(),
                     ]);
                     $conversationId = $staleCall->message?->conversation_id;
@@ -110,7 +119,7 @@ class Messages extends Controller
                             'call' => [
                                 'id' => (int) $staleCall->id,
                                 'message_id' => (int) $staleCall->message_id,
-                                'status' => 'missed',
+                                'status' => $staleStatus,
                                 'duration' => 0,
                                 'ended_at' => $staleCall->ended_at,
                             ],
@@ -123,9 +132,14 @@ class Messages extends Controller
                         $query->whereIn('caller_id', $participantIds)
                             ->orWhereIn('receiver_id', $participantIds);
                     })
-                    ->where(function ($query) use ($ringTimeoutCutoff) {
-                        $query->whereNotNull('accepted_at')
-                            ->orWhere('created_at', '>=', $ringTimeoutCutoff);
+                    ->where(function ($query) use ($ringTimeoutCutoff, $activeCallCutoff) {
+                        $query->where(function ($query) use ($ringTimeoutCutoff) {
+                            $query->whereNull('accepted_at')
+                                ->where('created_at', '>=', $ringTimeoutCutoff);
+                        })->orWhere(function ($query) use ($activeCallCutoff) {
+                            $query->whereNotNull('accepted_at')
+                                ->where('updated_at', '>=', $activeCallCutoff);
+                        });
                     })
                     ->exists();
 

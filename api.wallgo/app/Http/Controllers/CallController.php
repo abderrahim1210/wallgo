@@ -117,6 +117,28 @@ class CallController extends Controller
         }
     }
 
+    public function heartbeat(Request $request): JsonResponse
+    {
+        $resolved = $this->resolveAuthorizedCall($request);
+        if ($resolved instanceof JsonResponse) {
+            return $resolved;
+        }
+
+        $updated = Call::whereKey($resolved->getKey())
+            ->where('status', 'ringing')
+            ->whereNotNull('accepted_at')
+            ->update(['updated_at' => now()]);
+
+        if ($updated === 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This call is no longer active.',
+            ], 409);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
     private function finalizeWhileRinging(Call $call, string $status, int $duration): Call
     {
         $updated = Call::whereKey($call->getKey())

@@ -7,6 +7,7 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CallBusyStateTest extends TestCase
@@ -35,7 +36,7 @@ class CallBusyStateTest extends TestCase
         ]);
     }
 
-    public function test_accepted_call_still_blocks_a_new_call_after_one_minute(): void
+    public function test_recently_heartbeating_accepted_call_still_blocks_a_new_call(): void
     {
         [$caller, $receiver, $conversation] = $this->createConversation();
         $activeCall = $this->createCall($conversation, $caller, $receiver, now()->subMinutes(5));
@@ -50,6 +51,32 @@ class CallBusyStateTest extends TestCase
 
         $this->assertDatabaseHas('calls', [
             'id' => $activeCall->id,
+            'status' => 'ringing',
+        ]);
+    }
+
+    public function test_accepted_call_without_a_recent_heartbeat_is_cancelled_and_does_not_block(): void
+    {
+        [$caller, $receiver, $conversation] = $this->createConversation();
+        $staleCall = $this->createCall($conversation, $receiver, $caller, now()->subMinutes(5));
+        DB::table('calls')->where('id', $staleCall->id)->update([
+            'accepted_at' => now()->subMinutes(4),
+            'updated_at' => now()->subMinutes(3),
+        ]);
+
+        $this->actingAs($caller)->postJson('/messages/send', [
+            'receiver_id' => $receiver->id,
+            'type' => 'audio',
+            'status' => 'ringing',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('calls', [
+            'id' => $staleCall->id,
+            'status' => 'cancelled',
+        ]);
+        $this->assertDatabaseHas('calls', [
+            'caller_id' => $caller->id,
+            'receiver_id' => $receiver->id,
             'status' => 'ringing',
         ]);
     }
