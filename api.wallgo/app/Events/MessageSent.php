@@ -19,8 +19,11 @@ class MessageSent implements ShouldBroadcastNow
      * Create a new event instance.
      */
     
-    public function __construct(public array $message, public int $conversationId)
-    {
+    public function __construct(
+        public array $message,
+        public int $conversationId,
+        public array $recipientIds = [],
+    ) {
     }
 
     /**
@@ -32,6 +35,10 @@ class MessageSent implements ShouldBroadcastNow
     {
         return [
             new PrivateChannel('conversation.' . $this->conversationId),
+            ...array_map(
+                fn (int $recipientId) => new PrivateChannel('user.' . $recipientId),
+                $this->recipientIds,
+            ),
         ];
     }
 

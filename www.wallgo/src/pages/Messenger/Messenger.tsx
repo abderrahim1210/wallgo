@@ -537,12 +537,12 @@ export const Messenger = () => {
                 );
 
                 if (!cancelled) {
-                    queryClient.setQueryData<number>(['messages_count'], (old = 0) => Math.max(0, old - 1));
+                    await queryClient.invalidateQueries({ queryKey: ['messages_count', user?.id] });
                     await queryClient.invalidateQueries({ queryKey: ['conversations'] });
                 }
             } catch (err) {
                 console.error(err);
-                crumblet.error(t('messenger.themeUpdateFailed'));
+                crumblet.error(t('messenger.markReadFailed'));
             }
         };
 
@@ -551,7 +551,7 @@ export const Messenger = () => {
         return () => {
             cancelled = true;
         };
-    }, [activeChat?.id, queryClient]);
+    }, [activeChat?.id, queryClient, user?.id]);
     useEffect(() => {
         if (!activeChatId || !user?.id || !window.Echo) return;
 

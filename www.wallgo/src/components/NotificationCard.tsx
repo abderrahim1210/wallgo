@@ -8,6 +8,7 @@ import { Check, Heart, MessageSquare, UserCheck, UserPlus, X } from 'lucide-reac
 import i18n from '../config/i18n';
 import { formatNotificationMessage } from '../helpers/formatNotyf';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface NotificationCardProps {
     notif: Notification
@@ -16,12 +17,19 @@ interface NotificationCardProps {
 export const NotificationCard: React.FC<NotificationCardProps> = ({ notif }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const handleRead = async (id: string) => {
-        if (!id) return null;
+        if (!id || notif.read_at) return;
         try {
-            await api.post(`/notifications/is_read`, { notification_id: id }, { withCredentials: true, withXSRFToken: true });
-        } catch (err: any) {
-            console.error(err?.response.data);
+            const res = await api.post(`/notifications/is_read`, { notification_id: id }, { withCredentials: true, withXSRFToken: true });
+            if (!res.data.success) throw new Error('Failed to mark notification as read');
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+                queryClient.invalidateQueries({ queryKey: ['notifications_all'] }),
+                queryClient.invalidateQueries({ queryKey: ['notifications_navbar'] }),
+            ]);
+        } catch (err: unknown) {
+            console.error(err);
         }
     }
     const currentLang = i18n.language?.toLowerCase().startsWith('ar') ? 'ar' : 'en';
@@ -33,7 +41,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({ notif }) => 
             key={notif.id}
             onClick={() => {
                 navigate(notif.data.link);
-                handleRead(notif.id);
+                void handleRead(notif.id);
             }}
             className={`p-3.5 flex items-start gap-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer ${!notif.read_at ? 'bg-purple-50/50 dark:bg-purple-950/35' : 'bg-white dark:bg-gray-900'
                 }`}

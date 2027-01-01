@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { NotificationCard } from './NotificationCard';
 import { useTranslation } from 'react-i18next';
 import type { Notification } from '../types';
+import { useAuth } from '../hooks/AuthProvider';
 
 interface NotificationsProps {
     isOpen: boolean;
@@ -15,35 +16,34 @@ interface NotificationsProps {
 
 export const Notifications: React.FC<NotificationsProps> = ({ isOpen, onClose }) => {
     const { t } = useTranslation();
-    const fetchNotifications = async () => {
-        try {
-            const res = await api.get(`/notifications`, { withCredentials: true, withXSRFToken: true });
-            if (res.data && res.data.success) {
-                return res.data.notifications;
-            }
-            return [];
-        } catch (err: any) {
-            console.error(err?.response.data);
-            return [];
-        }
+    const { user } = useAuth()!;
+    const fetchNotifications = async (): Promise<Notification[]> => {
+        const res = await api.get<{ success: boolean; notifications: Notification[] }>(
+            `/notifications`,
+            { withCredentials: true, withXSRFToken: true }
+        );
+        if (!res.data.success) throw new Error('Failed to fetch notifications');
+        return res.data.notifications;
     }
 
-    const { data: notifications = [] } = useQuery<Notification[]>({
-        queryKey: ['notifications'],
+    const { data: notifications = [], isError } = useQuery<Notification[]>({
+        queryKey: ['notifications', user?.id],
         queryFn: fetchNotifications,
-        enabled: isOpen
+        enabled: isOpen && Boolean(user?.id)
     });
 
     const queryClient = useQueryClient();
     const handleReadAll = async () => {
         try {
-            await api.post(`/notifications/is_read/all`, {}, { withCredentials: true, withXSRFToken: true }).then(res => {
-                if (res.data.success) {
-                    queryClient.invalidateQueries({ queryKey: ['notifications'] })
-                }
-            });
-        } catch (err: any) {
-            console.error(err?.response.data);
+            const res = await api.post(`/notifications/is_read/all`, {}, { withCredentials: true, withXSRFToken: true });
+            if (!res.data.success) throw new Error('Failed to mark notifications as read');
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+                queryClient.invalidateQueries({ queryKey: ['notifications_all'] }),
+                queryClient.invalidateQueries({ queryKey: ['notifications_navbar'] }),
+            ]);
+        } catch (err: unknown) {
+            console.error(err);
         }
     }
     const navigate = useNavigate();
@@ -65,7 +65,11 @@ export const Notifications: React.FC<NotificationsProps> = ({ isOpen, onClose })
                 </div>
 
                 <div className="max-h-[380px] overflow-y-auto divide-y divide-gray-50 dark:divide-gray-800">
-                    {notifications.length > 0 ? (
+                    {isError ? (
+                        <div role="alert" className="py-8 text-center text-sm text-red-500">
+                            {t('notifications.loadFailed')}
+                        </div>
+                    ) : notifications.length > 0 ? (
                         notifications.map((notif) => (
                             <NotificationCard notif={notif} key={notif.id} />
                         ))
