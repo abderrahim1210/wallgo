@@ -1,3 +1,30 @@
 User-agent: *
 Allow: /
+Allow: /assets/
+
+Disallow: /account/profile
+Disallow: /account/edit
+Disallow: /messenger
+Disallow: /saved_posts
+Disallow: /settings
+Disallow: /notifications
+Disallow: /groups_requests
+Disallow: /create_post
+Disallow: /create_story
+Disallow: /create_reel
+Disallow: /analytics
+Disallow: /admin
+Disallow: /search
+Disallow: /reels
+Disallow: /post/
+Disallow: /reel/
+Disallow: /story/
+Disallow: /pages$
+Disallow: /groups$
+Disallow: /pages/create
+Disallow: /groups/create
+Disallow: /pages/*/analytics
+Disallow: /pages/*/edit
+Disallow: /groups/*/edit
+
 Sitemap: https://wallgo.apps-web-dev.workers.dev/sitemap.xml
