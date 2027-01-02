@@ -7,6 +7,7 @@ import { Helmet } from 'react-helmet-async';
 import LoadingButton from '../../Icons/LoadingButton';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
+import { PasswordInput } from '../../components/PasswordInput'
 
 export const SignUp = () => {
     const { i18n, t } = useTranslation();
@@ -203,14 +204,14 @@ export const SignUp = () => {
                                 <span className='absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400 dark:text-gray-500'>
                                     <Lock className='w-5 h-5' />
                                 </span>
-                                <input
-                                    type='password'
+                                <PasswordInput
                                     name='password'
                                     value={formData.password}
                                     onChange={handleChange}
                                     placeholder='••••••••'
+                                    autoComplete="new-password"
                                     required
-                                    className='w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-[var(--special-purple)] focus:ring-1 focus:ring-[var(--special-purple)] transition-all text-sm'
+                                    className='w-full pl-11 pr-12 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-[var(--special-purple)] focus:ring-1 focus:ring-[var(--special-purple)] transition-all text-sm'
                                 />
                             </div>
                         </div>
