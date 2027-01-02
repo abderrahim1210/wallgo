@@ -26,6 +26,7 @@ import { requestModeratedContentDeletion } from '../../helpers/moderateContent';
 import { useContentPreference } from '../../hooks/useContentPreference';
 import { goAlerts } from 'goalerts';
 import { crumblet } from 'crumblet';
+import { usePostEditWindow } from '../../hooks/usePostEditWindow';
 interface PostCardProps {
     post: Post;
 }
@@ -91,6 +92,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
     }
 
     const isOwner = Boolean(post?.is_owner) || currentUser?.id === post?.user?.id;
+    const canEditPost = usePostEditWindow(post?.created_at, post?.schedule_time);
     const canModerate = currentUser?.role === 'admin' || currentUser?.role === 'moderator';
 
     const navigate = useNavigate();
@@ -153,7 +155,7 @@ const PostCardContent: React.FC<PostCardProps> = ({
             }
         },
 
-        ...((isOwner) ? [
+        ...((isOwner && canEditPost) ? [
             {
                 label: t('feed.editPost'),
                 icon: <Edit3 className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />,

@@ -7,6 +7,7 @@ import { crumblet } from 'crumblet';
 import { useTranslation } from 'react-i18next';
 import Gallery from '../templates/Gallery';
 import useMoment from '../hooks/useMoment';
+import { usePostEditWindow } from '../hooks/usePostEditWindow';
 
 interface Post {
     id: number;
@@ -20,6 +21,7 @@ interface Post {
     is_anonymous?: boolean;
     content: string;
     media_url: string;
+    schedule_time?: string;
     likes_count: number;
     comments_count: number;
     created_at: string;
@@ -36,6 +38,7 @@ export const SelectedPosts: React.FC<SelectedPostsProps> = ({ post, onClose ,onD
     const navigate = useNavigate();
     const { user } = useAuth()!;
     const isOwner = Boolean(post.is_owner) || user?.id === post?.user?.id;
+    const canEditPost = usePostEditWindow(post.created_at, post.schedule_time);
     const postMenuItems: DropdownItem[] = [
         {
             label: t('postDetails.copyLink'),
@@ -44,11 +47,13 @@ export const SelectedPosts: React.FC<SelectedPostsProps> = ({ post, onClose ,onD
         },
 
         ...(isOwner ? [
+            ...(canEditPost ? [
             {
                 label: t('postDetails.edit'),
                 icon: <Edit3 className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />,
                 onClick: () => navigate(`/post/${post?.id}/edit`, { state: { postToEdit: { content: post?.content, media_url: post?.media_url, created_at: post?.created_at }, id: post?.id } }),
             },
+            ] : []),
             {
                 label: t('postDetails.delete'),
                 icon: <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />,
