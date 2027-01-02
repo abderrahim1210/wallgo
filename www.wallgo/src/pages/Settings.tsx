@@ -11,8 +11,9 @@ import LoadingButton from '../Icons/LoadingButton'
 import { useTranslation } from 'react-i18next'
 import useDarkMode from '../hooks/useDarkMode'
 import { clearUserCache } from '../services/queryClient'
-import { goAlerts } from 'goalerts';
 import { crumblet } from 'crumblet'
+import { PasswordInput } from '../components/PasswordInput'
+import { firePasswordAlert } from '../helpers/firePasswordAlert'
 
 export const Settings = () => {
   const queryClient = useQueryClient();
@@ -145,7 +146,7 @@ export const Settings = () => {
   }
 
   const handleDeleteAccount = async () => {
-    const result = await goAlerts.fire({
+    const result = await firePasswordAlert({
       title: t('common.deleteAccount'),
       text: t('common.confirmDeleteAccount'),
       icon: 'warning',
@@ -174,7 +175,7 @@ export const Settings = () => {
     }
   };
   const handleDeactivateAccount = async () => {
-    const result = await goAlerts.fire({
+    const result = await firePasswordAlert({
       title: t('common.deactiveAccount'),
       text: t('common.confirmDeactiveAccount'),
       icon: 'warning',
@@ -368,11 +369,11 @@ export const Settings = () => {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('settings.currentPassword')}</label>
-                    <input value={data.currentPassword} name='currentPassword' onChange={handleChange} type="password" placeholder="••••••••" className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 outline-none text-sm bg-gray-50/50 dark:bg-gray-800/50" />
+                    <PasswordInput value={data.currentPassword} name='currentPassword' onChange={handleChange} autoComplete="current-password" placeholder="••••••••" className="w-full px-4 pr-12 py-3 rounded-xl border border-gray-200 dark:border-gray-700 outline-none text-sm bg-gray-50/50 dark:bg-gray-800/50" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('settings.newPassword')}</label>
-                    <input value={data.password} name='password' onChange={handleChange} type="password" placeholder="••••••••" className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 outline-none text-sm bg-gray-50/50 dark:bg-gray-800/50" />
+                    <PasswordInput value={data.password} name='password' onChange={handleChange} autoComplete="new-password" placeholder="••••••••" className="w-full px-4 pr-12 py-3 rounded-xl border border-gray-200 dark:border-gray-700 outline-none text-sm bg-gray-50/50 dark:bg-gray-800/50" />
                   </div>
                 </div>
               </div>

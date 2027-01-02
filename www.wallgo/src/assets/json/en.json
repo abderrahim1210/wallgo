@@ -58,6 +58,8 @@
     "text":"Text",
     "video":"Video",
     "password":"Your password",
+    "showPassword":"Show password",
+    "hidePassword":"Hide password",
     "passwordRequired":"Password required",
     "profileViews":"Profile Views",
     "deleteAccount":"Delete Account",
