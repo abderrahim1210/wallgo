@@ -37,6 +37,18 @@ import { AdminUsersPage } from '../pages/AdminUsersPage'
 import { useAuth } from '../hooks/AuthProvider'
 import Spinner from '../templates/Spinner'
 import Analytics from '../pages/Analytics'
+import { RouteMetadata } from '../components/RouteMetadata'
+import { PublicLanding } from '../pages/PublicLanding'
+
+const HomeRoute = () => {
+    const { user, loading } = useAuth()!;
+
+    if (loading) {
+        return <Spinner type="large" />;
+    }
+
+    return user ? <Home /> : <PublicLanding />;
+};
 
 const AdminOnlyRoute = ({ children }: { children: ReactNode }) => {
     const { user, loading } = useAuth()!;
@@ -58,8 +70,10 @@ const AdminOnlyRoute = ({ children }: { children: ReactNode }) => {
 
 export const AppRoutes = () => {
     return (
+        <>
+        <RouteMetadata />
         <Routes>
-            <Route path='/' element={<Home />} />
+            <Route path='/' element={<HomeRoute />} />
             <Route path='/account/signup' element={<SignUp />} />
             <Route path='/account/login' element={<Login />} />
             <Route path='/search' element={<Discover />} />
@@ -103,5 +117,6 @@ export const AppRoutes = () => {
             <Route path='/analytics' element={<Analytics />} />
             <Route path='/pages/:id/analytics' element={<Analytics />} />
         </Routes>
+        </>
     )
 }
