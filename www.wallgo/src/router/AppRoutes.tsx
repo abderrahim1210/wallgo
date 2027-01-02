@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { Home } from '../pages/Home'
 import { SignUp } from '../pages/Auth/SignUp'
@@ -39,6 +39,11 @@ import Spinner from '../templates/Spinner'
 import Analytics from '../pages/Analytics'
 import { RouteMetadata } from '../components/RouteMetadata'
 import { PublicLanding } from '../pages/PublicLanding'
+
+const CreatePostRoute = () => {
+    const { pathname } = useLocation()
+    return <CreatePost key={pathname} />
+}
 
 const HomeRoute = () => {
     const { user, loading } = useAuth()!;
@@ -81,14 +86,14 @@ export const AppRoutes = () => {
             <Route path='/messenger' element={<Messenger />} />
             <Route path='/messenger/:userId' element={<Messenger />} />
             <Route path='/saved_posts' element={<SavedPosts />} />
-            <Route path='/create_post' element={<CreatePost />} />
+            <Route path='/create_post' element={<CreatePostRoute />} />
             <Route path='/create_story' element={<CreateStory />} />
             <Route path='/pages' element={<Pages />} />
             <Route path='/groups' element={<Groups />} />
             <Route path='/account/profile' element={<Profile />} />
             <Route path='/account/edit' element={<EditProfile />} />
             <Route path='/settings' element={<Settings />} />
-            <Route path='/post/:id/edit' element={<CreatePost />} />
+            <Route path='/post/:id/edit' element={<CreatePostRoute />} />
             <Route path='/profile/:id/:username' element={<Profile />} />
             <Route path='/:branch/create' element={<CreatePage />} />
             <Route path='/pages/:id' element={<PageProfile />} />

@@ -16,6 +16,8 @@ use Illuminate\Support\Carbon;
 
 class Post extends Controller
 {
+    private const POST_EDIT_WINDOW_HOURS = 1;
+
     public function create(Request $request)
     {
         $request->validate([
@@ -201,6 +203,19 @@ class Post extends Controller
         if (!$user) return response()->json(['success' => false, 'message' => 'User not found'], 401);
         $post = ModelsPost::where('id', $id)->where('user_id', $user->id)->first();
         if (!$post) return response()->json(['success' => false, 'message' => 'Post not found', 404]);
+        $editWindowStartsAt = Carbon::parse($post->created_at);
+        if ($post->schedule_time) {
+            $scheduledAt = Carbon::parse($post->schedule_time);
+            if ($scheduledAt->greaterThan($editWindowStartsAt)) {
+                $editWindowStartsAt = $scheduledAt;
+            }
+        }
+        if (now()->greaterThan($editWindowStartsAt->addHours(self::POST_EDIT_WINDOW_HOURS))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The post edit window has expired.',
+            ], 403);
+        }
         $request->validate([
             'schedule_time' => ['sometimes', 'nullable', 'date'],
             'unlock_time' => ['sometimes', 'nullable', 'date'],

@@ -42,6 +42,12 @@ const toDateTimeLocal = (value?: string) => {
         .slice(0, 16);
 };
 
+const isVideoMedia = (mediaType?: string | null, mediaUrl?: string | null) => {
+    return mediaType?.toLowerCase().startsWith('video') === true
+        || /\/video\/upload(?:\/|$)/i.test(mediaUrl ?? '')
+        || /\.(mp4|webm|mov|m4v|ogg)(?:$|[?#])/i.test(mediaUrl ?? '');
+};
+
 
 const CreatePost = () => {
     const { t } = useTranslation();
@@ -150,7 +156,7 @@ const CreatePost = () => {
     }
 
     const { data } = useQuery({
-        queryKey: ['posts_edits'],
+        queryKey: ['posts_edits', id],
         queryFn: fetchPostToEdit,
         enabled: isEditMode,
     });
@@ -158,6 +164,7 @@ const CreatePost = () => {
 
     useEffect(() => {
         if (data?.post) {
+            const mediaIsVideo = isVideoMedia(data.post.media_type, data.post.media_url);
             setPost({
                 content: data.post.content || '',
                 post_type: data.post.post_type || 'regular',
@@ -167,13 +174,13 @@ const CreatePost = () => {
                 capsule_status: data.post.capsule_status || '',
                 media_url: data.post.media_url || '',
                 visibility: data.post.visibility || 'public',
-                media_type: data.post.media_type || ''
+                media_type: mediaIsVideo ? 'video' : data.post.media_type || ''
             });
             setPrivacy(data.post.post_type || 'regular');
             setVisibility(data.post.visibility || 'public');
             setImageFile(null);
             setVideoFile(null);
-            if (data.post.media_type === 'video' && data.post.media_url) {
+            if (mediaIsVideo && data.post.media_url) {
                 setSelectedImage(null);
                 setVideoPreview(data.post.media_url);
             } else if (data.post.media_url) {
@@ -491,11 +498,11 @@ const CreatePost = () => {
                                     <div className="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 max-h-72 flex justify-center">
                                         <video
                                             src={videoPreview}
-                                            className="h-full object-contain"
+                                            className="w-full max-h-72 object-contain"
+                                            controls
                                             loop
-                                            autoPlay
                                             playsInline
-                                        // onClick={togglePlay}
+                                            preload="metadata"
                                         />
                                         <button
                                             type="button"
